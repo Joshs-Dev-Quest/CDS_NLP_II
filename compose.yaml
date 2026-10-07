@@ -46,6 +46,8 @@ services:
     profiles: ["jobs"]
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes:
+      - huggingface_cache:/home/app/.cache/huggingface
     depends_on:
       mlflow:
         condition: service_healthy
@@ -55,3 +57,4 @@ services:
 volumes:
   postgres_data:
   mlflow_data:
+  huggingface_cache:
