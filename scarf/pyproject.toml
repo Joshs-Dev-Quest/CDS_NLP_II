@@ -1,0 +1,10 @@
+[project]
+name = "scarf"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "deepeval>=3.8.9",
+    "langchain-ollama>=1.0.1",
+    "ragas>=0.4.3",
+    "requests>=2.32.5",
+]
