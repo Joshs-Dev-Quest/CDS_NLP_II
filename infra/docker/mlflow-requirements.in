@@ -1,0 +1,4 @@
+# Regenerate the lock from the repository root:
+# uv pip compile infra/docker/mlflow-requirements.in --python-version 3.12 --universal --generate-hashes -o infra/docker/mlflow-requirements.txt
+mlflow==3.17.0
+psycopg2-binary==2.9.13
