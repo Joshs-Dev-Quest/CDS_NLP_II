@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup doctor up run status logs down test test-integration
+.PHONY: help setup doctor up run status logs down lint format test test-integration
 
 help:
 	@printf '%s\n' \
@@ -14,6 +14,8 @@ help:
 		'  status            Show service status and ports' \
 		'  logs              Follow MLflow logs (Ctrl+C exits the log view)' \
 		'  down              Remove containers while keeping persistent volumes' \
+		'  lint              Check Python code with Ruff without changing files' \
+		'  format            Format Python code with Ruff' \
 		'  test              Run pytest, skipping Docker integration tests' \
 		'  test-integration  Run Docker integration tests with isolated test resources'
 
@@ -42,6 +44,12 @@ logs:
 
 down:
 	docker compose down
+
+lint:
+	uv run --locked ruff check .
+
+format:
+	uv run --locked ruff format .
 
 test:
 	uv run --locked pytest

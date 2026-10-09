@@ -16,4 +16,6 @@ def test_compose_mlflow_roundtrip_and_persistence() -> None:
         cwd=root,
         check=False,
     )
-    assert result.returncode == 0, "Compose integration checks failed; see runner output"
+    assert result.returncode == 0, (
+        "Compose integration checks failed; see runner output"
+    )
