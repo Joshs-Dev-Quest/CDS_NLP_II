@@ -14,7 +14,9 @@ ARTIFACT_TEXT = "Integration test artifact\n"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run-id", help="Verify an existing run instead of creating one.")
+    parser.add_argument(
+        "--run-id", help="Verify an existing run instead of creating one."
+    )
     args = parser.parse_args()
     client = MlflowClient(tracking_uri="http://mlflow:5000")
 

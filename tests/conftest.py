@@ -12,10 +12,14 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
-def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+def pytest_collection_modifyitems(
+    config: pytest.Config, items: list[pytest.Item]
+) -> None:
     if config.getoption("--run-integration"):
         return
-    skip = pytest.mark.skip(reason="Use --run-integration to run Docker integration tests")
+    skip = pytest.mark.skip(
+        reason="Use --run-integration to run Docker integration tests"
+    )
     for item in items:
         if item.get_closest_marker("integration"):
             item.add_marker(skip)
