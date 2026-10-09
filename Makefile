@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup up run status logs down test test-integration
+.PHONY: help setup doctor up run status logs down test test-integration
 
 help:
 	@printf '%s\n' \
@@ -8,6 +8,7 @@ help:
 		'' \
 		'  help              Show available commands (default)' \
 		'  setup             Create .env from .env.example if it does not exist' \
+		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
 		'  run               Build and run the app once, starting required services' \
 		'  status            Show service status and ports' \
@@ -23,6 +24,9 @@ setup:
 		(umask 077; cp .env.example .env) && \
 		printf '%s\n' '.env created. Set POSTGRES_PASSWORD before starting the database.'; \
 	fi
+
+doctor:
+	@sh scripts/doctor.sh
 
 up:
 	docker compose up -d --build --wait mlflow
