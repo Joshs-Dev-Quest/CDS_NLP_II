@@ -1,7 +1,8 @@
-"""Read CSV records without changing their source values."""
+"""Read CSV records and resolve local image files without changing source values."""
 
 import csv
 from pathlib import Path
+from stat import S_ISREG
 
 
 def load_csv_records(path: str | Path) -> list[dict[str, str]]:
@@ -37,3 +38,31 @@ def load_csv_records(path: str | Path) -> list[dict[str, str]]:
             ) from exc
 
     return records
+
+
+def resolve_image_path(image_path: str | Path, image_dir: str | Path) -> Path:
+    """Resolve an image path relative to an existing image directory.
+
+    Return an absolute, symlink-resolved path to a regular file. Reject empty
+    strings, absolute image paths and paths outside the resolved image directory
+    with ValueError, including escapes through symlinks. Directories and other
+    non-regular image targets also raise ValueError. Missing paths raise
+    FileNotFoundError; an image_dir that is a file raises NotADirectoryError.
+    Other filesystem errors propagate. Image contents are not decoded.
+    """
+    if isinstance(image_path, str) and not image_path.strip():
+        raise ValueError("image_path must not be empty or whitespace-only")
+    relative = Path(image_path)
+    if relative.is_absolute():
+        raise ValueError(f"image_path must be relative to image_dir: {relative}")
+
+    root = Path(image_dir).resolve(strict=True)
+    if not root.is_dir():
+        raise NotADirectoryError(f"image_dir must be a directory: {root}")
+
+    resolved = (root / relative).resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError(f"image_path is outside image_dir {root}: {relative}")
+    if not S_ISREG(resolved.stat().st_mode):
+        raise ValueError(f"image_path must point to a regular file: {resolved}")
+    return resolved

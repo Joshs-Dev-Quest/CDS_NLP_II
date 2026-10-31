@@ -47,6 +47,43 @@ exact string comparisons. Shared map IDs and multiple variants referring to
 the same original are allowed. The function does not modify the records.
 Empty lists are allowed here; experiment-size checks are a separate task.
 
+## Image paths
+
+Resolve each source `image_name` or prepared question's `image_path` against
+the configured local image directory:
+
+```python
+from nlp_project.data.loader import resolve_image_path
+
+image_dir = "data/raw/images"
+image_paths = [
+    resolve_image_path(record["image_name"], image_dir) for record in records
+]
+# For a prepared OriginalQuestion:
+# image_path = resolve_image_path(question.image_path, image_dir)
+```
+
+Both arguments accept strings or `Path` objects. `image_dir` may be absolute or
+relative to the working directory. Image paths must be relative to that directory;
+subdirectories and filenames containing spaces are supported. The function
+returns an absolute path with symlinks resolved, without changing the stored
+relative path or any records. It does not search the working directory or other
+fallback locations, expand `~` or environment variables, or download files.
+
+The image directory must exist. Empty or whitespace-only image path strings,
+absolute image paths, and paths that resolve outside the image directory raise
+`ValueError`. This includes escapes through `..` or symlinks; symlinks whose
+targets remain inside the resolved image directory are accepted. The configured
+image directory may itself be a symlink.
+
+Missing targets within the image directory (including broken symlinks) raise
+`FileNotFoundError`. An
+`image_dir` that is a file raises `NotADirectoryError`. Image paths pointing to
+directories or other non-regular files raise `ValueError`; other filesystem
+errors propagate. Checks cover file existence and type, not image decoding,
+file extensions or image integrity. Tests create temporary placeholder files;
+they require no downloaded map images.
+
 ## Next steps
 
 This is the file-reading layer, not conversion to `OriginalQuestion` or
@@ -54,6 +91,6 @@ This is the file-reading layer, not conversion to `OriginalQuestion` or
 these must come from data preparation. Schema constructors validate required
 fields and Python types once records have been explicitly converted. The CSV
 reader itself preserves raw values and does not call those constructors.
-Schema conversion, source-category mapping, image-path handling and variant
-linking remain separate tasks. The serialization of prepared schema fields
-still needs to be agreed with the data preparation work.
+Schema conversion, source-category mapping and variant linking remain separate
+tasks. The serialization of prepared schema fields still needs to be agreed
+with the data preparation work.

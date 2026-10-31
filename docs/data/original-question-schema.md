@@ -57,8 +57,11 @@ as booleans, and a counting answer must remain a string. Enum instances and
 The [CSV reader](csv-loading.md) still loads source records as strings. Import
 code must convert them explicitly before constructing schema objects. The
 `validate_unique_ids` function checks question and variant ID uniqueness across
-prepared records. Source conversion, image-path validation and answer parsing
-remain separate tasks; construction does not access the filesystem.
+prepared records. `resolve_image_path` in the loader resolves `image_path` against
+the configured image directory and checks that it points to an existing regular
+file within that directory (see [image paths](csv-loading.md#image-paths)). Call
+this explicitly when loading images; construction does not access the filesystem.
+Source conversion and answer parsing remain separate tasks.
 
 Perturbed questions use the separate [variant schema](question-variant-schema.md)
 and refer to their original through `original_question_id`.

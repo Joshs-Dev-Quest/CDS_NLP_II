@@ -51,9 +51,12 @@ make test               # Run pytest; skip Docker integration tests
 make test-integration   # Run the full integration test; Docker must be running
 ```
 
-`make test` runs schema validation tests using a small excerpt of real MapVerse
-records and skips Docker integration tests. The fixture provenance and test-only
-metadata are described in [tests/fixtures/README.md](tests/fixtures/README.md).
+`make test` runs schema validation and image-path tests using a small excerpt of
+real MapVerse records and temporary files, and skips Docker integration tests.
+Image-path resolution is described in
+[the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
+and test-only metadata are described in
+[tests/fixtures/README.md](tests/fixtures/README.md).
 `make test-integration` also checks MLflow logging, artifact downloads and data
 persistence using separate test resources, then removes those resources.
 
