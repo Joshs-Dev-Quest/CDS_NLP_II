@@ -43,8 +43,9 @@ This internal schema describes prepared records, not the raw CSV layout.
 ## Scope
 
 This change defines types only. Dataclass annotations do not enforce field
-types or values at runtime. File loading, validation, source
-conversion, and answer parsing are separate tasks. The data contract requires
+types or values at runtime. The [CSV reader](csv-loading.md) loads source
+records without schema conversion. Validation, source conversion and answer
+parsing are separate tasks. The data contract requires
 non-empty identifiers, questions and reference answers, at least one reasoning
 class, and an explicit legend annotation; the loader will enforce these rules.
 

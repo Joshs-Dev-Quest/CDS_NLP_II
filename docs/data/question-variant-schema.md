@@ -47,8 +47,9 @@ The full experiment requires three paraphrases and three noise variants per
 original (one per noise operation), plus one inversion per eligible original.
 These are dataset-level checks, not responsibilities of a single variant.
 
+The [CSV reader](csv-loading.md) reads files without schema conversion.
 Variant generation, edit-position provenance, independent review records,
-loading, validation and evaluation are separate tasks. The schema represents
+schema conversion, validation and evaluation are separate tasks. The schema represents
 the prepared variants; it does not establish that they have passed review.
 
 Requirements: [PER-01 to PER-08](../requirements/map-vqa-anforderungen.md).
