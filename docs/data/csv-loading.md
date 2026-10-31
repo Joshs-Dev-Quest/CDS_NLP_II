@@ -103,6 +103,34 @@ exact string comparisons. Shared map IDs and multiple variants referring to
 the same original are allowed. The function does not modify the records.
 Empty lists are allowed here; experiment-size checks are a separate task.
 
+## Linking variants to originals
+
+After parsing the records, group variants by their `original_question_id`:
+
+```python
+from nlp_project.data.loader import group_variants_by_question
+
+variants_by_question = group_variants_by_question(questions, variants)
+
+for question in questions:
+    question_variants = variants_by_question[question.question_id]
+```
+
+The result is a dictionary from question ID to a list of `QuestionVariant`
+objects. It contains every original question, including those without variants
+(an empty list). Question order and variant order within each group are
+preserved. Input records and lists are not modified.
+
+The function first checks unique IDs with `validate_unique_ids`. Every variant
+must then reference an existing original question, using an exact ID match.
+A missing reference raises `ValueError` naming both the variant and the unknown
+original ID. Questions sharing a map remain separate groups. Variants use the
+image and metadata of the linked original; they have no separate image path.
+
+Grouping allows incomplete samples and empty inputs. It does not check variant
+counts, reference-answer agreement or the semantic quality of perturbations.
+Those checks are separate from establishing the links.
+
 ## Image paths
 
 Resolve each source `image_name` or prepared question's `image_path` against
@@ -144,5 +172,5 @@ they require no downloaded map images.
 
 The CSV reader preserves raw values; conversion is explicitly requested through
 the two parsing functions. Source annotation and category mapping belong to
-data preparation. Variant linking and a unified loading call that combines
-conversion, ID checks and image-path resolution remain separate tasks.
+data preparation. A unified loading call that combines conversion, grouping
+and image-path resolution remains a separate task.

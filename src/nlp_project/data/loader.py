@@ -1,4 +1,4 @@
-"""Read CSV records and resolve local image files without changing source values."""
+"""Read, convert and group Map VQA records and resolve local image paths."""
 
 import csv
 from pathlib import Path
@@ -14,6 +14,7 @@ from nlp_project.data.schema import (
     QuestionVariant,
     ReasoningClass,
 )
+from nlp_project.data.validation import validate_unique_ids
 
 
 def _csv_value(record: dict[str, str], field: str, *, required: bool = True) -> str:
@@ -70,6 +71,26 @@ def parse_question_variant(record: dict[str, str]) -> QuestionVariant:
         noise_operation=NoiseOperation(noise) if noise else None,
         inverse_relation=InverseRelation(relation) if relation else None,
     )
+
+
+def group_variants_by_question(
+    questions: list[OriginalQuestion], variants: list[QuestionVariant]
+) -> dict[str, list[QuestionVariant]]:
+    """Group variants by original ID, rejecting duplicates and missing references.
+
+    Include questions without variants as empty lists. Preserve question order
+    and variant order within each group, without modifying the input records.
+    """
+    validate_unique_ids(questions, variants)
+    groups = {question.question_id: [] for question in questions}
+    for variant in variants:
+        if variant.original_question_id not in groups:
+            raise ValueError(
+                f"Variant {variant.variant_id!r} references unknown "
+                f"original_question_id: {variant.original_question_id!r}"
+            )
+        groups[variant.original_question_id].append(variant)
+    return groups
 
 
 def load_csv_records(path: str | Path) -> list[dict[str, str]]:

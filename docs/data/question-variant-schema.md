@@ -46,9 +46,10 @@ whitespace-only text and metadata belonging to another perturbation type raise
 `ValueError`. Errors identify the affected field; values are not coerced.
 
 `validate_unique_ids` checks variant ID uniqueness across prepared records.
-Checking that the original question exists and that paraphrase and noise
-reference answers match the original remains a separate task. Construction
-does not look up the original question.
+`group_variants_by_question` checks that each original question exists and
+groups its variants by ID (see [linking](csv-loading.md#linking-variants-to-originals)).
+Checking that paraphrase and noise reference answers match the original remains
+a separate task. Construction itself does not look up the original question.
 
 The full experiment requires three paraphrases and three noise variants per
 original (one per noise operation), plus one inversion per eligible original.
