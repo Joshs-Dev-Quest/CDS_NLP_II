@@ -21,6 +21,7 @@ help:
 		'' \
 		'  help              Show available commands (default)' \
 		'  setup             Bootstrap the environment (uv or venv)' \
+		'  env-setup         Create .env from .env.example if it does not exist' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
@@ -42,6 +43,14 @@ else
 	.venv/bin/pip install -r requirements-dev.txt
 endif
 	@printf '%s\n' 'Environment ready.'
+
+env-setup:
+	@if [ -e .env ] || [ -L .env ]; then \
+		printf '%s\n' '.env already exists; left unchanged.'; \
+	else \
+		(umask 077; cp .env.example .env) && \
+		printf '%s\n' '.env created. Set POSTGRES_PASSWORD before starting the database.'; \
+	fi
 
 doctor:
 	@sh scripts/doctor.sh

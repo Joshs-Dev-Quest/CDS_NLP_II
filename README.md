@@ -8,24 +8,24 @@ readiness message.
 The documentation is presented with the tool [Zensical](https://zensical.org/).  
 To build these locally, an additional Python tool must be installed. 
 
-### With uv
-```bash
-uv sync
-```
-
-### With pip
-```bash
-pip install zensical
-```
-
 The documentation can then be built locally and displayed in the browser.
 
 ```shell
-source .venv/bin/activate
-zensical serve
+make setup
+make doc
 ```
 
-## Setup
+Open the documentation pages on the website printed in the terminal output
+
+## Setup Environment
+Install dependencies and create `.venv` for developement:  
+```bash
+make setup
+```
+
+Uses `uv` if available and `pip` as fallback.
+
+## Setup Application Container
 
 To run the project, you need **Make** and **Docker with Compose**
 (for example, Docker Desktop). The app and database run inside Docker.
@@ -34,12 +34,12 @@ To run the project, you need **Make** and **Docker with Compose**
 2. Create your local settings:
 
    ```bash
-   make setup
+   make env-setup
    ```
 
 3. Open `.env` and replace `POSTGRES_PASSWORD` with your own local password.
    If you have already started the database, keep its existing password.
-   `make setup` does not overwrite an existing `.env`.
+   `make env-setup` does not overwrite an existing `.env`.
 4. Start the services and run the app:
 
    ```bash
