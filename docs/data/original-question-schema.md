@@ -43,9 +43,12 @@ This internal schema describes prepared records, not the raw CSV layout.
 ## Scope
 
 This change defines types only. Dataclass annotations do not enforce field
-types or values at runtime. File loading, validation, variant schemas, source
+types or values at runtime. File loading, validation, source
 conversion, and answer parsing are separate tasks. The data contract requires
 non-empty identifiers, questions and reference answers, at least one reasoning
 class, and an explicit legend annotation; the loader will enforce these rules.
+
+Perturbed questions use the separate [variant schema](question-variant-schema.md)
+and refer to their original through `original_question_id`.
 
 Requirements: [DAT-01 to DAT-04 and answer processing](../requirements/map-vqa-anforderungen.md).

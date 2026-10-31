@@ -1,4 +1,4 @@
-"""Internal schema for prepared original questions, before perturbation.
+"""Internal schemas for prepared original questions and their variants.
 
 These types describe the data contract; runtime validation and conversion from
 MapVerse records belong to the loader and data preparation steps.
@@ -36,6 +36,31 @@ class AnswerType(StrEnum):
     REASONING = "Reasoning"
 
 
+class PerturbationType(StrEnum):
+    """Conditions evaluated separately for invariance and equivariance."""
+
+    PARAPHRASE = "paraphrase"
+    CHARACTER_NOISE = "character_noise"
+    INVERSE_RELATION = "inverse_relation"
+
+
+class NoiseOperation(StrEnum):
+    """Character edits used to create the three noise variants (PER-03)."""
+
+    DELETION = "deletion"
+    DUPLICATION = "duplication"
+    TRANSPOSITION = "transposition"
+
+
+class InverseRelation(StrEnum):
+    """Bidirectional answer transformations fixed before evaluation (PER-06)."""
+
+    NORTH_SOUTH = "north_south"
+    EAST_WEST = "east_west"
+    ABOVE_BELOW = "above_below"
+    LEFT_RIGHT = "left_right"
+
+
 @dataclass(frozen=True, kw_only=True)
 class OriginalQuestion:
     """One prepared original question with its reference answer and metadata.
@@ -58,3 +83,26 @@ class OriginalQuestion:
     answer_type: AnswerType
     reasoning_classes: frozenset[ReasoningClass]
     requires_legend: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class QuestionVariant:
+    """One prepared perturbation linked to an original question (PER-01–08).
+
+    The original supplies the unchanged image, map metadata and answer type.
+    ``reference_answer`` stays unchanged for paraphrases and character noise;
+    for inversions it contains the expected answer after swapping the objects.
+
+    Character noise requires ``noise_operation``; inversions require
+    ``inverse_relation``. Other conditions leave these fields as ``None``.
+    These conditional requirements are a contract for future validation, not
+    checks performed by this dataclass.
+    """
+
+    variant_id: str
+    original_question_id: str
+    question: str
+    reference_answer: str
+    perturbation_type: PerturbationType
+    noise_operation: NoiseOperation | None = None
+    inverse_relation: InverseRelation | None = None
