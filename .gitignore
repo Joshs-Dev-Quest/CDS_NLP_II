@@ -1,3 +1,6 @@
+# Zensical pages created automatically with "zensical serve"
+site
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
