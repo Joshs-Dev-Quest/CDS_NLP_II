@@ -1,5 +1,18 @@
 .DEFAULT_GOAL := help
 
+# --- Detect uv ----------------------------------------------------------
+# Use uv if available, otherwise fall back to plain python3 + venv.
+UV := $(shell command -v uv 2>/dev/null)
+ifdef UV
+  UV_CMD = uv
+  SYNC_CMD = uv sync --locked
+  RUN_CMD = uv run --locked
+else
+  UV_CMD =
+  SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install -r requirements-dev.txt
+  RUN_CMD = .venv/bin/python -m
+endif
+
 .PHONY: help setup doctor up run status logs down lint format test test-integration
 
 help:
@@ -7,7 +20,7 @@ help:
 		'Usage: make <target>' \
 		'' \
 		'  help              Show available commands (default)' \
-		'  setup             Create .env from .env.example if it does not exist' \
+		'  setup             Bootstrap the environment (uv or venv)' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
@@ -21,12 +34,14 @@ help:
 		'  test-integration  Run Docker integration tests with isolated test resources'
 
 setup:
-	@if [ -e .env ] || [ -L .env ]; then \
-		printf '%s\n' '.env already exists; left unchanged.'; \
-	else \
-		(umask 077; cp .env.example .env) && \
-		printf '%s\n' '.env created. Set POSTGRES_PASSWORD before starting the database.'; \
-	fi
+ifdef UV_CMD
+	uv sync --locked
+else
+	@if [ ! -d .venv ]; then python3 -m venv .venv; fi
+	.venv/bin/pip install --upgrade pip
+	.venv/bin/pip install -r requirements-dev.txt
+endif
+	@printf '%s\n' 'Environment ready.'
 
 doctor:
 	@sh scripts/doctor.sh
