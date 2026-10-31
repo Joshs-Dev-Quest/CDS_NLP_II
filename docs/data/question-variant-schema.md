@@ -45,9 +45,10 @@ Omitted or incorrectly typed required fields raise `TypeError`. Empty or
 whitespace-only text and metadata belonging to another perturbation type raise
 `ValueError`. Errors identify the affected field; values are not coerced.
 
-Cross-record validation remains separate: variant IDs must be unique, the
-original question must exist, and paraphrase and noise reference answers must
-match the original. Construction does not look up the original question.
+`validate_unique_ids` checks variant ID uniqueness across prepared records.
+Checking that the original question exists and that paraphrase and noise
+reference answers match the original remains a separate task. Construction
+does not look up the original question.
 
 The full experiment requires three paraphrases and three noise variants per
 original (one per noise operation), plus one inversion per eligible original.

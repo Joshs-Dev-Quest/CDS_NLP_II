@@ -2,6 +2,7 @@
 
 import ast
 import csv
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ from nlp_project.data.schema import (
     QuestionVariant,
     ReasoningClass,
 )
+from nlp_project.data.validation import validate_unique_ids
 
 
 @pytest.fixture(params=[(0, 22), (1, 58)], ids=["multi-label", "counting"])
@@ -103,11 +105,14 @@ def test_variant_requires_non_empty_text(variant_fields, invalid):
         ("image_path", "3.png"),
         ("image_path", None),
         ("map_type", MapType.MARKER.value),
+        ("map_type", "Heatmap"),
         ("answer_type", AnswerType.COUNTING.value),
+        ("answer_type", "Free Text"),
         ("reasoning_classes", [ReasoningClass.VISUAL]),
         ("reasoning_classes", {ReasoningClass.VISUAL}),
         ("reasoning_classes", None),
         ("reasoning_classes", frozenset({"Visual"})),
+        ("reasoning_classes", frozenset({ReasoningClass.VISUAL, "Other"})),
         ("reasoning_classes", frozenset({ReasoningClass.VISUAL, None})),
         ("requires_legend", "false"),
         ("requires_legend", "true"),
@@ -128,14 +133,14 @@ def test_original_requires_at_least_one_reasoning_class(original_fields):
         OriginalQuestion(**original_fields)
 
 
-@pytest.mark.parametrize("invalid", ["paraphrase", None, 1])
+@pytest.mark.parametrize("invalid", ["paraphrase", "translation", None, 1])
 def test_variant_requires_perturbation_enum(variant_fields, invalid):
     variant_fields["perturbation_type"] = invalid
     with pytest.raises(TypeError, match="perturbation_type"):
         QuestionVariant(**variant_fields)
 
 
-@pytest.mark.parametrize("invalid", [None, "deletion", False])
+@pytest.mark.parametrize("invalid", [None, "deletion", "insertion", False])
 def test_noise_requires_operation_enum(variant_fields, invalid):
     variant_fields["perturbation_type"] = PerturbationType.CHARACTER_NOISE
     variant_fields["noise_operation"] = invalid
@@ -143,7 +148,7 @@ def test_noise_requires_operation_enum(variant_fields, invalid):
         QuestionVariant(**variant_fields)
 
 
-@pytest.mark.parametrize("invalid", [None, "north_south", False])
+@pytest.mark.parametrize("invalid", [None, "north_south", "near_far", False])
 def test_inversion_requires_relation_enum(variant_fields, invalid):
     variant_fields["perturbation_type"] = PerturbationType.INVERSE_RELATION
     variant_fields["inverse_relation"] = invalid
@@ -185,3 +190,53 @@ def test_paraphrase_has_no_operation_or_relation(variant_fields):
         QuestionVariant(**variant_fields, noise_operation=NoiseOperation.DELETION)
     with pytest.raises(ValueError, match="inverse_relation"):
         QuestionVariant(**variant_fields, inverse_relation=InverseRelation.NORTH_SOUTH)
+
+
+def test_unique_ids_accepts_empty_lists():
+    validate_unique_ids([], [])
+
+
+def test_unique_ids_allows_shared_maps(original_fields):
+    question = OriginalQuestion(**original_fields)
+    other = replace(question, question_id=question.question_id + ":other")
+    questions = [question, other]
+    validate_unique_ids(questions, [])
+    assert questions == [question, other]
+
+
+def test_unique_ids_allows_variants_of_same_original(original_fields, variant_fields):
+    question = OriginalQuestion(**original_fields)
+    variant = QuestionVariant(**variant_fields)
+    other = replace(variant, variant_id=variant.variant_id + ":other")
+    variants = [variant, other]
+    validate_unique_ids([question], variants)
+    assert variants == [variant, other]
+
+
+def test_unique_ids_rejects_duplicate_questions(original_fields):
+    question = OriginalQuestion(**original_fields)
+    other = replace(question, question_id=question.question_id + ":other")
+    duplicate = replace(question, requires_legend=not question.requires_legend)
+    with pytest.raises(ValueError) as error:
+        validate_unique_ids([question, other, duplicate], [])
+    assert str(error.value) == f"Duplicate question_id: {question.question_id!r}"
+
+
+def test_unique_ids_rejects_duplicate_variants(variant_fields):
+    variant = QuestionVariant(**variant_fields)
+    other = replace(variant, variant_id=variant.variant_id + ":other")
+    duplicate = replace(
+        variant, original_question_id=variant.original_question_id + ":other"
+    )
+    with pytest.raises(ValueError) as error:
+        validate_unique_ids([], [variant, other, duplicate])
+    assert str(error.value) == f"Duplicate variant_id: {variant.variant_id!r}"
+
+
+def test_question_and_variant_ids_use_separate_namespaces(
+    original_fields, variant_fields
+):
+    question = OriginalQuestion(**original_fields)
+    variant_fields["variant_id"] = question.question_id
+    variant = QuestionVariant(**variant_fields)
+    validate_unique_ids([question], [variant])

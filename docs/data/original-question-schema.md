@@ -55,8 +55,9 @@ as booleans, and a counting answer must remain a string. Enum instances and
 `Path` objects must be supplied explicitly. Valid text retains its whitespace.
 
 The [CSV reader](csv-loading.md) still loads source records as strings. Import
-code must convert them explicitly before constructing schema objects. Source
-conversion, cross-record uniqueness, image-path validation and answer parsing
+code must convert them explicitly before constructing schema objects. The
+`validate_unique_ids` function checks question and variant ID uniqueness across
+prepared records. Source conversion, image-path validation and answer parsing
 remain separate tasks; construction does not access the filesystem.
 
 Perturbed questions use the separate [variant schema](question-variant-schema.md)

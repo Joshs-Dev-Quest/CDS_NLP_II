@@ -25,6 +25,28 @@ Malformed CSV, ambiguous headers and mismatched row widths raise `ValueError`
 with the source path and, for record errors, the physical line number.
 Filesystem and decoding errors propagate to the caller.
 
+## Categories and IDs
+
+Prepared records must use the enums defined in the schemas. Constructing a
+schema object with a raw string or a disallowed category raises `TypeError`;
+converting an unknown string to an enum raises `ValueError`. No category aliases
+are guessed, including the unresolved `Positional` to `Spatial` mapping.
+
+After converting prepared records to schema objects, check their IDs:
+
+```python
+from nlp_project.data.validation import validate_unique_ids
+
+validate_unique_ids(questions, variants)
+```
+
+Here `questions` and `variants` are lists of `OriginalQuestion` and
+`QuestionVariant` objects. Duplicate `question_id` or `variant_id` values raise
+`ValueError` naming the duplicate. The lists are checked separately, using
+exact string comparisons. Shared map IDs and multiple variants referring to
+the same original are allowed. The function does not modify the records.
+Empty lists are allowed here; experiment-size checks are a separate task.
+
 ## Next steps
 
 This is the file-reading layer, not conversion to `OriginalQuestion` or
