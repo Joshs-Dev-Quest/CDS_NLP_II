@@ -54,14 +54,15 @@ Values are never coerced or normalized: `"false"`, `0` and `1` are not accepted
 as booleans, and a counting answer must remain a string. Enum instances and
 `Path` objects must be supplied explicitly. Valid text retains its whitespace.
 
-The [CSV reader](csv-loading.md) still loads source records as strings. Import
-code must convert them explicitly before constructing schema objects. The
+The [CSV reader](csv-loading.md) still loads source records as strings.
+`parse_original_question` converts a prepared CSV record to this schema using
+the [documented field format](csv-loading.md#converting-prepared-records). The
 `validate_unique_ids` function checks question and variant ID uniqueness across
 prepared records. `resolve_image_path` in the loader resolves `image_path` against
 the configured image directory and checks that it points to an existing regular
 file within that directory (see [image paths](csv-loading.md#image-paths)). Call
 this explicitly when loading images; construction does not access the filesystem.
-Source conversion and answer parsing remain separate tasks.
+Preparation of raw MapVerse records and answer parsing remain separate tasks.
 
 Perturbed questions use the separate [variant schema](question-variant-schema.md)
 and refer to their original through `original_question_id`.

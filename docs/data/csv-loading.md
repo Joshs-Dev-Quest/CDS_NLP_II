@@ -25,6 +25,62 @@ Malformed CSV, ambiguous headers and mismatched row widths raise `ValueError`
 with the source path and, for record errors, the physical line number.
 Filesystem and decoding errors propagate to the caller.
 
+## Converting prepared records
+
+Prepared CSV files use the field names from the
+[original question](original-question-schema.md) and
+[variant](question-variant-schema.md) schemas as column names.
+
+Original question columns (all required):
+
+```text
+question_id,map_id,image_path,map_type,question,reference_answer,answer_type,reasoning_classes,requires_legend
+```
+
+Variant columns (the last two may be omitted when not applicable):
+
+```text
+variant_id,original_question_id,question,reference_answer,perturbation_type,noise_operation,inverse_relation
+```
+
+| CSV field | Conversion |
+| --- | --- |
+| `image_path` | Non-empty string to `Path`, without filesystem access. |
+| Category fields | Schema enum values, with surrounding whitespace removed. Spelling and case must match the enums. |
+| `reasoning_classes` | Semicolon-separated labels, such as `Visual;Comparative`, to a `frozenset` of enums. Whitespace around labels is ignored; empty or unknown labels are rejected. |
+| `requires_legend` | `true` or `false` to a Boolean, ignoring case and surrounding whitespace. Other values, including `0`, `1`, and blanks, are rejected. |
+| `noise_operation`, `inverse_relation` | Enum values; absent or whitespace-only cells become `None`. Schema rules still require the applicable field for noise or inversion. |
+| IDs, question and reference answer | Non-empty strings retained exactly, including numeric answers and surrounding whitespace. |
+
+```python
+from nlp_project.data.loader import (
+    load_csv_records,
+    parse_original_question,
+    parse_question_variant,
+)
+
+questions = [
+    parse_original_question(record)
+    for record in load_csv_records("data/processed/original_questions.csv")
+]
+variants = [
+    parse_question_variant(record)
+    for record in load_csv_records("data/processed/question_variants.csv")
+]
+```
+
+These functions convert one record at a time and run the schema's field checks.
+Missing or blank required fields raise `ValueError`, non-string CSV values
+raise `TypeError`, and invalid categories raise `ValueError`. The existing
+schema rules also reject inappropriate or missing variant metadata. Extra
+columns are ignored and input dictionaries are not modified.
+
+This format is for prepared data. Raw MapVerse columns must be renamed and
+annotated during data preparation; IDs, legend annotations and research labels
+are not inferred. The source `question_type` list notation must be converted to
+the semicolon-separated `reasoning_classes` format. `Positional` is not silently
+mapped to `Spatial`.
+
 ## Categories and IDs
 
 Prepared records must use the enums defined in the schemas. Constructing a
@@ -86,11 +142,7 @@ they require no downloaded map images.
 
 ## Next steps
 
-This is the file-reading layer, not conversion to `OriginalQuestion` or
-`QuestionVariant`. The source CSV lacks question IDs and legend annotations;
-these must come from data preparation. Schema constructors validate required
-fields and Python types once records have been explicitly converted. The CSV
-reader itself preserves raw values and does not call those constructors.
-Schema conversion, source-category mapping and variant linking remain separate
-tasks. The serialization of prepared schema fields still needs to be agreed
-with the data preparation work.
+The CSV reader preserves raw values; conversion is explicitly requested through
+the two parsing functions. Source annotation and category mapping belong to
+data preparation. Variant linking and a unified loading call that combines
+conversion, ID checks and image-path resolution remain separate tasks.

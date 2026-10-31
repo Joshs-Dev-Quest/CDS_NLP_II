@@ -14,6 +14,9 @@ numbers. Legend booleans are explicit test parameters, not research annotations.
 Variant tests reuse the original question and answer text as field values;
 they do not create or certify paraphrases, noise variants or inversions.
 Invalid inputs are produced by removing or replacing individual fields.
+CSV conversion tests serialize those same field values to temporary prepared
+CSV files. Source category names are explicitly converted in the test setup;
+this does not supply or approve the research annotations.
 
 These fixtures test the data contract only, not the semantic correctness of
 annotations or perturbations. They require no network access or model inference.

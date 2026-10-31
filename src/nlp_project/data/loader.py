@@ -4,6 +4,73 @@ import csv
 from pathlib import Path
 from stat import S_ISREG
 
+from nlp_project.data.schema import (
+    AnswerType,
+    InverseRelation,
+    MapType,
+    NoiseOperation,
+    OriginalQuestion,
+    PerturbationType,
+    QuestionVariant,
+    ReasoningClass,
+)
+
+
+def _csv_value(record: dict[str, str], field: str, *, required: bool = True) -> str:
+    value = record.get(field, "")
+    if not isinstance(value, str):
+        raise TypeError(f"{field} must be a CSV string")
+    if required and not value.strip():
+        raise ValueError(f"{field} is required and must not be blank")
+    return value
+
+
+def parse_original_question(record: dict[str, str]) -> OriginalQuestion:
+    """Convert a prepared CSV record using schema field names.
+
+    Reasoning labels are separated by semicolons. Legend annotations must be
+    true or false (case-insensitive). Text and IDs are preserved unchanged.
+    Raw MapVerse records need preparation before they can be converted.
+    """
+    legend = _csv_value(record, "requires_legend").strip().lower()
+    if legend not in ("true", "false"):
+        raise ValueError("requires_legend must be 'true' or 'false'")
+    labels = _csv_value(record, "reasoning_classes").split(";")
+
+    return OriginalQuestion(
+        question_id=_csv_value(record, "question_id"),
+        map_id=_csv_value(record, "map_id"),
+        image_path=Path(_csv_value(record, "image_path")),
+        map_type=MapType(_csv_value(record, "map_type").strip()),
+        question=_csv_value(record, "question"),
+        reference_answer=_csv_value(record, "reference_answer"),
+        answer_type=AnswerType(_csv_value(record, "answer_type").strip()),
+        reasoning_classes=frozenset(ReasoningClass(label.strip()) for label in labels),
+        requires_legend=legend == "true",
+    )
+
+
+def parse_question_variant(record: dict[str, str]) -> QuestionVariant:
+    """Convert a prepared variant; absent or blank optional fields become None.
+
+    The schema checks required metadata for each perturbation type. Original
+    question references are preserved here, not looked up or validated.
+    """
+    noise = _csv_value(record, "noise_operation", required=False).strip()
+    relation = _csv_value(record, "inverse_relation", required=False).strip()
+
+    return QuestionVariant(
+        variant_id=_csv_value(record, "variant_id"),
+        original_question_id=_csv_value(record, "original_question_id"),
+        question=_csv_value(record, "question"),
+        reference_answer=_csv_value(record, "reference_answer"),
+        perturbation_type=PerturbationType(
+            _csv_value(record, "perturbation_type").strip()
+        ),
+        noise_operation=NoiseOperation(noise) if noise else None,
+        inverse_relation=InverseRelation(relation) if relation else None,
+    )
+
 
 def load_csv_records(path: str | Path) -> list[dict[str, str]]:
     """Read UTF-8 CSV records as strings, preserving values and record order.
