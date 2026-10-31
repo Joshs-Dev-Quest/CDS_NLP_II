@@ -2,7 +2,8 @@
 
 `nlp_project.data.schema.QuestionVariant` describes one prepared linguistic
 variant of an [original question](original-question-schema.md). It is an
-immutable, keyword-only dataclass using the standard library.
+immutable, keyword-only dataclass using the standard library, with field
+validation on construction.
 
 | Field | Python type | Meaning |
 | --- | --- | --- |
@@ -38,10 +39,15 @@ South, and uses `InverseRelation.NORTH_SOUTH`.
 
 ## Scope and validation contract
 
-This schema defines types only and does not enforce them at runtime. Later
-validation must require non-empty IDs, question and reference answer, unique
-variant IDs, an existing original question, and the condition-specific fields
-shown above. Paraphrase and noise reference answers must match the original.
+Construction requires non-empty string IDs, question and reference answer,
+a `PerturbationType` enum, and the condition-specific enum fields shown above.
+Omitted or incorrectly typed required fields raise `TypeError`. Empty or
+whitespace-only text and metadata belonging to another perturbation type raise
+`ValueError`. Errors identify the affected field; values are not coerced.
+
+Cross-record validation remains separate: variant IDs must be unique, the
+original question must exist, and paraphrase and noise reference answers must
+match the original. Construction does not look up the original question.
 
 The full experiment requires three paraphrases and three noise variants per
 original (one per noise operation), plus one inversion per eligible original.
@@ -49,7 +55,8 @@ These are dataset-level checks, not responsibilities of a single variant.
 
 The [CSV reader](csv-loading.md) reads files without schema conversion.
 Variant generation, edit-position provenance, independent review records,
-schema conversion, validation and evaluation are separate tasks. The schema represents
+schema conversion, cross-record validation and evaluation are separate tasks.
+The schema represents
 the prepared variants; it does not establish that they have passed review.
 
 Requirements: [PER-01 to PER-08](../requirements/map-vqa-anforderungen.md).

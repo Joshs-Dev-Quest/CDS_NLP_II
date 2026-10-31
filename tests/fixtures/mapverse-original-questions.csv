@@ -1,0 +1,3 @@
+image_name,question,correct_answer,question_type,answer_type,map_type,image_size_bucket,geographic_level
+3.png,In which region of the U.S. are red dots most concentrated?,Southwest,"['Visual', 'Comparative']",Single Entity,_marker,0.1–0.5MP,_country
+6.png,"Based on the image, how many states lack color data (are grayed out)?",4,['Visual'],Counting,_choropleth,0.5–2MP,_country

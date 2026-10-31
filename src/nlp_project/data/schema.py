@@ -1,12 +1,25 @@
 """Internal schemas for prepared original questions and their variants.
 
-These types describe the data contract; runtime validation and conversion from
-MapVerse records belong to the loader and data preparation steps.
+Constructors validate required fields and Python types without coercion.
+Conversion from MapVerse records belongs to the data preparation and import steps.
 """
 
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
+
+
+def _require_type(name: str, value: object, expected: type) -> None:
+    if not isinstance(value, expected):
+        raise TypeError(
+            f"{name} must be {expected.__name__}, got {type(value).__name__}"
+        )
+
+
+def _require_text(name: str, value: str) -> None:
+    _require_type(name, value, str)
+    if not value.strip():
+        raise ValueError(f"{name} must not be empty or whitespace-only")
 
 
 class MapType(StrEnum):
@@ -84,6 +97,21 @@ class OriginalQuestion:
     reasoning_classes: frozenset[ReasoningClass]
     requires_legend: bool
 
+    def __post_init__(self) -> None:
+        _require_text("question_id", self.question_id)
+        _require_text("map_id", self.map_id)
+        _require_text("question", self.question)
+        _require_text("reference_answer", self.reference_answer)
+        _require_type("image_path", self.image_path, Path)
+        _require_type("map_type", self.map_type, MapType)
+        _require_type("answer_type", self.answer_type, AnswerType)
+        _require_type("requires_legend", self.requires_legend, bool)
+        _require_type("reasoning_classes", self.reasoning_classes, frozenset)
+        if not self.reasoning_classes:
+            raise ValueError("reasoning_classes must contain at least one class")
+        for reasoning_class in self.reasoning_classes:
+            _require_type("reasoning_classes item", reasoning_class, ReasoningClass)
+
 
 @dataclass(frozen=True, kw_only=True)
 class QuestionVariant:
@@ -95,8 +123,7 @@ class QuestionVariant:
 
     Character noise requires ``noise_operation``; inversions require
     ``inverse_relation``. Other conditions leave these fields as ``None``.
-    These conditional requirements are a contract for future validation, not
-    checks performed by this dataclass.
+    Field types and these conditional requirements are checked on construction.
     """
 
     variant_id: str
@@ -106,3 +133,18 @@ class QuestionVariant:
     perturbation_type: PerturbationType
     noise_operation: NoiseOperation | None = None
     inverse_relation: InverseRelation | None = None
+
+    def __post_init__(self) -> None:
+        _require_text("variant_id", self.variant_id)
+        _require_text("original_question_id", self.original_question_id)
+        _require_text("question", self.question)
+        _require_text("reference_answer", self.reference_answer)
+        _require_type("perturbation_type", self.perturbation_type, PerturbationType)
+        if self.perturbation_type == PerturbationType.CHARACTER_NOISE:
+            _require_type("noise_operation", self.noise_operation, NoiseOperation)
+        elif self.noise_operation is not None:
+            raise ValueError("noise_operation is only allowed for character_noise")
+        if self.perturbation_type == PerturbationType.INVERSE_RELATION:
+            _require_type("inverse_relation", self.inverse_relation, InverseRelation)
+        elif self.inverse_relation is not None:
+            raise ValueError("inverse_relation is only allowed for inverse_relation")

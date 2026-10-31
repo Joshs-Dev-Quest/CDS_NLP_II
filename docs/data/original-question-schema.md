@@ -2,7 +2,8 @@
 
 `nlp_project.data.schema.OriginalQuestion` defines one prepared original
 question for the research sample. It is an immutable, keyword-only Python
-dataclass using the standard library. All fields are required.
+dataclass using the standard library. All fields are required and validated
+when an instance is constructed.
 
 | Field | Python type | Meaning |
 | --- | --- | --- |
@@ -42,12 +43,21 @@ This internal schema describes prepared records, not the raw CSV layout.
 
 ## Scope
 
-This change defines types only. Dataclass annotations do not enforce field
-types or values at runtime. The [CSV reader](csv-loading.md) loads source
-records without schema conversion. Validation, source conversion and answer
-parsing are separate tasks. The data contract requires
-non-empty identifiers, questions and reference answers, at least one reasoning
-class, and an explicit legend annotation; the loader will enforce these rules.
+`__post_init__` checks the required Python types, non-empty identifiers,
+questions and reference answers, a non-empty `frozenset` of reasoning enums,
+and an explicit Boolean legend annotation. Incorrect types raise `TypeError`;
+empty or whitespace-only required text and empty reasoning sets raise
+`ValueError`. Errors name the affected field. Omitted fields raise the standard
+dataclass `TypeError`.
+
+Values are never coerced or normalized: `"false"`, `0` and `1` are not accepted
+as booleans, and a counting answer must remain a string. Enum instances and
+`Path` objects must be supplied explicitly. Valid text retains its whitespace.
+
+The [CSV reader](csv-loading.md) still loads source records as strings. Import
+code must convert them explicitly before constructing schema objects. Source
+conversion, cross-record uniqueness, image-path validation and answer parsing
+remain separate tasks; construction does not access the filesystem.
 
 Perturbed questions use the separate [variant schema](question-variant-schema.md)
 and refer to their original through `original_question_id`.

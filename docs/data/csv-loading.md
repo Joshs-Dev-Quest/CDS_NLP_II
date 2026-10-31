@@ -29,7 +29,9 @@ Filesystem and decoding errors propagate to the caller.
 
 This is the file-reading layer, not conversion to `OriginalQuestion` or
 `QuestionVariant`. The source CSV lacks question IDs and legend annotations;
-these must come from data preparation. Schema conversion, required-field and
-type validation, category validation, image-path handling and variant linking
-remain separate tasks. The serialization of prepared schema fields still
-needs to be agreed with the data preparation work.
+these must come from data preparation. Schema constructors validate required
+fields and Python types once records have been explicitly converted. The CSV
+reader itself preserves raw values and does not call those constructors.
+Schema conversion, source-category mapping, image-path handling and variant
+linking remain separate tasks. The serialization of prepared schema fields
+still needs to be agreed with the data preparation work.
