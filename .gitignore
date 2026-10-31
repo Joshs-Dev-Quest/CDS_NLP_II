@@ -173,12 +173,8 @@ dmypy.json
 # Cython debug symbols
 cython_debug/
 
-# PyCharm local workspace state (keep shared project configuration)
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/shelf/
-.idea/httpRequests/
-.idea/dataSources.local.xml
+# JetBrains IDE project settings
+.idea/
 
 # Abstra
 #   Abstra is an AI-powered process automation framework.
