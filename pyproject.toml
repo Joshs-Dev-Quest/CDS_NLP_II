@@ -8,9 +8,6 @@ dependencies = [
     "transformers>=5.19.0",
 ]
 
-[project.scripts]
-nlp-project = "nlp_project.cli:main"
-
 [build-system]
 requires = ["uv_build==0.10.9"]
 build-backend = "uv_build"

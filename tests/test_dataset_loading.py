@@ -3,8 +3,6 @@
 import ast
 import csv
 from pathlib import Path
-import subprocess
-import sys
 
 import pytest
 
@@ -244,80 +242,3 @@ def test_pipeline_returns_loaded_dataset(dataset_files):
     for question in dataset.questions:
         assert len(dataset.variants_by_question[question.question_id]) == 1
         assert dataset.image_paths[question.question_id].is_file()
-
-
-def test_cli_runs_pipeline_with_explicit_paths(dataset_files, tmp_path):
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "nlp_project",
-            "--questions-csv",
-            str(dataset_files["questions"]),
-            "--variants-csv",
-            str(dataset_files["variants"]),
-            "--image-dir",
-            str(dataset_files["images"]),
-        ],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "Loaded 2 original questions and 2 variants."
-    assert result.stderr == ""
-
-
-@pytest.mark.parametrize("failure", ["missing_image", "invalid_record"])
-def test_cli_reports_loading_errors(dataset_files, tmp_path, failure):
-    if failure == "missing_image":
-        (dataset_files["images"] / "6.png").unlink()
-        expected = "6.png"
-    else:
-        rows = load_csv_records(dataset_files["questions"])
-        rows[0]["requires_legend"] = "yes"
-        write_csv(dataset_files["questions"], rows, rows[0].keys())
-        expected = "requires_legend"
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "nlp_project",
-            "--questions-csv",
-            str(dataset_files["questions"]),
-            "--variants-csv",
-            str(dataset_files["variants"]),
-            "--image-dir",
-            str(dataset_files["images"]),
-        ],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 1
-    assert result.stdout == ""
-    assert "Data loading failed:" in result.stderr
-    assert expected in result.stderr
-    assert "Traceback" not in result.stderr
-
-
-def test_cli_runs_pipeline_with_default_paths(dataset_files, tmp_path):
-    processed = tmp_path / "data/processed"
-    processed.mkdir(parents=True)
-    raw = tmp_path / "data/raw"
-    raw.mkdir()
-    dataset_files["questions"].rename(processed / "original_questions.csv")
-    dataset_files["variants"].rename(processed / "question_variants.csv")
-    dataset_files["images"].rename(raw / "images")
-
-    result = subprocess.run(
-        [sys.executable, "-m", "nlp_project"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == "Loaded 2 original questions and 2 variants."

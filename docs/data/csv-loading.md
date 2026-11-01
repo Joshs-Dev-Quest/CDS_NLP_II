@@ -3,10 +3,11 @@
 ## Loading a prepared dataset
 
 The main pipeline calls this loader through `nlp_project.pipeline.run_pipeline`.
-Run `nlp-project` (or `python -m nlp_project`) with `--questions-csv`,
-`--variants-csv` and `--image-dir` to override the default paths shown below.
-The CLI loads and validates the data, prints question and variant counts, and
-then finishes. Data preparation, model inference and evaluation are separate.
+Run `python -m nlp_project` from the project directory to use the paths set in
+`src/nlp_project/__main__.py`. That entry point loads and validates the data,
+prints question and variant counts, and then finishes. To use different paths,
+edit the entry point or call `run_pipeline` from your own Python script.
+Data preparation, model inference and evaluation are separate.
 
 Use `load_dataset` to read prepared original-question and variant CSV files,
 convert their values, check IDs and references, group variants, and resolve

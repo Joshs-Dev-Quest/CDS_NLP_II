@@ -44,10 +44,10 @@ They survive `make down`. Deleting the volumes removes their contents.
 
 ## Data loading
 
-The main entry point calls `run_pipeline`, which currently runs only the data
-loader and returns the loaded dataset. The CLI prints the number of original
-questions and variants. Missing or invalid input produces an error and exit
-code 1; no example data is created automatically.
+The Python entry point in `src/nlp_project/__main__.py` calls `run_pipeline`,
+which currently runs only the data loader and returns the loaded dataset.
+The script prints the number of original questions and variants. Missing or
+invalid input raises an error; no example data is created automatically.
 
 The default input paths are:
 
@@ -59,17 +59,16 @@ The default input paths are:
 `/app/data` read-only. A variants CSV containing only its header is sufficient
 when variants are not available yet.
 
-You can also run the pipeline locally with uv, using the defaults or explicit
-paths:
+You can also run the pipeline locally with uv:
 
 ```bash
-uv run --locked nlp-project
-uv run --locked nlp-project --questions-csv data/processed/original_questions.csv --variants-csv data/processed/question_variants.csv --image-dir data/raw/images
+uv run --locked python -m nlp_project
 ```
 
-`python -m nlp_project` supports the same arguments. `--help` and `--version`
-work without any prepared data. Relative paths are resolved from the working
-directory.
+On the GPU server, a batch/job script can start `python -m nlp_project` in the
+project's Python environment. Run it from the project directory: the paths in
+`__main__.py` are relative to the working directory. For other paths, edit that
+file or call `run_pipeline` with explicit paths from your own Python script.
 
 `nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
 files, validates their fields and links, and checks image paths against a local
@@ -88,7 +87,7 @@ make test-integration   # Run the full integration test; Docker must be running
 ```
 
 `make test` runs schema, CSV conversion, grouping, image-path, complete-loader
-and pipeline/CLI tests using a small excerpt of real MapVerse records and
+and pipeline tests using a small excerpt of real MapVerse records and
 temporary files, and skips Docker integration tests.
 Image-path resolution is described in
 [the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
