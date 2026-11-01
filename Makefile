@@ -1,6 +1,19 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup doctor up run status logs down lint format test test-integration
+# --- Detect uv ----------------------------------------------------------
+# Use uv if available, otherwise fall back to plain python3 + venv.
+UV := $(shell command -v uv 2>/dev/null)
+ifdef UV
+  UV_CMD = uv
+  SYNC_CMD = uv sync --locked
+  RUN_CMD = uv run --locked
+else
+  UV_CMD =
+  SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --group dev
+  RUN_CMD = .venv/bin/python -m
+endif
+
+.PHONY: help setup env-setup sync export_req doc doctor up run status logs down lint format test test-integration test-infrastructure
 
 help:
 	@printf '%s\n' \
@@ -21,7 +34,8 @@ help:
 		'  lint              Check Python code with Ruff without changing files' \
 		'  format            Format Python code with Ruff' \
 		'  test              Run pytest, skipping Docker integration tests' \
-		'  test-integration  Run Docker integration tests with isolated test resources'
+		'  test-integration  Run MLflow integration tests with isolated test resources' \
+		'  test-infrastructure  Also check Docker ports and data persistence'
 
 setup:
 ifdef UV_CMD
@@ -70,13 +84,19 @@ down:
 	docker compose down
 
 lint:
-	uv run --locked ruff check .
+	$(RUN_CMD) ruff check .
 
 format:
-	uv run --locked ruff format .
+	$(RUN_CMD) ruff format .
 
 test:
-	uv run --locked pytest
+	$(RUN_CMD) pytest
 
 test-integration:
-	uv run --locked pytest --run-integration -s
+	$(RUN_CMD) pytest --run-integration -s
+
+test-infrastructure:
+	$(RUN_CMD) pytest --run-infrastructure -s
+
+doc:
+	$(RUN_CMD) zensical serve

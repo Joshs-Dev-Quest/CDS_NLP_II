@@ -99,12 +99,13 @@ the loader does not generate annotations or run models.
 
 ## Tests
 
-Testing also requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
-It installs the required Python version and test dependencies when needed.
+Install the test dependencies with `make setup`. Docker must be running for
+the integration tests.
 
 ```bash
-make test               # Run pytest; skip Docker integration tests
-make test-integration   # Run the full integration test; Docker must be running
+make test                  # Run pytest; skip Docker integration tests
+make test-integration      # Check MLflow integration; Docker must be running
+make test-infrastructure   # Also check Docker ports and data persistence
 ```
 
 `make test` runs schema, CSV conversion, grouping, image-path, complete-loader
@@ -114,8 +115,16 @@ Image-path resolution is described in
 [the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
 and test-only metadata are described in
 [tests/fixtures/README.md](tests/fixtures/README.md).
-`make test-integration` also checks MLflow logging, artifact downloads and data
-persistence using separate test resources, then removes those resources.
+`make test-integration` also checks the app's connection to MLflow and the
+logging and retrieval of parameters, metrics and artifacts. It runs in CI.
+
+`make test-infrastructure` additionally checks that PostgreSQL has no published
+host port and MLflow is only exposed on loopback. It also removes and recreates
+the containers, keeping their volumes, and verifies that the logged data survives.
+Run it when changing the Docker setup; these additional checks do not run in
+regular CI.
+
+Both integration commands use separate test resources and remove them after the test.
 
 ## Repository structure
 
