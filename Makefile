@@ -83,16 +83,16 @@ down:
 	docker compose down
 
 lint:
-	$(RUN_CMD) run --locked ruff check .
+	$(RUN_CMD) ruff check .
 
 format:
-	$(RUN_CMD) run --locked ruff format .
+	$(RUN_CMD) ruff format .
 
 test:
-	$(RUN_CMD) run --locked pytest
+	$(RUN_CMD) pytest
 
 test-integration:
-	$(RUN_CMD) run --locked pytest --run-integration -s
+	$(RUN_CMD) pytest --run-integration -s
 
 doc:
 	$(RUN_CMD) zensical serve
