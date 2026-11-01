@@ -13,11 +13,6 @@ I you want to enhance it further, feel free to fork the project and work on it o
 For developing a feature, create a branch from main and start developing from there.
 After you are finished create a pull request. If this is fine I will merge it.
 
-For using the `.gitmessage` as template in this project:  
-`git config commit.template .gitmessage`  
-Use it globally:  
-`git config --global commit.template .gitmessage`  
-
 ## Pull Requests
 
 - One branch per feature, one PR per branch. Multiple commits per PR are
@@ -34,7 +29,7 @@ Format:
 
 | Type       | Content                             | Example                             |
 | ---------- | ----------------------------------- | ----------------------------------- |
-| `feat/`    | New functionality                   | `feat/containerize-app`             |
+| `feature/` | New functionality                   | `feature/containerize-app`             |
 | `fix/`     | Bugfix                              | `fix/pyproject-datetime-conversion` |
 | `docs/`    | Documentation                       | `docs/branch-convention`            |
 | `ci/`      | Pipeline                            | `ci/lint-and-test`                  |
@@ -78,3 +73,70 @@ The subject line is imperative, English, lowercase, no trailing period, and at m
 | ci	| CI-Konfiguration | ci: add ruff format check to pipeline |
 | chore	| maintenance, tooling — no production change | chore: bump ruff to 0.6.9 |
 | revert	| revert previous commit | revert: feat(events): add range filter |
+
+
+### Commit Message Template
+If a commit message template is needed this one could be copied.
+Instructions on how to add the template are at the bottom of the template.
+The first line is empty and is part of the template.
+
+# |<----  max 50 chars for the subject line  ---->|
+
+
+# |<----  body: max 72 chars per line, wrap here                   ---->|
+#
+#
+# |<----  max 50 chars for the subject line  ---->|
+# <type>(<scope>): <subject — imperative, English, max 50 chars>
+#
+# TYPE — pick exactly one:
+#   feat      new feature (user-visible)
+#   fix       bug fix
+#   docs      documentation only
+#   style     formatting, whitespace — no code change
+#   refactor  code change that neither fixes a bug nor adds a feature
+#   perf      performance improvement
+#   test      adding or fixing tests
+#   build     build system, dependencies
+#   ci        CI configuration (.gitlab-ci.yml)
+#   chore     maintenance, tooling — no production code change
+#   revert    revert a previous commit
+#
+# SCOPE (optional) — area of the codebase, in parentheses:
+#   (routes) (repository) (models)
+#   (config) (metrics) (docker) (ci) (docs)
+#
+# SUBJECT rules:
+#   - imperative mood ("Add", not "Added" / "Adds")
+#   - no period at the end
+#   - lowercase first letter, unless a proper noun
+#   - English
+#
+# BREAKING CHANGE — append '!' after type/scope:
+#   feat(api)!: drop /api/event singular routes
+#   ...and/or add a 'BREAKING CHANGE:' footer in the body.
+#
+# -----------------------------------------------------------------------
+# BODY (optional): WHAT and WHY, not HOW. Wrap lines at 72 characters.
+# |<----  body: max 72 chars per line, wrap here                   ---->|
+#
+# - Explain motivation and contrast with previous behaviour
+# - Mention trade-offs and side effects
+# - Separate header and body with one blank line
+#
+# -----------------------------------------------------------------------
+# FOOTER (optional):
+#   Refs: #123
+#   BREAKING CHANGE: describe what broke and how to migrate
+#
+# -----------------------------------------------------------------------
+# Lines starting with '#' are ignored by git leave them, 
+# no need to clean up.
+#
+# Activation of this template:
+#   1. Save content e.g.:  
+#       `cp .gitmessage ~/.gitmessage`
+#   2. Global activation:  
+#      `git config --global commit.template ~/.gitmessage`
+#   After that 'git commit' (without -m) 
+#   opens the editor with this template
