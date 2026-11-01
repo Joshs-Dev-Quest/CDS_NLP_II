@@ -1,8 +1,8 @@
 # CDS NLP II
 
 NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
-Training and evaluation are not implemented yet. The app currently prints a
-readiness message.
+The main pipeline currently loads and validates prepared data. Model inference
+and evaluation are not implemented yet.
 
 ## Documentation
 The documentation is presented with the tool [Zensical](https://zensical.org/).  
@@ -40,8 +40,9 @@ To run the project, you need **Make** and **Docker with Compose**
 3. Open `.env` and replace `POSTGRES_PASSWORD` with your own local password.
    If you have already started the database, keep its existing password.
    `make env-setup` does not overwrite an existing `.env`.
-4. Start the services and run the app:
-
+4. Start the services and, once the [prepared data](#data-loading) is available,
+   run the pipeline:
+   
    ```bash
    make up
    make run
@@ -62,19 +63,68 @@ make down     # Stop and remove containers, keeping stored data
 Database data, MLflow artifacts and downloaded models are kept in Docker volumes.
 They survive `make down`. Deleting the volumes removes their contents.
 
-## Tests
+## Data loading
 
-Testing also requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
-It installs the required Python version and test dependencies when needed.
+The Python entry point in `src/nlp_project/__main__.py` calls `run_pipeline`,
+which currently runs only the data loader and returns the loaded dataset.
+The script prints the number of original questions and variants. Missing or
+invalid input raises an error; no example data is created automatically.
+
+The default input paths are:
+
+- `data/processed/original_questions.csv`
+- `data/processed/question_variants.csv`
+- `data/raw/images/`
+
+`make run` uses these defaults. Docker mounts the local `data/` directory at
+`/app/data` read-only. A variants CSV containing only its header is sufficient
+when variants are not available yet.
+
+You can also run the pipeline locally with uv:
 
 ```bash
-make test               # Run pytest; skip Docker integration tests
-make test-integration   # Run the full integration test; Docker must be running
+uv run --locked python -m nlp_project
 ```
 
-Currently, the only test is the integration test, so `make test` reports one
-skipped test. `make test-integration` checks MLflow logging, artifact downloads
-and data persistence using separate test resources, then removes those resources.
+On the GPU server, a batch/job script can start `python -m nlp_project` in the
+project's Python environment. Run it from the project directory: the paths in
+`__main__.py` are relative to the working directory. For other paths, edit that
+file or call `run_pipeline` with explicit paths from your own Python script.
+
+`nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
+files, validates their fields and links, and checks image paths against a local
+image directory. See the [loading guide](docs/data/csv-loading.md#loading-a-prepared-dataset)
+for the input format, usage and returned data. Data preparation is separate;
+the loader does not generate annotations or run models.
+
+## Tests
+
+Install the test dependencies with `make setup`. Docker must be running for
+the integration tests.
+
+```bash
+make test                  # Run pytest; skip Docker integration tests
+make test-integration      # Check MLflow integration; Docker must be running
+make test-infrastructure   # Also check Docker ports and data persistence
+```
+
+`make test` runs schema, CSV conversion, grouping, image-path, complete-loader
+and pipeline tests using a small excerpt of real MapVerse records and
+temporary files, and skips Docker integration tests.
+Image-path resolution is described in
+[the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
+and test-only metadata are described in
+[tests/fixtures/README.md](tests/fixtures/README.md).
+`make test-integration` also checks the app's connection to MLflow and the
+logging and retrieval of parameters, metrics and artifacts. It runs in CI.
+
+`make test-infrastructure` additionally checks that PostgreSQL has no published
+host port and MLflow is only exposed on loopback. It also removes and recreates
+the containers, keeping their volumes, and verifies that the logged data survives.
+Run it when changing the Docker setup; these additional checks do not run in
+regular CI.
+
+Both integration commands use separate test resources and remove them after the test.
 
 ## Repository structure
 

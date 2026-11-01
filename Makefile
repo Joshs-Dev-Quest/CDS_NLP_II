@@ -13,7 +13,7 @@ else
   RUN_CMD = .venv/bin/python -m
 endif
 
-.PHONY: help setup doctor up run status logs down lint format test test-integration
+.PHONY: help setup env-setup sync export_req doc doctor up run status logs down lint format test test-integration test-infrastructure
 
 help:
 	@printf '%s\n' \
@@ -34,7 +34,8 @@ help:
 		'  lint              Check Python code with Ruff without changing files' \
 		'  format            Format Python code with Ruff' \
 		'  test              Run pytest, skipping Docker integration tests' \
-		'  test-integration  Run Docker integration tests with isolated test resources'
+		'  test-integration  Run MLflow integration tests with isolated test resources' \
+		'  test-infrastructure  Also check Docker ports and data persistence'
 
 setup:
 ifdef UV_CMD
@@ -93,6 +94,9 @@ test:
 
 test-integration:
 	$(RUN_CMD) pytest --run-integration -s
+
+test-infrastructure:
+	$(RUN_CMD) pytest --run-infrastructure -s
 
 doc:
 	$(RUN_CMD) zensical serve
