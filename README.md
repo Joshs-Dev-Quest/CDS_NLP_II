@@ -47,13 +47,22 @@ Testing also requires [uv](https://docs.astral.sh/uv/getting-started/installatio
 It installs the required Python version and test dependencies when needed.
 
 ```bash
-make test               # Run pytest; skip Docker integration tests
-make test-integration   # Run the full integration test; Docker must be running
+make test                  # Run pytest; skip Docker integration tests
+make test-integration      # Check MLflow integration; Docker must be running
+make test-infrastructure   # Also check Docker ports and data persistence
 ```
 
 Currently, the only test is the integration test, so `make test` reports one
-skipped test. `make test-integration` checks MLflow logging, artifact downloads
-and data persistence using separate test resources, then removes those resources.
+skipped test. `make test-integration` checks the app's connection to MLflow and
+the logging and retrieval of parameters, metrics and artifacts. It runs in CI.
+
+`make test-infrastructure` additionally checks that PostgreSQL has no published
+host port and MLflow is only exposed on loopback. It also removes and recreates
+the containers, keeping their volumes, and verifies that the logged data survives.
+Run it when changing the Docker setup; these additional checks do not run in
+regular CI.
+
+Both commands use separate test resources and remove them after the test.
 
 ## Repository structure
 

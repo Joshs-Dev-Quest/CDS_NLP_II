@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help setup doctor up run status logs down lint format test test-integration
+.PHONY: help setup doctor up run status logs down lint format test test-integration test-infrastructure
 
 help:
 	@printf '%s\n' \
@@ -17,7 +17,8 @@ help:
 		'  lint              Check Python code with Ruff without changing files' \
 		'  format            Format Python code with Ruff' \
 		'  test              Run pytest, skipping Docker integration tests' \
-		'  test-integration  Run Docker integration tests with isolated test resources'
+		'  test-integration  Run MLflow integration tests with isolated test resources' \
+		'  test-infrastructure  Also check Docker ports and data persistence'
 
 setup:
 	@if [ -e .env ] || [ -L .env ]; then \
@@ -56,3 +57,6 @@ test:
 
 test-integration:
 	uv run --locked pytest --run-integration -s
+
+test-infrastructure:
+	uv run --locked pytest --run-infrastructure -s
