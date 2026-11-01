@@ -42,6 +42,7 @@ jobs:
         run: uv run --locked ruff format --check .
 
       # The runner creates its own credentials, containers and volumes.
-      # This command includes standard tests and enables the Docker integration test.
-      - name: Run tests including Docker integration
+      # Includes standard tests and MLflow integration; port and persistence checks
+      # are available separately via make test-infrastructure.
+      - name: Run tests including MLflow integration
         run: make test-integration
