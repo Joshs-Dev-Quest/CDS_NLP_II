@@ -41,6 +41,14 @@ make down     # Stop and remove containers, keeping stored data
 Database data, MLflow artifacts and downloaded models are kept in Docker volumes.
 They survive `make down`. Deleting the volumes removes their contents.
 
+## Data loading
+
+`nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
+files, validates their fields and links, and checks image paths against a local
+image directory. See the [loading guide](docs/data/csv-loading.md#loading-a-prepared-dataset)
+for the input format, usage and returned data. Data preparation is separate;
+the loader does not generate annotations or run models.
+
 ## Tests
 
 Testing also requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -51,8 +59,9 @@ make test               # Run pytest; skip Docker integration tests
 make test-integration   # Run the full integration test; Docker must be running
 ```
 
-`make test` runs schema validation and image-path tests using a small excerpt of
-real MapVerse records and temporary files, and skips Docker integration tests.
+`make test` runs schema, CSV conversion, grouping, image-path and complete-loader
+tests using a small excerpt of real MapVerse records and temporary files, and
+skips Docker integration tests.
 Image-path resolution is described in
 [the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
 and test-only metadata are described in

@@ -1,6 +1,7 @@
 """Read, convert and group Map VQA records and resolve local image paths."""
 
 import csv
+from dataclasses import dataclass
 from pathlib import Path
 from stat import S_ISREG
 
@@ -15,6 +16,15 @@ from nlp_project.data.schema import (
     ReasoningClass,
 )
 from nlp_project.data.validation import validate_unique_ids
+
+
+@dataclass
+class LoadedDataset:
+    """Prepared questions, their variants and checked absolute image paths."""
+
+    questions: list[OriginalQuestion]
+    variants_by_question: dict[str, list[QuestionVariant]]
+    image_paths: dict[str, Path]
 
 
 def _csv_value(record: dict[str, str], field: str, *, required: bool = True) -> str:
@@ -154,3 +164,50 @@ def resolve_image_path(image_path: str | Path, image_dir: str | Path) -> Path:
     if not S_ISREG(resolved.stat().st_mode):
         raise ValueError(f"image_path must point to a regular file: {resolved}")
     return resolved
+
+
+def load_dataset(
+    questions_csv: str | Path,
+    variants_csv: str | Path,
+    image_dir: str | Path,
+) -> LoadedDataset:
+    """Load prepared CSV files, validate records and links, and check image files.
+
+    Conversion errors name the file and one-based record number (not physical
+    CSV line). CSV and filesystem errors propagate from the existing helpers.
+    No files or stored relative paths are modified. Header-only CSV files are
+    allowed, but the image directory must exist even for an empty dataset.
+    """
+    questions = []
+    for number, record in enumerate(load_csv_records(questions_csv), start=1):
+        try:
+            question = parse_original_question(record)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{questions_csv}: record {number}: {error}") from error
+        questions.append(question)
+
+    variants = []
+    for number, record in enumerate(load_csv_records(variants_csv), start=1):
+        try:
+            variant = parse_question_variant(record)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"{variants_csv}: record {number}: {error}") from error
+        variants.append(variant)
+
+    groups = group_variants_by_question(questions, variants)
+
+    root = Path(image_dir).resolve(strict=True)
+    if not root.is_dir():
+        raise NotADirectoryError(f"image_dir must be a directory: {root}")
+
+    image_paths = {}
+    for question in questions:
+        image_paths[question.question_id] = resolve_image_path(
+            question.image_path, root
+        )
+
+    return LoadedDataset(
+        questions=questions,
+        variants_by_question=groups,
+        image_paths=image_paths,
+    )

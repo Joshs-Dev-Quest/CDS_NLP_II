@@ -1,4 +1,49 @@
-# Reading CSV files
+# Loading datasets and CSV files
+
+## Loading a prepared dataset
+
+Use `load_dataset` to read prepared original-question and variant CSV files,
+convert their values, check IDs and references, group variants, and resolve
+every original question's image path:
+
+```python
+from nlp_project.data.loader import load_dataset
+
+dataset = load_dataset(
+    questions_csv="data/processed/original_questions.csv",
+    variants_csv="data/processed/question_variants.csv",
+    image_dir="data/raw/images",
+)
+
+for question in dataset.questions:
+    variants = dataset.variants_by_question[question.question_id]
+    image_path = dataset.image_paths[question.question_id]
+```
+
+All three arguments accept strings or `Path` objects. Relative input paths are
+resolved from the working directory. The CSV files must use the
+[prepared record format](#converting-prepared-records), not raw MapVerse columns.
+
+The returned `LoadedDataset` contains:
+
+| Attribute | Contents |
+| --- | --- |
+| `questions` | Original question objects in CSV order, retaining their relative image paths. |
+| `variants_by_question` | Question IDs mapped to lists of variants, preserving variant order within each group. |
+| `image_paths` | Question IDs mapped to checked absolute image paths. Variants use their original's image. |
+
+Questions without variants are retained and their images are still checked.
+Header-only files are allowed for empty inputs. The image directory must exist
+and be a directory, even when there are no questions. Loading does not modify
+the CSV files or image files, decode images, or run model inference.
+
+The loader stops on an error rather than returning a partially loaded dataset.
+Schema conversion errors are reported as `ValueError` with the CSV path and
+one-based **record number** (excluding the header, not a physical line number).
+Other helpers retain their documented errors, including duplicate IDs, missing
+references, malformed CSV and missing image files.
+
+## Reading raw CSV records
 
 The initial file reader uses the comma-separated CSV format supplied by
 [MapVerse](https://github.com/CoRAL-ASU/MapVerse/blob/main/data/typed_questions.csv).
@@ -168,9 +213,10 @@ errors propagate. Checks cover file existence and type, not image decoding,
 file extensions or image integrity. Tests create temporary placeholder files;
 they require no downloaded map images.
 
-## Next steps
+## Scope
 
-The CSV reader preserves raw values; conversion is explicitly requested through
-the two parsing functions. Source annotation and category mapping belong to
-data preparation. A unified loading call that combines conversion, grouping
-and image-path resolution remains a separate task.
+The individual helpers remain available for reading, conversion, grouping and
+image-path resolution. `load_dataset` combines them for prepared input files.
+Source annotation and category mapping belong to data preparation. The loader
+does not enforce research sample sizes or verify reference-answer agreement
+and the semantic quality of annotations.

@@ -17,6 +17,8 @@ Invalid inputs are produced by removing or replacing individual fields.
 CSV conversion tests serialize those same field values to temporary prepared
 CSV files. Source category names are explicitly converted in the test setup;
 this does not supply or approve the research annotations.
+Complete-loader tests use the same approach, adding temporary placeholder files
+for image paths. These test file existence, not image contents or model inference.
 
 These fixtures test the data contract only, not the semantic correctness of
 annotations or perturbations. They require no network access or model inference.

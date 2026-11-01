@@ -60,8 +60,10 @@ the [documented field format](csv-loading.md#converting-prepared-records). The
 `validate_unique_ids` function checks question and variant ID uniqueness across
 prepared records. `resolve_image_path` in the loader resolves `image_path` against
 the configured image directory and checks that it points to an existing regular
-file within that directory (see [image paths](csv-loading.md#image-paths)). Call
-this explicitly when loading images; construction does not access the filesystem.
+file within that directory (see [image paths](csv-loading.md#image-paths)).
+`load_dataset` calls this for every question and returns the absolute paths
+separately from the original records. Schema construction itself does not access
+the filesystem.
 Preparation of raw MapVerse records and answer parsing remain separate tasks.
 
 Perturbed questions use the separate [variant schema](question-variant-schema.md)
