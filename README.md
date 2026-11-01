@@ -1,8 +1,8 @@
 # CDS NLP II
 
 NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
-Training and evaluation are not implemented yet. The app currently prints a
-readiness message.
+The main pipeline currently loads and validates prepared data. Model inference
+and evaluation are not implemented yet.
 
 ## Setup
 
@@ -19,7 +19,8 @@ To run the project, you need **Make** and **Docker with Compose**
 3. Open `.env` and replace `POSTGRES_PASSWORD` with your own local password.
    If you have already started the database, keep its existing password.
    `make setup` does not overwrite an existing `.env`.
-4. Start the services and run the app:
+4. Start the services and, once the [prepared data](#data-loading) is available,
+   run the pipeline:
 
    ```bash
    make up
@@ -43,6 +44,33 @@ They survive `make down`. Deleting the volumes removes their contents.
 
 ## Data loading
 
+The main entry point calls `run_pipeline`, which currently runs only the data
+loader and returns the loaded dataset. The CLI prints the number of original
+questions and variants. Missing or invalid input produces an error and exit
+code 1; no example data is created automatically.
+
+The default input paths are:
+
+- `data/processed/original_questions.csv`
+- `data/processed/question_variants.csv`
+- `data/raw/images/`
+
+`make run` uses these defaults. Docker mounts the local `data/` directory at
+`/app/data` read-only. A variants CSV containing only its header is sufficient
+when variants are not available yet.
+
+You can also run the pipeline locally with uv, using the defaults or explicit
+paths:
+
+```bash
+uv run --locked nlp-project
+uv run --locked nlp-project --questions-csv data/processed/original_questions.csv --variants-csv data/processed/question_variants.csv --image-dir data/raw/images
+```
+
+`python -m nlp_project` supports the same arguments. `--help` and `--version`
+work without any prepared data. Relative paths are resolved from the working
+directory.
+
 `nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
 files, validates their fields and links, and checks image paths against a local
 image directory. See the [loading guide](docs/data/csv-loading.md#loading-a-prepared-dataset)
@@ -59,9 +87,9 @@ make test               # Run pytest; skip Docker integration tests
 make test-integration   # Run the full integration test; Docker must be running
 ```
 
-`make test` runs schema, CSV conversion, grouping, image-path and complete-loader
-tests using a small excerpt of real MapVerse records and temporary files, and
-skips Docker integration tests.
+`make test` runs schema, CSV conversion, grouping, image-path, complete-loader
+and pipeline/CLI tests using a small excerpt of real MapVerse records and
+temporary files, and skips Docker integration tests.
 Image-path resolution is described in
 [the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
 and test-only metadata are described in
