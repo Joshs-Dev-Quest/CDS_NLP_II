@@ -4,6 +4,27 @@ NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
 Training and evaluation are not implemented yet. The app currently prints a
 readiness message.
 
+## Documentation
+The documentation is presented with the tool [Zensical](https://zensical.org/).  
+To build these locally, an additional Python tool must be installed. 
+
+### With uv
+```bash
+uv sync
+```
+
+### With pip
+```bash
+pip install zensical
+```
+
+The documentation can then be built locally and displayed in the browser.
+
+```shell
+source .venv/bin/activate
+zensical serve
+```
+
 ## Setup
 
 To run the project, you need **Make** and **Docker with Compose**

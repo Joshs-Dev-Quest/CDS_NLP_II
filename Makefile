@@ -8,6 +8,7 @@ help:
 		'' \
 		'  help              Show available commands (default)' \
 		'  setup             Create .env from .env.example if it does not exist' \
+		'  doc               Start local documentation webpage with Zensical' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
 		'  run               Build and run the app once, starting required services' \
@@ -56,3 +57,6 @@ test:
 
 test-integration:
 	uv run --locked pytest --run-integration -s
+
+doc:
+	zensical serve

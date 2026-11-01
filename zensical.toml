@@ -1,0 +1,31 @@
+[project]
+site_name = "FHGR Modul NLP II"
+docs_dir = "docs"
+site_dir = "docs/site"
+repo_url = "https://github.com/Joshs-Dev-Quest/CDS_NLP_II"
+site_description = "Invarianz und Äquivarianz von Vision-Language-Modellen unter sprachlichen Perturbationen im Map VQA"
+edit_uri = '-/edit/main/docs/'
+extra_javascript = [
+  "https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js",
+  "javascripts/tablesort.js",
+]
+
+nav = [
+    {"Überblick" = "index.md"},
+    {"Zensical" = "zensical.md"},
+    {"Contribution" = "CONTRIBUTION.md"},
+]
+
+[[project.theme.palette]]
+scheme = "default"
+palette.primary = "blue"
+palette.accent = "cyan"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+palette.primary = "red"
+palette.accent = "yellow"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"

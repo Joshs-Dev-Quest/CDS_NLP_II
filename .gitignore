@@ -1,3 +1,9 @@
+# Zensical pages created automatically with "zensical serve"
+site
+
+# Gitmessage template file
+.gitmessage
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
