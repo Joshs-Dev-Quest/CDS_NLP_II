@@ -16,9 +16,10 @@ nav = [
     {"Komponenten" = [
       {"Komponenten" = "components.md"},
       {"Data Loader" = [
-        {"CSV Loading" = "data/csv-loading.md"},
-        {"Original Question Schema" = "data/original-question-schema.md"},
-        {"Question Variations Schema" = "data/question-variant-schema.md"}
+        {"Data Loader" = "components/data-loader/00-data-loader.md"},
+        {"CSV Loading" = "components/data-loader/csv-loading.md"},
+        {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
+        {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
       ]}
     ]},
     {"Contribution" = "CONTRIBUTION.md"},
