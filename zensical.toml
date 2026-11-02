@@ -12,11 +12,24 @@ extra_javascript = [
 
 nav = [
     {"Überblick" = "index.md"},
-    {"Anforderungen" = "requirements/map-vqa-anforderungen.md"},
+    {"Anforderungen" = [
+        {"Übersicht" = "requirements/README.md"},
+        {"Datenauswahl" = "requirements/data.md"},
+        {"Sprachliche Perturbationen" = "requirements/perturbations.md"},
+        {"Modelle & Inferenz" = "requirements/inference.md"},
+        {"Antwortverarbeitung" = "requirements/answer-processing.md"},
+        {"Evaluationsmetriken" = "requirements/metrics.md"},
+        {"Statistik" = "requirements/statistics.md"},
+    ]},
+    {"Entscheidungen" = [
+      {"Übersicht" = "decisions/README.md"},
+      {"ADR-0001-Bildrechte" = "decisions/adr-0001-image-licensing.md"},
+    ]},
+    {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Komponenten" = [
-      {"Komponenten" = "components.md"},
+      {"Übersicht" = "components/README.md"},
       {"Data Loader" = [
-        {"Data Loader" = "components/data-loader/00-data-loader.md"},
+        {"Übersicht" = "components/data-loader/README.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},
         {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
         {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
