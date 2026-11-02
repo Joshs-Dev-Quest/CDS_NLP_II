@@ -12,9 +12,8 @@ extra_javascript = [
 
 nav = [
     {"Überblick" = "index.md"},
-    {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Anforderungen" = [
-        {"Übersicht" = "requirements/00-requirements.md"},
+        {"Übersicht" = "requirements/README.md"},
         {"Datenauswahl" = "requirements/data.md"},
         {"Sprachliche Perturbationen" = "requirements/perturbations.md"},
         {"Modelle & Inferenz" = "requirements/inference.md"},
@@ -22,8 +21,12 @@ nav = [
         {"Evaluationsmetriken" = "requirements/metrics.md"},
         {"Statistik" = "requirements/statistics.md"},
     ]},
+    {"Entscheidungen" = [
+      {"Übersicht" = "decisions/README.md"}
+    ]},
+    {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Komponenten" = [
-      {"Komponenten" = "components.md"},
+      {"Komponenten" = "components/README.md"},
       {"Data Loader" = [
         {"Data Loader" = "components/data-loader/00-data-loader.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},
