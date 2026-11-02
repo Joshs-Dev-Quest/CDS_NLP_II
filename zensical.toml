@@ -12,8 +12,18 @@ extra_javascript = [
 
 nav = [
     {"Überblick" = "index.md"},
-    {"Zensical" = "zensical.md"},
+    {"Anforderungen" = "requirements/map-vqa-anforderungen.md"},
+    {"Komponenten" = [
+      {"Komponenten" = "components.md"},
+      {"Data Loader" = [
+        {"Data Loader" = "components/data-loader/00-data-loader.md"},
+        {"CSV Loading" = "components/data-loader/csv-loading.md"},
+        {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
+        {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
+      ]}
+    ]},
     {"Contribution" = "CONTRIBUTION.md"},
+    {"Zensical" = "zensical.md"},
 ]
 
 [[project.theme.palette]]
@@ -29,3 +39,8 @@ palette.primary = "red"
 palette.accent = "yellow"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]

@@ -1,0 +1,67 @@
+# Komponenten
+
+Übersicht der einzelnen Komponent und das Archtiektur-Diagram
+
+| Komponente | Requirements | Status |
+| ---------- | ------------ | ------ |
+| Question Selection | DAT-01, DAT-02, DAT-04 | geplant |
+| Variant Generation | PER-01 – PER-06, PER-08 | geplant |
+| Variant Validation | PER-07 | geplant |
+| [Data Loader](components/data-loader/00-data-loader.md) | (structural — supports DAT-04) | **implementiert** |
+| Model Inference | MOD-01 – MOD-07 | geplant |
+| Manual Adjudication | ANT-06, ANT-07 | geplant |
+| Scoring | ANT-01 – ANT-05, MET-01 – MET-04, MET-06 | geplant |
+| Statistics | STA-01 – STA-05 | geplant |
+| Figures & Report | MET-05, Section 8 | geplant |
+
+## Architektur Diagram
+```mermaid
+flowchart LR
+    %% C4-like styling
+    classDef person fill:#08427b,stroke:#052e56,color:#fff
+    classDef ext fill:#999,stroke:#666,color:#fff
+    classDef container fill:#438dd5,stroke:#2e6295,color:#fff
+    classDef store fill:#2e6295,stroke:#1d4060,color:#fff
+
+    subgraph Actors["Actors"]
+        researcher("Researcher<br/><small>runs stages · analyzes</small>"):::person
+        annotator("Annotator<br/><small>labels data · reviews answers</small>"):::person
+    end
+
+    subgraph External["External Systems"]
+        mapverse("MapVerse<br/><small>upstream dataset</small>"):::ext
+        hf("Hugging Face Hub<br/><small>model weights · pinned revisions</small>"):::ext
+    end
+
+    report("Report writing<br/><small>LaTeX · 8 chapters · tables · figures</small>"):::container
+
+    subgraph System["Map VQA Robustness Experiment"]
+        direction LR
+        selection("Question sampling<br/><small>Python · 150 Qs · stratified · seeded</small>"):::container
+        preparation("Variant generation<br/><small>Python · legend · paraphrases · noise · inversions</small>"):::container
+        loader("Dataset validation<br/><small>Python · exists · schema · IDs · links · images</small>"):::container
+        inference("Model inference<br/><small>Python · Docker · 2 models × all Qs → JSONL</small>"):::container
+        review("Manual adjudication<br/><small>Python · unparseable answers only</small>"):::container
+        analysis("Scoring & statistics<br/><small>Python · normalize · match · metrics · bootstrap CI</small>"):::container
+        dataset[("Dataset & results<br/><small>CSV + JSONL · inputs · raw answers · scores</small>")]:::store
+    end
+
+    researcher --> selection
+    researcher --> inference
+    researcher --> analysis
+    annotator --> preparation
+    annotator --> review
+
+    selection --> mapverse
+    inference --> hf
+
+    selection --> dataset
+    preparation --> dataset
+    dataset --> loader
+    loader --> inference
+    inference --> dataset
+    dataset --> review
+    review --> dataset
+    dataset --> analysis
+    analysis --> report
+```
