@@ -22,13 +22,14 @@ nav = [
         {"Statistik" = "requirements/statistics.md"},
     ]},
     {"Entscheidungen" = [
-      {"Übersicht" = "decisions/README.md"}
+      {"Übersicht" = "decisions/README.md"},
+      {"ADR-0001-Bildrechte" = "decisions/adr-0001-image-licensing.md"},
     ]},
     {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Komponenten" = [
-      {"Komponenten" = "components/README.md"},
+      {"Übersicht" = "components/README.md"},
       {"Data Loader" = [
-        {"Data Loader" = "components/data-loader/00-data-loader.md"},
+        {"Übersicht" = "components/data-loader/README.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},
         {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
         {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}

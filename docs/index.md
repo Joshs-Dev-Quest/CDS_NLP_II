@@ -27,56 +27,84 @@ keine vorgegebene Mindest-Accuracy oder Mindestrobustheit der Modelle.
 
 ## Dokumentation
 
-Die Dokumentation ist in drei Bereiche gegliedert. Sie beantworten
-unterschiedliche Fragen und verweisen aufeinander:
+Die Dokumentation ist in vier Bereiche gegliedert. Sie beantworten
+unterschiedliche Fragen und verweisen aufeinander.
 
-### Anforderungen — *was muss das Projekt am Ende erfüllen?*
+### [Anforderungen](requirements/README.md) - *was muss das Projekt am Ende erfüllen?*
 
-- **[Anforderungen — Übersicht](requirements/00-requirements.md)** — ID-Schema, Domänenlandkarte, Mapping Anforderung → Komponente
-     - [Datenauswahl](requirements/data.md) — DAT-01 bis DAT-05
-     - [Sprachliche Perturbationen](requirements/perturbations.md) — PER-01 bis PER-08
-     - [Modelle & Inferenz](requirements/inference.md) — MOD-01 bis MOD-07
-     - [Antwortverarbeitung](requirements/answer-processing.md) — ANT-01 bis ANT-07
-     - [Evaluationsmetriken](requirements/metrics.md) — MET-01 bis MET-06
-     - [Statistik](requirements/statistics.md) — STA-01 bis STA-05
-- **[Abnahme & offene Punkte](requirements/acceptance.md)** — Checkliste zur
-  Abnahme und Index aller offenen Festlegungen aus Abschnitt 9 der Vorlage
+ID-Schema, Domänenlandkarte, Mapping Anforderung → Komponente
 
-### Komponenten — *was wird gebaut?*
+- [Datenauswahl](requirements/data.md) - DAT-01 bis DAT-05
+- [Sprachliche Perturbationen](requirements/perturbations.md) - PER-01 bis PER-08
+- [Modelle & Inferenz](requirements/inference.md) - MOD-01 bis MOD-07
+- [Antwortverarbeitung](requirements/answer-processing.md) - ANT-01 bis ANT-07
+- [Evaluationsmetriken](requirements/metrics.md) - MET-01 bis MET-06
+- [Statistik](requirements/statistics.md) - STA-01 bis STA-05
 
-- **[Komponenten — Übersicht](components.md)** — Architekturdiagramm und
-  Mapping Anforderung → Komponente
-- **[Data Loader](components/data-loader/00-data-loader.md)** — *implementiert*
+### [Entscheidungen](decisions/README.md) - *wie werden Anforderungen in Umsetzung übersetzt?*
+
+Vollständiger Index aller ADRs (Architecture Decision Records), sortiert nach Status:  
+
+- **Proposed**  in Diskussion, noch nicht verbindlich
+- **Accepted** - entschieden, verbindlich
+- **Rejected** - erwogen und verworfen, bleibt dokumentiert
+
+Jedes ADR dokumentiert *eine* Entscheidung mit Kontext, Alternativen,
+Begründung und Konsequenzen. Ein ADR, das eine Anforderung löst, verlinkt
+diese; die Domänenseite verlinkt zurück. Die Anforderungen bleiben die
+Quelle der Wahrheit - das ADR beschreibt nur, *wie* sie erfüllt werden.
+
+### [Komponenten](components/README.md) - *was wird gebaut?*
+Architekturdiagramm und Mapping Anforderung → Komponente  
+Implementierte Komponenten:
+
+- **[Data Loader](components/data-loader/README.md)**
     - [CSV Loading](components/data-loader/csv-loading.md)
     - [Original Question Schema](components/data-loader/original-question-schema.md)
     - [Question Variants Schema](components/data-loader/question-variant-schema.md)
 
+### [Abnahme & offene Punkte](requirements/acceptance.md)
+
+- Checkliste zur Abnahme, verweist für offene Entscheidungen auf den [ADR-Index](decisions/README.md)
+
 ### Mitarbeit
 
-- **[Contribution](CONTRIBUTION.md)** — Branch-Konventionen, Commit-Format,
+- **[Contribution](CONTRIBUTION.md)** - Branch-Konventionen, Commit-Format,
   Review-Prozess
-- **[Zensical Quick Guide](zensical.md)** — Dokumentation bearbeiten und
+- **[Zensical Quick Guide](zensical.md)** - Dokumentation bearbeiten und
   veröffentlichen
 
-## Zwei Lesepfade
+## Drei Lesepfade
 
-Die Dokumentation ist an zwei Achsen organisiert, die aufeinander verweisen.
+Die Dokumentation ist an drei Achsen organisiert, die aufeinander verweisen.
 Wähle den Einstieg, der zu deiner aktuellen Frage passt.
 
-**„Was muss gebaut werden?"** — Du arbeitest an einer Komponente:
+**„Was muss gebaut werden?"** - Du arbeitest an einer Komponente:
 
-1. [Komponenten — Übersicht](components.md) — Mapping-Tabelle
+1. [Komponenten - Übersicht](components.md) - Mapping-Tabelle
    Anforderung → Komponente
 2. Komponentenseite (z. B. [Data Loader](components/data-loader/00-data-loader.md))
+   inkl. Abschnitt *Related decisions*
 3. Verlinkte Anforderungsseite (z. B. [Datenauswahl](requirements/data.md))
+4. Verlinkte ADRs (z. B. [ADR-0002](decisions/adr-0002-data-loader.md))
 
-**„Welche Anforderung gilt für X?"** — Du prüfst die Vollständigkeit:
+**„Welche Anforderung gilt für X?"** - Du prüfst die Vollständigkeit:
 
-1. [Anforderungen — Übersicht](requirements/00-requirements.md) — Domäne wählen
-2. Anforderungsseite — Anforderungstext und Abnahmekriterium lesen
-3. „Umgesetzt von"-Abschnitt → verantwortliche Komponente
-4. [Abnahme & offene Punkte](requirements/acceptance.md) — Gesamtstatus
+1. [Anforderungen - Übersicht](requirements/00-requirements.md) - Domäne wählen
+2. Anforderungsseite - Anforderungstext und Abnahmekriterium lesen
+3. *Umgesetzt von* → verantwortliche Komponente
+4. *Entscheidungen* → verlinkte ADRs (falls vorhanden)
+5. [Abnahme & offene Punkte](requirements/acceptance.md) - Gesamtstatus
+
+**„Warum ist X so entschieden?"** - Du prüfst eine Design-Entscheidung:
+
+1. [Decision Records - Übersicht](decisions/README.md) - ADR suchen
+2. ADR lesen (Kontext, Optionen, Entscheidung, Konsequenzen)
+3. *Löst Anforderungen* → betroffene Domänenseite
+4. *Verwandt* → betroffene Komponentenseite
 
 Die **Anforderungen** sind die *Quelle der Wahrheit*: eine Anforderung steht
-genau einmal, auf genau einer Domänenseite. **Komponentenseiten** verweisen auf
-Anforderungen, sie wiederholen sie nicht.
+genau einmal, auf genau einer Domänenseite. **ADRs** dokumentieren
+Entscheidungen; jede Entscheidung steht in genau einer ADR-Datei.
+**Komponentenseiten** verweisen auf Anforderungen und ADRs, sie wiederholen
+sie nicht.

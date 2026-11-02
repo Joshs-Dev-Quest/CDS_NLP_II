@@ -3,29 +3,42 @@
 > **TL;DR:** Ein Satz, der die Entscheidung zusammenfasst. Wer nur diesen Satz liest, soll wissen, was gilt.
 
 - **Status:** Proposed
-- **Datum:** YYYY-MM-DD
-- **Entscheider:innen:** @name, @name
+- **Datum:** DD.MM.YYYY
+- **Entscheider:innen:** @Jo, @Mi @Al
 - **Domäne:** data | perturbations | inference | answer-processing | metrics | statistics | cross-cutting
 - **Löst Anforderungen:** DAT-01, DAT-02
 - **Blockierend:** ja | nein
 
 ## Kontext
 
-Welche Situation erzwingt eine Entscheidung? Welche Anforderungen motivieren
-sie? Welche Randbedingungen gelten (Zeitrahmen, Team, Rechenressourcen,
-Vorlage)? Keine Lösung in diesem Abschnitt — nur das Problem.
+Welche Situation erzwingt eine Entscheidung?  
+
+
+Welche Anforderungen motivieren sie?  
+
+
+Welche Randbedingungen gelten (Zeitrahmen, Team, Rechenressourcen, Vorlage)?  
+
+
+Keine Lösung in diesem Abschnitt — nur das Problem.  
 
 ## Betrachtete Optionen
 
 1. **Option A** — Kurzbeschreibung.
-   - *Vorteile:* …
-   - *Nachteile:* …
+        - *Vorteile:*  
+            …
+        - *Nachteile:* 
+            …
 2. **Option B** — Kurzbeschreibung.
-   - *Vorteile:* …
-   - *Nachteile:* …
+        - *Vorteile:*  
+            …
+        - *Nachteile:* 
+            …
 3. **Option C** — Kurzbeschreibung.
-   - *Vorteile:* …
-   - *Nachteile:* …
+        - *Vorteile:*  
+            …
+        - *Nachteile:* 
+            …
 
 Wenn eine Option verworfen wurde, weil sie gegen eine Anforderung verstößt,
 wird das hier vermerkt (z. B. „verworfen: verletzt DAT-02").
@@ -44,18 +57,19 @@ Rückfrage umsetzen oder prüfen kann. Beispiele:
 
 ## Konsequenzen
 
-**Positiv:** Was wird einfacher? Was ist jetzt möglich?
+**Positiv:** Was wird einfacher? Was ist jetzt möglich?  
 
-**Negativ:** Welche Nachteile nehmen wir bewusst in Kauf? Was wird schwerer?
 
-**Risiken:** Was könnte schiefgehen? Unter welchen Bedingungen würden wir
-diese Entscheidung überdenken? (Dieser Punkt ist der wichtigste für die
-spätere Auditierung.)
+**Negativ:** Welche Nachteile nehmen wir bewusst in Kauf? Was wird schwerer?  
+
+
+**Risiken:** Was könnte schiefgehen? Unter welchen Bedingungen würden wir diese Entscheidung überdenken? (Dieser Punkt ist der wichtigste für die spätere Auditierung.)  
+
 
 ## Verwandt
 
 - Anforderungen: DAT-01, DAT-02
 - Komponenten: [Question Sampling](../components/selection.md)
-- Ersetzt: —
-- Ersetzt durch: —
+- Ersetzt: -
+- Ersetzt durch: -
 - Verwandte ADRs: ADR-0002

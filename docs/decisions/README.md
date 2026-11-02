@@ -2,7 +2,7 @@
 
 Alle bedeutsamen Entscheidungen im Projekt werden als ADRs
 (Architecture Decision Records) geführt. Jedes ADR steht in genau einer Datei.
-Diese Seite ist der einzige vollständige Index.
+Diese Seite ist der einzige vollständige Index aller ADRs.
 
 ## Status-Lebenszyklus
 
@@ -14,38 +14,17 @@ Diese Seite ist der einzige vollständige Index.
 | **Superseded by ADR-NNNN** | Durch neueres ADR ersetzt |
 | **Deprecated** | Nicht mehr anwendbar |
 
-## Mögliche Entscheidungen (noch nicht erstellt)
-
-| ID | Titel | Domäne | Löst | Blockierend |
-| --- | --- | --- | --- | --- |
-| [ADR-0001](adr-0001-sampling-method.md) | Stichprobenziehung | data | DAT-01, DAT-02 | nein |
-| [ADR-0003](adr-0003-annotation-legend.md) | Legendenannotation | data | DAT-03 | nein |
-| [ADR-0004](adr-0004-annotation-inverse.md) | Inversions-Eignung und `n_inv` | perturbations | PER-05, PER-06 | nein |
-| [ADR-0005](adr-0005-character-noise.md) | Zeichenrauschen | perturbations | PER-03, PER-04 | nein |
-| [ADR-0006](adr-0006-model-config.md) | Modellkonfiguration | inference | MOD-02, MOD-04 | nein |
-| [ADR-0007](adr-0007-normalization.md) | Normalisierung und Parsing | answer-processing | ANT-01, ANT-03–05 | nein |
-| [ADR-0008](adr-0008-mapverse-metrics.md) | MapVerse-Metriken | metrics | MET-02 | nein |
-| [ADR-0009](adr-0009-blind-review.md) | Verblindete Prüfung | answer-processing | ANT-06 | nein |
-| [ADR-0010](adr-0010-empty-groups.md) | Leere Gruppen | metrics | MET-04–06 | nein |
-| [ADR-0011](adr-0011-statistics.md) | Statistik | statistics | STA-02, STA-03 | nein |
-| [ADR-0012](adr-0012-storage-layout.md) | Ablagestruktur | cross-cutting | — | nein |
-| [ADR-0013](adr-0013-schema-strictness.md) | Schema-Strenge (frozen, kw_only, keine Koerzierung) | technical | DAT-03 | 2025-11-02 |
-| [ADR-0014](adr-0014-loader-scope.md) | Loader erzwingt keine Forschungsanforderungen | technical | — | 2025-11-02 |
-| [ADR-0015](adr-0015-csv-format.md) | CSV-Format: Enums, keine Aliase | technical | DAT-02 | 2025-11-02 |
-| [ADR-0016](adr-0016-image-path-policy.md) | Bildpfad-Auflösung | technical | PER-01 | 2025-11-02 |
-| [ADR-0017](adr-0017-positional-spatial.md) | `Positional` → `Spatial` wird nicht automatisch gemappt | data | DAT-02 | 2025-11-02 |
-
 ## Offene Entscheidungen (Proposed)
 
 | ID | Titel | Domäne | Löst | Blockierend |
 | --- | --- | --- | --- | --- |
-| [ADR-0001](adr-0001-image-licensing.md) | Bildlizenzen | data | DAT-05 | **ja** |
-| [ADR-0002](adr-0002-data-loader.md) | Data Loader Implementation | - | nein |
+| [ADR-0002](adr-0002-data-loader.md) | Data Loader: Validierungsumfang und Strenge | technical | DAT-03, PER-01, PER-08 | nein |
 
 ## Entschiedene Entscheidungen (Accepted)
 
 | ID | Titel | Domäne | Löst | Datum |
 | --- | --- | --- | --- | --- |
+| [ADR-0001](adr-0001-image-licensing.md) | Bildlizenzen: Vorgehen und Fallback | data | DAT-05 | 02.11.2026 |
 
 ## Verworfene Entscheidungen (Rejected)
 
@@ -53,21 +32,71 @@ Diese Seite ist der einzige vollständige Index.
 | --- | --- | --- | --- |
 | — | — | — | — |
 
+## Backlog — geplante ADRs (noch nicht erstellt)
+
+Entscheidungen, die noch als ADR dokumentiert werden müssen. **Keine
+Nummern und keine Dateilinks**, bis die Datei tatsächlich existiert — die
+Nummer wird beim Anlegen vergeben. Die Liste entspricht den offenen
+Festlegungen aus Abschnitt 9 der Vorlage, ergänzt um Entscheidungen, die
+durch die bestehende Implementierung bereits getroffen, aber noch nicht
+dokumentiert sind.
+
+### Aus Abschnitt 9 der Vorlage (Forschungsdesign)
+
+| Thema | Domäne | Löst |
+| --- | --- | --- |
+| Stichprobenziehung (MapVerse-Version, Methode, Seed, `Other`-Handling) | data | DAT-01, DAT-02 |
+| Legendenannotation (Kriterien) | data | DAT-03 |
+| Inversions-Eignung und `n_inv` | perturbations | PER-05, PER-06 |
+| Zeichenrauschen (Positionen, geschützte Bestandteile) | perturbations | PER-03, PER-04 |
+| Modellkonfiguration (Revisionen, Prompt, Ausgabelänge) | inference | MOD-02, MOD-04 |
+| Normalisierung und Parsing (Äquivalenzklassen, Erkennung) | answer-processing | ANT-01, ANT-03–05 |
+| MapVerse-Metriken (genaue Umsetzung) | metrics | MET-02 |
+| Verblindete Prüfung (verborgene Info, Konfliktlösung) | answer-processing | ANT-06 |
+| Leere Gruppen (`n_inv = 0`, leere Untergruppen) | metrics | MET-04–06 |
+| Statistik (Seeds, Implementierung) | statistics | STA-02, STA-03 |
+| Ablagestruktur (Dateiformate, Verzeichnisse) | cross-cutting | — |
+
+### Rückwirkend zu dokumentieren (bereits implementiert)
+
+Entscheidungen, die in `src/nlp_project/data/` bereits getroffen und gelebt
+werden. Sie werden als **Accepted** dokumentiert, sobald das jeweilige ADR
+geschrieben ist; bis dahin stehen sie hier, damit sie nicht vergessen werden.
+
+| Thema | Gehört zu |
+| --- | --- |
+| Schema-Strenge: `frozen`, `kw_only`, `StrEnum`, keine Koerzierung | ADR-0002 (Data Loader) |
+| CSV-Format: Enums als Werte, keine Aliase, `frozenset` für Reasoning-Klassen | ADR-0002 (Data Loader) |
+| Bildpfad-Auflösung: Symlinks innerhalb `image_dir` erlaubt, keine Fallbacks | ADR-0002 (Data Loader) |
+| `Positional` → `Spatial` wird **nicht** automatisch gemappt | ADR-0002 (Data Loader) + ADR-0003 (Sampling, geplant) |
+| Loader erzwingt keine Forschungsanforderungen | ADR-0002 (Data Loader) |
+
 ## So entsteht ein neues ADR
 
-1. Kopiere `template.md` zu `adr-NNNN-kurztitel.md` (NNNN = nächste freie Nummer).
-2. Fülle Kontext, Optionen, Entscheidung, Konsequenzen aus.
-3. Setze Status auf `Proposed`.
-4. Trage das ADR in die Tabelle *Offene Entscheidungen* ein.
+1. Kopiere `template.md` zu `adr-NNNN-kurztitel.md`. NNNN ist die nächste
+   freie Nummer. Nummern werden monoton vergeben und nie wiederverwendet.
+2. Fülle Kontext, Optionen, Entscheidung und Konsequenzen aus.
+3. Setze den Status auf `Proposed`.
+4. Trage das ADR in die Tabelle *Offene Entscheidungen* ein und entferne
+   den zugehörigen Eintrag aus dem *Backlog*.
 5. Öffne einen Pull Request zur Diskussion.
-6. Bei Einigung: Status auf `Accepted`, Zeile in die Tabelle *Entschieden* verschieben.
+6. Bei Einigung: Status auf `Accepted`, Zeile in die Tabelle *Entschieden*
+   verschieben.
 
 ## Konventionen
 
-- Nummern sind monoton und werden nie wiederverwendet.
-- Verworfene Entscheidungen bleiben dokumentiert.
+- **Nummern sind monoton und werden nie wiederverwendet.** Auch verworfene
+  ADRs behalten ihre Nummer.
+- **Verworfene Entscheidungen bleiben dokumentiert.** Sie verhindern, dass
+  dieselbe Frage in drei Monaten erneut diskutiert wird.
 - **Eine Accepted-Entscheidung wird nicht inhaltlich editiert.** Kleinere
   Klarstellungen (Tippfehler, Formatierung) sind erlaubt; inhaltliche
   Änderungen erfordern ein neues ADR mit `Ersetzt: ADR-NNNN`.
-- Jedes ADR, das eine Anforderung löst, wird von der zuständigen
-  Domänenseite aus verlinkt (siehe Abschnitt *Verlinkung*).
+- **Ein ADR dokumentiert eine Entscheidung, keine Komponente.** Der Titel
+  benennt die Entscheidung, nicht das Artefakt. Richtig: *„CSV-Format:
+  Enums ohne Aliase"*. Falsch: *„CSV-Modul"*.
+- **Jedes ADR, das eine Anforderung löst, verlinkt diese** im Feld
+  *Löst Anforderungen*. Die zuständige Domänenseite verlinkt zurück.
+- **Keine Backlog-Einträge in den ADR-Tabellen.** Wenn die Datei nicht
+  existiert, hat der Eintrag in den Tabellen *Proposed*/*Accepted* nichts
+  verloren.
