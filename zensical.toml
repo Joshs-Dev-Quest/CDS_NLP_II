@@ -22,6 +22,9 @@ nav = [
         {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
       ]}
     ]},
+    {"Daten" = [
+      {"Exporative Datenanalyse" = "data/eda.md"}
+    ]},
     {"Contribution" = "CONTRIBUTION.md"},
     {"Zensical" = "zensical.md"},
 ]
