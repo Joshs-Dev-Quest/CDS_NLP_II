@@ -6,10 +6,20 @@ import hashlib
 import json
 from pathlib import Path
 import os
+import subprocess
+import signal
+import threading
+from contextlib import contextmanager
+from time import perf_counter
 
 from nlp_project.models.config import GenerationConfig, RuntimeConfig
 from nlp_project.models.contracts import InferenceInput, ModelAdapter
 from nlp_project.models.prompts import PROMPT_INSTRUCTION, PROMPT_VERSION, build_prompt
+from nlp_project.tracking import (
+    TrackingConfig,
+    create_tracking_client,
+    ExperimentTracker,
+)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -51,6 +61,129 @@ def _input_record(item: InferenceInput) -> dict:
     }
 
 
+def _git_provenance() -> dict:
+    result = {"git_revision": None, "git_dirty": None}
+    try:
+        result["git_revision"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=2,
+        ).strip()
+        result["git_dirty"] = bool(
+            subprocess.check_output(
+                ["git", "status", "--porcelain"],
+                stderr=subprocess.DEVNULL,
+                text=True,
+                timeout=2,
+            ).strip()
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return result
+
+
+@contextmanager
+def _handle_termination():
+    """Translate Slurm's SIGTERM into an interruption with normal cleanup."""
+    if threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    previous = signal.getsignal(signal.SIGTERM)
+
+    def interrupt(signum, frame):
+        raise KeyboardInterrupt("received SIGTERM")
+
+    signal.signal(signal.SIGTERM, interrupt)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _execute_model(adapter, model_meta, inputs, results, metadata, save):
+    model_meta["status"] = "running"
+    started = perf_counter()
+    try:
+        save()
+        load_started = perf_counter()
+        load_error = None
+        try:
+            adapter.load()
+        except Exception as error:
+            load_error = error
+        finally:
+            model_meta["load_seconds"] = perf_counter() - load_started
+
+        for item in inputs:
+            row_started = perf_counter()
+            row = {
+                "model_id": adapter.config.model_id,
+                "model_revision": adapter.config.revision,
+                **_input_record(item),
+                "prompt_version": PROMPT_VERSION,
+                "prompt": build_prompt(item.question),
+                "status": "error",
+                "raw_answer": None,
+                "generated_tokens": None,
+                "hit_token_limit": None,
+            }
+            error = load_error
+            if error is None:
+                try:
+                    output = adapter.generate(item)
+                    row.update(
+                        raw_answer=output.raw_answer,
+                        generated_tokens=output.generated_tokens,
+                        hit_token_limit=output.hit_token_limit,
+                        status="missing"
+                        if not output.raw_answer.strip()
+                        else "success",
+                    )
+                except Exception as generation_error:
+                    error = generation_error
+            row["duration_seconds"] = perf_counter() - row_started
+            if error is not None:
+                row["error_type"] = type(error).__name__
+                row["error_message"] = str(error)
+            results.write(_json_line(row) + "\n")
+            results.flush()
+            for record in (metadata, model_meta):
+                record["result_count"] += 1
+                record["error_count"] += int(row["status"] == "error")
+                record["missing_count"] += int(row["status"] == "missing")
+                record["token_limit_hits"] += int(row["hit_token_limit"] is True)
+                record["token_limit_observations"] += int(
+                    row["hit_token_limit"] is not None
+                )
+            save()
+        model_meta["status"] = (
+            "complete_with_errors"
+            if model_meta["error_count"] or model_meta["missing_count"]
+            else "complete"
+        )
+    except BaseException as error:
+        model_meta["status"] = (
+            "interrupted"
+            if isinstance(error, (KeyboardInterrupt, SystemExit))
+            else "failed"
+        )
+        raise
+    finally:
+        try:
+            adapter.close()
+        except Exception as error:
+            model_meta["close_error"] = {
+                "type": type(error).__name__,
+                "message": str(error),
+            }
+            model_meta["close_error_count"] = 1
+            if model_meta["status"] == "complete":
+                model_meta["status"] = "complete_with_errors"
+        model_meta["runtime_seconds"] = perf_counter() - started
+        save()
+
+
 def run_inference(
     *,
     inputs: tuple[InferenceInput, ...],
@@ -59,6 +192,7 @@ def run_inference(
     generation: GenerationConfig,
     runtime: RuntimeConfig,
     execution_mode: str = "unspecified",
+    tracking: TrackingConfig | None = None,
 ) -> RunSummary:
     """Run Qwen and InternVL on the same inputs and create a new run directory.
 
@@ -79,6 +213,8 @@ def run_inference(
     if len(input_ids) != len(set(input_ids)):
         raise ValueError("inference input IDs must be unique")
 
+    tracking = tracking if tracking is not None else TrackingConfig()
+    client = create_tracking_client(tracking)
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=False)
     metadata_path = destination / "metadata.json"
@@ -88,7 +224,7 @@ def run_inference(
         _json_line(serialized_inputs).encode("utf-8")
     ).hexdigest()
     metadata = {
-        "schema_version": 1,
+        "schema_version": 2,
         "execution_mode": execution_mode,
         "run_id": destination.name,
         "status": "running",
@@ -98,9 +234,16 @@ def run_inference(
         "result_count": 0,
         "error_count": 0,
         "missing_count": 0,
+        "token_limit_hits": 0,
+        "token_limit_observations": 0,
+        "runtime_seconds": None,
+        "close_error_count": 0,
+        **_git_provenance(),
+        "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
         "input_sha256": fingerprint,
         "prompt_version": PROMPT_VERSION,
         "prompt_instruction": PROMPT_INSTRUCTION,
+        "prompt_sha256": hashlib.sha256(PROMPT_INSTRUCTION.encode("utf-8")).hexdigest(),
         "generation": asdict(generation),
         "runtime": asdict(runtime),
         "models": [
@@ -112,98 +255,89 @@ def run_inference(
                 "status": "pending",
                 "load_seconds": None,
                 "error_count": 0,
+                "result_count": 0,
+                "missing_count": 0,
+                "token_limit_hits": 0,
+                "token_limit_observations": 0,
+                "runtime_seconds": None,
+                "close_error_count": 0,
                 "close_error": None,
             }
             for adapter in adapters
         ],
+        "tracking": {
+            **asdict(tracking),
+            "status": "running" if tracking.enabled else "disabled",
+            "experiment_id": None,
+            "parent_run_id": None,
+            "child_run_ids": {},
+            "errors": [],
+        },
     }
-    _write_metadata(metadata_path, metadata)
-    result_count = 0
-    error_count = 0
 
-    with results_path.open("x", encoding="utf-8") as results:
-        for adapter, model_meta in zip(adapters, metadata["models"], strict=True):
-            model_meta["status"] = "running"
-            _write_metadata(metadata_path, metadata)
-            load_started = datetime.now(UTC)
-            load_error = None
-            try:
-                adapter.load()
-            except Exception as error:  # preserve one error row for every input
-                load_error = error
-            model_meta["load_seconds"] = (
-                datetime.now(UTC) - load_started
-            ).total_seconds()
+    def save():
+        _write_metadata(metadata_path, metadata)
 
-            for item in inputs:
-                started = datetime.now(UTC)
-                row = {
-                    "model_id": adapter.config.model_id,
-                    "model_revision": adapter.config.revision,
-                    **_input_record(item),
-                    "prompt_version": PROMPT_VERSION,
-                    "prompt": build_prompt(item.question),
-                    "status": "error",
-                    "raw_answer": None,
-                    "generated_tokens": None,
-                    "hit_token_limit": None,
-                }
-                error = load_error
-                if error is None:
-                    try:
-                        output = adapter.generate(item)
-                        row.update(
-                            raw_answer=output.raw_answer,
-                            generated_tokens=output.generated_tokens,
-                            hit_token_limit=output.hit_token_limit,
-                            status=(
-                                "missing"
-                                if not output.raw_answer.strip()
-                                else "success"
-                            ),
-                        )
-                    except Exception as generation_error:
-                        error = generation_error
-                row["duration_seconds"] = (datetime.now(UTC) - started).total_seconds()
-                if error is not None:
-                    row["error_type"] = type(error).__name__
-                    row["error_message"] = str(error)
-                    error_count += 1
-                    model_meta["error_count"] += 1
-                results.write(_json_line(row) + "\n")
-                results.flush()
-                if row["status"] == "missing":
-                    metadata["missing_count"] += 1
-                result_count += 1
-                metadata["result_count"] = result_count
-                metadata["error_count"] = error_count
-                _write_metadata(metadata_path, metadata)
-
-            try:
-                adapter.close()
-            except Exception as error:
-                model_meta["close_error"] = {
-                    "type": type(error).__name__,
-                    "message": str(error),
-                }
-            model_meta["status"] = (
-                "complete_with_errors" if model_meta["error_count"] else "complete"
-            )
-            _write_metadata(metadata_path, metadata)
-
-    close_errors = sum(model["close_error"] is not None for model in metadata["models"])
-    metadata["status"] = (
-        "complete_with_errors"
-        if error_count or close_errors or metadata["missing_count"]
-        else "complete"
-    )
-    metadata["finished_at"] = datetime.now(UTC).isoformat()
-    _write_metadata(metadata_path, metadata)
+    save()
+    configuration = {
+        "generation": metadata["generation"],
+        "runtime": metadata["runtime"],
+        "models": [
+            {
+                key: model[key]
+                for key in (
+                    "model_id",
+                    "revision",
+                    "trust_remote_code",
+                    "preprocessing",
+                )
+            }
+            for model in metadata["models"]
+        ],
+        "execution_mode": execution_mode,
+        "prompt_version": PROMPT_VERSION,
+        "prompt_instruction": PROMPT_INSTRUCTION,
+        "tracking": asdict(tracking),
+    }
+    _write_metadata(destination / "configuration.json", configuration)
+    tracker = ExperimentTracker(client, metadata, save) if client is not None else None
+    started = perf_counter()
+    try:
+        with _handle_termination(), results_path.open("x", encoding="utf-8") as results:
+            if tracker is not None:
+                tracker.start()
+            for adapter, model_meta in zip(adapters, metadata["models"], strict=True):
+                _execute_model(adapter, model_meta, inputs, results, metadata, save)
+        metadata["status"] = (
+            "complete_with_errors"
+            if any(model["status"] != "complete" for model in metadata["models"])
+            else "complete"
+        )
+    except BaseException as error:
+        metadata["status"] = (
+            "interrupted"
+            if isinstance(error, (KeyboardInterrupt, SystemExit))
+            else "failed"
+        )
+        metadata["execution_error"] = {
+            "type": type(error).__name__,
+            "message": str(error),
+        }
+        raise
+    finally:
+        metadata["close_error_count"] = sum(
+            model["close_error_count"] for model in metadata["models"]
+        )
+        metadata["runtime_seconds"] = perf_counter() - started
+        metadata["finished_at"] = datetime.now(UTC).isoformat()
+        save()
+        if tracker is not None:
+            tracker.finish(destination)
     return RunSummary(
         output_dir=destination,
         metadata_path=metadata_path,
         results_path=results_path,
         status=metadata["status"],
-        result_count=result_count,
-        error_count=error_count + close_errors,
+        result_count=metadata["result_count"],
+        error_count=metadata["error_count"] + metadata["close_error_count"],
     )

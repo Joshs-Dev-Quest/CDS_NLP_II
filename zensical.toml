@@ -23,6 +23,7 @@ nav = [
       {"InternVL Adapter" = "components/internvl-adapter.md"},
       {"Inference Runner" = "components/model-runner.md"},
       {"Pipeline & CLI" = "components/pipeline-cli.md"},
+      {"Tracking Configuration" = "components/tracking-configuration.md"},
       {"Data Loader" = [
         {"Data Loader" = "components/data-loader/00-data-loader.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},

@@ -46,9 +46,11 @@ The GPU server therefore needs no shared filesystem or database service.
 
 MLflow listens on your computer's loopback interface. Remote experiments will
 need a connection such as an SSH tunnel to reach it. Your computer and MLflow
-must remain running for uploads. Client integration and Slurm connectivity are
-subsequent implementation steps; starting this server alone does not make the
-experiment runner log results automatically.
+must remain running for uploads. Enable the runner's optional client with
+`--tracking` and supply the reachable endpoint using `--tracking-uri` or
+`MLFLOW_TRACKING_URI`. Starting this server alone does not enable tracking.
+See [tracking configuration](components/tracking-configuration.md) and
+[runner tracking](components/model-runner.md#optional-mlflow-tracking).
 
 When creating experiments, let the server choose their artifact location.
 Existing experiments retain the artifact location recorded when they were

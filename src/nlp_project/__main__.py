@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from nlp_project.pipeline import run_experiment, run_pipeline
+from nlp_project.tracking import resolve_tracking_config
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -32,6 +33,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument(
+        "--tracking", action="store_true", help="Enable MLflow tracking"
+    )
+    parser.add_argument(
+        "--tracking-uri", help="HTTP(S) URI; overrides MLFLOW_TRACKING_URI"
+    )
+    parser.add_argument("--experiment-name", default="map-vqa-robustness")
+    parser.add_argument("--run-name")
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Validate inference inputs/config without loading weights or writing results",
@@ -39,7 +48,20 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.mode == "load" and args.dry_run:
         parser.error("--dry-run requires --mode smoke, pilot, or main")
+    if args.mode == "load" and (
+        args.tracking
+        or args.tracking_uri is not None
+        or args.run_name is not None
+        or args.experiment_name != "map-vqa-robustness"
+    ):
+        parser.error("tracking options require --mode smoke, pilot, or main")
     try:
+        tracking = resolve_tracking_config(
+            enabled=args.tracking,
+            tracking_uri=args.tracking_uri,
+            experiment_name=args.experiment_name,
+            run_name=args.run_name,
+        )
         if args.mode == "load":
             dataset = run_pipeline(
                 args.questions_csv, args.variants_csv, args.image_dir
@@ -58,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
             models=tuple(args.models),
             output_dir=args.output_dir,
             dry_run=args.dry_run,
+            tracking=tracking,
         )
     except (OSError, ValueError, TypeError) as error:
         parser.error(str(error))

@@ -58,6 +58,11 @@ Open <http://127.0.0.1:5000>. SQLite records and uploaded artifacts persist in
 the Git-ignored `.mlflow/` directory. No separate database service is required.
 See the [local MLflow server guide](docs/mlflow-server.md) for details.
 
+Optional remote client settings and CLI preflight are described in the
+[tracking configuration guide](docs/components/tracking-configuration.md).
+Tracking defaults to disabled. Enabled runs mirror server-local results to
+MLflow using a parent experiment run and one child run per selected model.
+
 ## Optional Application Container
 
 To use the container setup, you need **Make** and **Docker with Compose**

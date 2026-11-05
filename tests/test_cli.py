@@ -3,6 +3,8 @@
 from dataclasses import replace
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -64,8 +66,9 @@ def test_dry_run_validates_without_loading_or_writing(
 
 
 @pytest.mark.parametrize("models", [["qwen"], ["internvl"], ["qwen", "internvl"]])
+@pytest.mark.parametrize("tracking_enabled", [False, True])
 def test_cli_executes_selected_models_with_fakes(
-    prepared_files, tmp_path, monkeypatch, models
+    prepared_files, tmp_path, monkeypatch, models, tracking_enabled
 ):
     calls = []
 
@@ -85,11 +88,31 @@ def test_cli_executes_selected_models_with_fakes(
 
     monkeypatch.setattr("nlp_project.models.qwen.QwenAdapter", Fake)
     monkeypatch.setattr("nlp_project.models.internvl.InternVLAdapter", Fake)
+    flags = []
+    if tracking_enabled:
+        client = Mock()
+        client.get_experiment_by_name.return_value = SimpleNamespace(
+            experiment_id="exp"
+        )
+        client.create_run.side_effect = [
+            SimpleNamespace(info=SimpleNamespace(run_id=f"run-{i}")) for i in range(3)
+        ]
+        monkeypatch.setattr(
+            "nlp_project.models.runner.create_tracking_client", lambda config: client
+        )
+        flags = [
+            "--tracking",
+            "--tracking-uri",
+            "http://localhost:5050",
+            "--run-name",
+            "cli-test",
+        ]
     output = tmp_path / "output"
     assert (
         main(
             cli_args(prepared_files)
             + ["--models", *models, "--output-dir", str(output)]
+            + flags
         )
         == 0
     )
@@ -100,11 +123,69 @@ def test_cli_executes_selected_models_with_fakes(
     assert len([c for c in calls if c[1] == "load"]) == len(models)
     metadata = json.loads((output / "metadata.json").read_text())
     assert metadata["execution_mode"] == "pilot"
+    assert metadata["tracking"]["status"] == (
+        "complete" if tracking_enabled else "disabled"
+    )
+    if tracking_enabled:
+        assert client.create_run.call_count == 1 + len(models)
+        assert metadata["tracking"]["run_name"] == "cli-test"
 
 
 def test_main_rejects_small_sample(prepared_files):
     with pytest.raises(SystemExit) as error:
         main(cli_args(prepared_files, "main") + ["--dry-run"])
+    assert error.value.code == 2
+
+
+def test_tracking_dry_run_never_imports_mlflow_or_constructs_models(
+    prepared_files, monkeypatch, tmp_path, capsys
+):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("dry-run imported MLflow or constructed a model")
+
+    monkeypatch.setattr("nlp_project.tracking.import_module", forbidden)
+    monkeypatch.setattr("nlp_project.models.qwen.QwenAdapter", forbidden)
+    monkeypatch.setattr("nlp_project.models.internvl.InternVLAdapter", forbidden)
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://localhost:5050")
+    output = tmp_path / "tracking-output"
+    assert (
+        main(
+            cli_args(prepared_files)
+            + [
+                "--tracking",
+                "--experiment-name",
+                "map-vqa",
+                "--run-name",
+                "pilot-001",
+                "--dry-run",
+                "--output-dir",
+                str(output),
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["tracking"] == {
+        "enabled": True,
+        "tracking_uri": "http://localhost:5050",
+        "experiment_name": "map-vqa",
+        "run_name": "pilot-001",
+    }
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("uri", ["", "sqlite:///runs.db", "http://localhost:bad"])
+def test_tracking_dry_run_rejects_invalid_uri(prepared_files, uri):
+    with pytest.raises(SystemExit) as error:
+        main(
+            cli_args(prepared_files)
+            + ["--tracking", "--tracking-uri", uri, "--dry-run"]
+        )
+    assert error.value.code == 2
+
+
+def test_load_rejects_tracking_flags():
+    with pytest.raises(SystemExit) as error:
+        main(["--tracking"])
     assert error.value.code == 2
 
 

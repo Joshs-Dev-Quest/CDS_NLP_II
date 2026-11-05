@@ -1,8 +1,10 @@
 """Prepared-data loading and validated inference execution."""
 
 from pathlib import Path
+from dataclasses import asdict
 
 from nlp_project.data.loader import LoadedDataset, load_dataset
+from nlp_project.tracking import TrackingConfig
 
 
 def run_pipeline(
@@ -32,6 +34,7 @@ def run_experiment(
     models: tuple[str, ...] = ("qwen", "internvl"),
     output_dir: str | Path | None = None,
     dry_run: bool = False,
+    tracking: TrackingConfig | None = None,
 ):
     """Validate and execute smoke, pilot, or main inference.
 
@@ -47,6 +50,7 @@ def run_experiment(
     from nlp_project.models.inputs import build_inference_inputs
     from nlp_project.models.runner import run_inference
 
+    tracking = tracking if tracking is not None else TrackingConfig()
     if mode not in ("smoke", "pilot", "main"):
         raise ValueError("mode must be smoke, pilot, or main")
     if (
@@ -86,6 +90,7 @@ def run_experiment(
         "expected_results": len(inputs) * len(models),
         "output_dir": str(output_dir),
         "output_limit_provisional": config.generation.output_limit_provisional,
+        "tracking": asdict(tracking),
     }
     if dry_run:
         return plan
@@ -104,4 +109,5 @@ def run_experiment(
         generation=config.generation,
         runtime=config.runtime,
         execution_mode=mode,
+        tracking=tracking,
     )

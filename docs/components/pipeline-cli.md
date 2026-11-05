@@ -77,3 +77,23 @@ provided inversions and sends the same entire input collection to both models.
 
 Python callers can keep using `run_pipeline(...)` for data loading, or use
 `run_experiment(...)` with the same options as the CLI for validated execution.
+
+## Optional tracking
+
+Use `--tracking`, `--tracking-uri`, `--experiment-name`, and `--run-name` to
+configure an MLflow plan. Tracking defaults to disabled; `MLFLOW_TRACKING_URI`
+is used only when tracking is explicitly enabled and no URI flag is provided.
+Dry-run includes the resolved settings without importing MLflow or contacting
+the server. For execution, install both the `inference` and `tracking` groups:
+
+```sh
+uv run --locked --group inference --group tracking python -m nlp_project \
+  --mode pilot --tracking --tracking-uri http://127.0.0.1:15000 \
+  --experiment-name map-vqa-robustness --run-name pilot-001 \
+  --output-dir runs/pilot-001
+```
+
+The URI must be reachable from the machine running the experiment. Port 15000
+is an example for an already-established tunnel. Local result files are retained
+on that machine while copies are uploaded to MLflow.
+See [tracking configuration](tracking-configuration.md) for details.
