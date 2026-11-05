@@ -15,6 +15,7 @@ nav = [
     {"Anforderungen" = "requirements/map-vqa-anforderungen.md"},
     {"Komponenten" = [
       {"Komponenten" = "components.md"},
+      {"Model Configuration" = "components/model-configuration.md"},
       {"Data Loader" = [
         {"Data Loader" = "components/data-loader/00-data-loader.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},

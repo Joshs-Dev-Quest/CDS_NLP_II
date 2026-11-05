@@ -4,6 +4,11 @@ NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
 The main pipeline currently loads and validates prepared data. Model inference
 and evaluation are not implemented yet.
 
+Model configuration and optional inference dependencies are prepared locally.
+See the [model configuration guide](docs/components/model-configuration.md)
+for pinned revisions, provisional settings, and validation still needed on the
+GPU server.
+
 ## Documentation
 The documentation is presented with the tool [Zensical](https://zensical.org/).  
 To build these locally, an additional Python tool must be installed. 
