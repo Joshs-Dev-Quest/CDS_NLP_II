@@ -228,6 +228,7 @@ Thumbs.db
 Desktop.ini
 
 # MLflow local tracking, artifacts and SQLite stores
+.mlflow/
 mlruns/
 mlartifacts/
 mlflow.db

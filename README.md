@@ -48,9 +48,19 @@ make setup
 
 Uses `uv` if available and `pip` as fallback.
 
-## Setup Application Container
+## Local MLflow server
 
-To run the project, you need **Make** and **Docker with Compose**
+```bash
+bash scripts/start_mlflow.sh
+```
+
+Open <http://127.0.0.1:5000>. SQLite records and uploaded artifacts persist in
+the Git-ignored `.mlflow/` directory. No separate database service is required.
+See the [local MLflow server guide](docs/mlflow-server.md) for details.
+
+## Optional Application Container
+
+To use the container setup, you need **Make** and **Docker with Compose**
 (for example, Docker Desktop). The app and database run inside Docker.
 
 1. Start Docker Desktop and open a terminal in this repository.

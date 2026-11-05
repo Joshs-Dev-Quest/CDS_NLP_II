@@ -11,6 +11,10 @@ requires = ["uv_build==0.10.9"]
 build-backend = "uv_build"
 
 [dependency-groups]
+# Local tracking server; install only when explicitly requested.
+tracking-server = [
+    "mlflow==3.17.0",
+]
 # Install explicitly with `uv sync --locked --group inference`.
 # Prepared baseline; real-model/CUDA compatibility requires server validation.
 inference = [
