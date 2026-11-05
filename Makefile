@@ -102,5 +102,5 @@ test-infrastructure:
 doc:
 	$(RUN_CMD) zensical serve
 
-review:
-	${RUN_CMD} potato start tools/potato-review/config.yaml -p 8001
+review-server:
+	@./tools/potato-review/start.sh

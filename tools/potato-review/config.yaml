@@ -1,53 +1,80 @@
-annotation_task_name: "Question Review"
+annotation_task_name: “Question Review”
+
+task_description: >
+  Check whether the variant preserves the meaning of the original question and whether the
+  expected answer remains unchanged. Return true or false.
 
 task_dir: .
+
 data_files:
   - ../../data/review_combined.csv
 
-output_annotation_dir: .runtime
+# Annotation export (not output_annotation_format—that is deprecated)
 export_annotation_format: jsonl
 
-item_properties:
-  id_key: "variant_id"
-  text_key: "question"
+# Runtime state (user_state.json, project.sqlite, logs) is stored here.
+# This directory is in .gitignore and is never committed.
+output_annotation_dir: .runtime
 
+item_properties:
+  id_key: “variant_id”
+  text_key: “question”
+
+# Each item is annotated by two reviewers.
+# Potato stores the answers separately for each login.
 num_annotators_per_item: 2
 
 user_config:
   allow_all_users: true
 
-# Anzeige: was der Reviewer sieht
+# What the reviewer sees: Image → Variant → Original → Answer → Type
 instance_display:
   layout:
     direction: vertical
   fields:
     - key: image_url
       type: image
-      label: "Karte"
+      label: “Map”
       display_options:
         max_width: 800
         max_height: 600
         zoomable: true
     - key: question
       type: text
-      label: "Variant"
+      label: “Variant”
     - key: original_question
       type: text
-      label: "Original"
+      label: “Original”
     - key: reference_answer
       type: text
-      label: "Original Answer"
+      label: “Original Answer”
     - key: perturbation_type
       type: text
-      label: "Question Type"
+      label: “Question Type”
 
-# Annotation: was der Reviewer entscheidet (Liste!)
+# What the reviewer decides: exactly one Boolean field.
 annotation_schemes:
-  - annotation_type: "radio"
-    name: "review"
-    description: "Ist diese Frage korrekt und verwendbar?"
+  - annotation_type: “radio”
+    name: “review”
+    description: “Is this question correct?”
     labels:
-      - "true"
-      - "false"
+      - “true”
+      - “false”
     sequential_key_binding: true
     horizontal: true
+
+# Adjudication: resolves disagreements between the two reviewers.
+# Without this block, the review for PER-07 remains incomplete because
+# there is no third party to resolve the conflicting decisions.
+adjudication:
+  enabled: true
+  adjudicator_users:
+    - “adjudicator”
+  min_annotations: 2
+  agreement_threshold: 0.75
+  require_confidence: true
+  error_taxonomy:
+    - “ambiguous_text”
+    - “meaning_changed”
+    - “not_usable”
+    - “other”
