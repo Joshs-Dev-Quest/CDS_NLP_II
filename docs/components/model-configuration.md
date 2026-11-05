@@ -1,7 +1,7 @@
 # Model configuration (local preparation)
 
 This implements the configuration foundation for MOD-01–03 and MOD-06.
-The Qwen adapter is implemented; InternVL and pipeline integration are pending.
+Qwen and InternVL adapters are implemented; pipeline integration is pending.
 GPU compatibility, output
 length calibration (MOD-04), and runtime estimates (MOD-07) remain pending.
 
@@ -37,8 +37,8 @@ The prepared baseline pairs PyTorch 2.7.1 with torchvision 0.22.1 and uses
 Transformers 4.51.3, which includes Qwen2.5-VL while retaining the Transformers
 4 API used by InternVL's custom code. Accelerate, timm and einops support model
 loading; Pillow and qwen-vl-utils support image inputs. No FlashAttention or
-video-specific extras are required by this baseline. Future InternVL loading
-must explicitly set `use_flash_attn=False`.
+video-specific extras are required by this baseline. The InternVL adapter
+explicitly sets `use_flash_attn=False`.
 
 Dependency resolution is not a model compatibility test. The GPU server must
 verify driver/CUDA compatibility, model loading, image processing, memory use,

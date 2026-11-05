@@ -257,13 +257,14 @@ def test_contract_imports_do_not_import_model_libraries():
 import sys
 class BlockModelLibraries:
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.split(".")[0] in {"torch", "transformers", "huggingface_hub", "PIL"}:
+        if fullname.split(".")[0] in {"torch", "torchvision", "transformers", "huggingface_hub", "PIL"}:
             raise AssertionError("unexpected inference dependency: " + fullname)
 sys.meta_path.insert(0, BlockModelLibraries())
 from nlp_project.models.contracts import ModelAdapter, ModelOutput
 from nlp_project.models.inputs import build_inference_inputs
 from nlp_project.models.prompts import build_prompt
 from nlp_project.models.qwen import QwenAdapter
+from nlp_project.models.internvl import InternVLAdapter
 """
     subprocess.run(
         [sys.executable, "-c", code], check=True, capture_output=True, text=True
