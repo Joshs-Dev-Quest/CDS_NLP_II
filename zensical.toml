@@ -13,6 +13,7 @@ extra_javascript = [
 nav = [
     {"Überblick" = "index.md"},
     {"Anforderungen" = "requirements/map-vqa-anforderungen.md"},
+    {"GPU Server" = "gpu-server.md"},
     {"Komponenten" = [
       {"Komponenten" = "components.md"},
       {"Model Configuration" = "components/model-configuration.md"},
