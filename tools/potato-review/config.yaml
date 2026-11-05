@@ -4,6 +4,10 @@ task_description: >
   Check whether the variant preserves the meaning of the original question and whether the
   expected answer remains unchanged. Return true or false.
 
+task_description: >
+  Check whether the variant preserves the meaning of the original question and whether the
+  expected answer remains unchanged. Return true or false.
+
 task_dir: .
 
 data_files:
@@ -15,11 +19,19 @@ export_annotation_format: jsonl
 # Runtime state (user_state.json, project.sqlite, logs) is stored here.
 # This directory is in .gitignore and is never committed.
 output_annotation_dir: .runtime
+<<<<<<< HEAD
 
 item_properties:
   id_key: “variant_id”
   text_key: “question”
 
+=======
+
+item_properties:
+  id_key: "variant_id"
+  text_key: "question"
+
+>>>>>>> 5efab02 (fix(tool): remove local potato cmd n add server)
 # Each item is annotated by two reviewers.
 # Potato stores the answers separately for each login.
 num_annotators_per_item: 2
@@ -69,12 +81,23 @@ annotation_schemes:
 adjudication:
   enabled: true
   adjudicator_users:
+<<<<<<< HEAD
     - “adjudicator”
+=======
+    - "adjudicator"
+>>>>>>> 5efab02 (fix(tool): remove local potato cmd n add server)
   min_annotations: 2
   agreement_threshold: 0.75
   require_confidence: true
   error_taxonomy:
+<<<<<<< HEAD
     - “ambiguous_text”
     - “meaning_changed”
     - “not_usable”
     - “other”
+=======
+    - "ambiguous_text"
+    - "meaning_changed"
+    - "not_usable"
+    - "other"
+>>>>>>> 5efab02 (fix(tool): remove local potato cmd n add server)

@@ -36,7 +36,7 @@ help:
 		'  test              Run pytest, skipping Docker integration tests' \
 		'  test-integration  Run MLflow integration tests with isolated test resources' \
 		'  test-infrastructure  Also check Docker ports and data persistence' \
-		'  review            Start the potato review service. Default: http://localhost:8001'
+		'  review-server     Start the potato review service-server. Default: http://localhost:8001'
 
 setup:
 ifdef UV_CMD
