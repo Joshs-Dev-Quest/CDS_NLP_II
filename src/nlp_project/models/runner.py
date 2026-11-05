@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 import hashlib
 import json
+import logging
 from pathlib import Path
 import os
 import subprocess
@@ -214,7 +215,21 @@ def run_inference(
         raise ValueError("inference input IDs must be unique")
 
     tracking = tracking if tracking is not None else TrackingConfig()
-    client = create_tracking_client(tracking)
+    client_error = None
+    try:
+        client = create_tracking_client(tracking)
+    except (ImportError, ValueError):
+        raise  # invalid setup/missing dependency is a preflight error
+    except Exception as error:
+        client = None
+        client_error = {
+            "operation": "create_client",
+            "type": type(error).__name__,
+            "message": str(error),
+        }
+        logging.getLogger(__name__).warning(
+            "MLflow client initialization failed: %s", error
+        )
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=False)
     metadata_path = destination / "metadata.json"
@@ -267,11 +282,15 @@ def run_inference(
         ],
         "tracking": {
             **asdict(tracking),
-            "status": "running" if tracking.enabled else "disabled",
+            "status": "error"
+            if client_error
+            else "running"
+            if tracking.enabled
+            else "disabled",
             "experiment_id": None,
             "parent_run_id": None,
             "child_run_ids": {},
-            "errors": [],
+            "errors": [client_error] if client_error else [],
         },
     }
 

@@ -130,8 +130,10 @@ Remote logging errors are recorded separately under `tracking.errors` and
 reported as warnings. After the first remote failure, further remote calls
 stop while inference continues locally. Thus inference may be `complete` while
 tracking is `error`; remote runs may remain `RUNNING` or have incomplete
-artifacts. Automatic recovery/upload retry is a subsequent step. Standard
-MLflow network timeout/retry behavior still applies to individual calls.
+artifacts. HTTP connect/read timeouts default to 5 seconds with zero automatic
+retries. Use the [upload command](tracking-recovery.md) to recover saved runs
+after restoring the connection. Saved execution UUIDs allow creation-response
+reconciliation; a successful upload leaves a checksum receipt for repeat calls.
 
 ## Tracking verification
 
@@ -141,6 +143,10 @@ per-model metrics, exact final artifact contents, partial model failures,
 missing answers, cleanup failures, interrupts, SIGTERM, write errors, and
 connection failures. CLI tests cover one or both selected models with tracking.
 These checks do not start an MLflow server or load any model weights.
+
+The separately enabled [local integration tests](tracking-integration-tests.md)
+verify the same pipeline against a temporary real MLflow server, still using
+fake adapters throughout.
 
 ## Local fake-adapter verification
 

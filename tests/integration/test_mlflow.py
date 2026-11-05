@@ -1,0 +1,254 @@
+"""Explicitly enabled HTTP round trips; all inference adapters are fakes."""
+
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+from urllib.error import URLError
+from urllib.request import ProxyHandler, build_opener
+
+import pytest
+
+from test_dataset_loading import dataset_files as dataset_files
+from nlp_project.models.config import load_model_config
+from nlp_project.models.contracts import ModelOutput
+from nlp_project.pipeline import run_experiment
+from nlp_project.tracking import TrackingConfig, network_policy
+from nlp_project.upload import upload_results
+
+pytestmark = pytest.mark.mlflow_integration
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def mlflow_server(tmp_path_factory):
+    # Import only after pytest has applied the explicit opt-in marker.
+    try:
+        from mlflow.tracking import MlflowClient
+    except ImportError:
+        pytest.fail(
+            "Install the tracking-server group or use make test-mlflow-integration"
+        )
+    directory = tmp_path_factory.mktemp("mlflow-server")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    uri = f"http://127.0.0.1:{port}"
+    environment = {
+        key: value for key, value in os.environ.items() if not key.startswith("MLFLOW_")
+    }
+    environment.update(
+        {
+            "MLFLOW_DISABLE_AGENT_HINT": "1",
+            "MLFLOW_HTTP_REQUEST_MAX_RETRIES": "0",
+            "MLFLOW_HTTP_REQUEST_TIMEOUT": "5",
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            "CUDA_VISIBLE_DEVICES": "",
+        }
+    )
+    command = [
+        sys.executable,
+        "-m",
+        "mlflow",
+        "server",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "--workers",
+        "1",
+        "--backend-store-uri",
+        f"sqlite:///{directory / 'mlflow.db'}",
+        "--serve-artifacts",
+        "--artifacts-destination",
+        str(directory / "artifacts"),
+        "--default-artifact-root",
+        "mlflow-artifacts:/",
+    ]
+    log_path = directory / "server.log"
+    with log_path.open("w") as log:
+        process = subprocess.Popen(
+            command,
+            cwd=directory,
+            env=environment,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        try:
+            deadline = time.monotonic() + 60
+            opener = build_opener(ProxyHandler({}))
+            while time.monotonic() < deadline:
+                if process.poll() is not None:
+                    pytest.fail(
+                        f"MLflow exited during startup:\n{log_path.read_text()}"
+                    )
+                try:
+                    with opener.open(uri + "/health", timeout=0.5) as response:
+                        if response.status == 200:
+                            break
+                except (URLError, TimeoutError):
+                    pass
+                time.sleep(0.1)
+            else:
+                pytest.fail(f"MLflow startup timed out:\n{log_path.read_text()}")
+            with network_policy(5):
+                client = MlflowClient(tracking_uri=uri)
+            yield uri, client
+        finally:
+            # The CLI spawns a server process. Clean up its entire process group.
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+
+
+@pytest.fixture
+def forbid_real_inference(monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError(
+            "integration test attempted to import an inference backend"
+        )
+
+    monkeypatch.setattr("nlp_project.models.qwen._import_backend", forbidden)
+    monkeypatch.setattr("nlp_project.models.internvl._import_backend", forbidden)
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+
+
+@pytest.mark.parametrize("scenario", ["success", "partial_failure", "interrupted"])
+def test_pipeline_tracking_and_artifact_roundtrip(
+    mlflow_server,
+    dataset_files,
+    tmp_path,
+    monkeypatch,
+    forbid_real_inference,
+    scenario,
+):
+    uri, client = mlflow_server
+    calls = []
+
+    class FakeAdapter:
+        def __init__(self, config, generation, runtime):
+            self.config = config
+            self.count = 0
+
+        def load(self):
+            calls.append((self.config.model_id, "load"))
+
+        def generate(self, item):
+            self.count += 1
+            is_qwen = self.config.model_id.startswith("Qwen/")
+            if is_qwen and scenario == "interrupted" and self.count == 2:
+                raise KeyboardInterrupt("test interruption")
+            if is_qwen and scenario == "partial_failure":
+                if self.count == 1:
+                    raise RuntimeError("fake generation failure")
+                if self.count == 2:
+                    return ModelOutput(raw_answer=" \n")
+            return ModelOutput(
+                raw_answer="fake answer",
+                generated_tokens=3,
+                hit_token_limit=is_qwen and self.count == 1,
+            )
+
+        def close(self):
+            calls.append((self.config.model_id, "close"))
+
+    monkeypatch.setattr("nlp_project.models.qwen.QwenAdapter", FakeAdapter)
+    monkeypatch.setattr("nlp_project.models.internvl.InternVLAdapter", FakeAdapter)
+    monkeypatch.setenv("SLURM_JOB_ID", "integration-test-job")
+    output = tmp_path / "run"
+    args = dict(
+        questions_csv=dataset_files["questions"],
+        variants_csv=dataset_files["variants"],
+        image_dir=dataset_files["images"],
+        config_path=ROOT / "configs/models.toml",
+        mode="pilot",
+        output_dir=output,
+        tracking=TrackingConfig(
+            enabled=True, tracking_uri=uri, experiment_name=f"integration-{scenario}"
+        ),
+    )
+    if scenario == "interrupted":
+        with pytest.raises(KeyboardInterrupt, match="test interruption"):
+            run_experiment(**args)
+    else:
+        run_experiment(**args)
+    metadata = json.loads((output / "metadata.json").read_text())
+    assert metadata["tracking"]["status"] == "complete", metadata["tracking"]["errors"]
+    parent_id = metadata["tracking"]["parent_run_id"]
+    config = load_model_config(ROOT / "configs/models.toml")
+    with network_policy(5):
+        parent = client.get_run(parent_id)
+        assert (
+            parent.info.status
+            == {
+                "success": "FINISHED",
+                "partial_failure": "FAILED",
+                "interrupted": "KILLED",
+            }[scenario]
+        )
+        assert parent.info.artifact_uri.startswith("mlflow-artifacts:/")
+        assert parent.data.params["generation.do_sample"] == "false"
+        assert parent.data.params["runtime.dtype"] == config.runtime.dtype
+        assert parent.data.params["input_sha256"] == metadata["input_sha256"]
+        assert parent.data.params["prompt_sha256"] == metadata["prompt_sha256"]
+        assert parent.data.tags["slurm_job_id"] == "integration-test-job"
+        assert parent.data.metrics["result_count"] == (
+            1 if scenario == "interrupted" else 8
+        )
+        assert parent.data.metrics["missing_count"] == int(
+            scenario == "partial_failure"
+        )
+        assert parent.data.metrics["error_count"] == int(scenario == "partial_failure")
+        for index, model in enumerate((config.qwen, config.internvl)):
+            child = client.get_run(
+                metadata["tracking"]["child_run_ids"][model.model_id]
+            )
+            assert child.data.tags["mlflow.parentRunId"] == parent_id
+            assert child.data.params["model_id"] == model.model_id
+            assert child.data.params["revision"] == model.revision
+            assert child.data.params["runtime.dtype"] == config.runtime.dtype
+            assert child.data.params[
+                "preprocessing." + ("min_pixels" if index == 0 else "image_size")
+            ]
+            assert child.info.status == (
+                "KILLED"
+                if scenario == "interrupted"
+                else "FAILED"
+                if scenario == "partial_failure" and index == 0
+                else "FINISHED"
+            )
+            assert child.data.metrics["result_count"] == (
+                int(index == 0) if scenario == "interrupted" else 4
+            )
+            if scenario != "interrupted" or index == 0:
+                assert (
+                    child.data.metrics["runtime_seconds"]
+                    >= child.data.metrics["load_seconds"]
+                    >= 0
+                )
+        for name in ("configuration.json", "results.jsonl", "metadata.json"):
+            destination = tmp_path / "downloads" / name
+            destination.mkdir(parents=True)
+            downloaded = client.download_artifacts(parent_id, name, str(destination))
+            assert Path(downloaded).read_bytes() == (output / name).read_bytes()
+        # Exercise actual HTTP replay, then verify the hierarchy still has 3 runs.
+        (output / ".mlflow-upload.json").unlink()
+        assert upload_results(output)["status"] == "uploaded"
+        assert upload_results(output)["status"] == "already_uploaded"
+        assert len(client.search_runs([parent.info.experiment_id])) == 3
+    assert (config.qwen.model_id, "close") in calls
+    assert ((config.internvl.model_id, "close") in calls) == (scenario != "interrupted")

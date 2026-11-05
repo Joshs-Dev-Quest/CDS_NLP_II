@@ -19,6 +19,7 @@ is not installed by default.
 | `--tracking-uri` | `MLFLOW_TRACKING_URI` when enabled | HTTP(S) server endpoint; the flag takes precedence |
 | `--experiment-name` | `map-vqa-robustness` | Experiment grouping |
 | `--run-name` | Unset | Optional descriptive run name |
+| `--tracking-timeout` | `5` | HTTP connect/read timeout in seconds, from 1 to 300 |
 
 An environment variable alone never enables tracking. Disabled runs ignore the
 environment's URI, so an unrelated MLflow environment does not affect ordinary
@@ -58,6 +59,8 @@ the final files. Pass `tracking=TrackingConfig(...)` to `run_experiment(...)` or
 `run_inference(...)` for Python execution. Ordinary inference with tracking
 disabled continues to use local results. See [runner tracking](model-runner.md#optional-mlflow-tracking)
 for lifecycle states, artifacts, and failure handling.
+Use [saved-result uploads](tracking-recovery.md) to retry disconnected runs
+without model inference.
 
 Configuration, optional imports, client construction, and CLI preflight are
 tested with mocks and fake adapters. No tests require model weights, a GPU,

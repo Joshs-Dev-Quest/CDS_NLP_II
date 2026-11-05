@@ -62,6 +62,12 @@ Optional remote client settings and CLI preflight are described in the
 [tracking configuration guide](docs/components/tracking-configuration.md).
 Tracking defaults to disabled. Enabled runs mirror server-local results to
 MLflow using a parent experiment run and one child run per selected model.
+If the connection is lost, [upload the saved run later](docs/components/tracking-recovery.md)
+with `--upload-results`; model inference is not repeated.
+
+Run `make test-mlflow-integration` to verify the complete tracking integration
+with a temporary local MLflow server and fake adapters. Ordinary tests skip
+these server tests. See the [integration test guide](docs/components/tracking-integration-tests.md).
 
 ## Optional Application Container
 

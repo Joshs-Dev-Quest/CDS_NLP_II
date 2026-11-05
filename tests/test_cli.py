@@ -169,6 +169,7 @@ def test_tracking_dry_run_never_imports_mlflow_or_constructs_models(
         "tracking_uri": "http://localhost:5050",
         "experiment_name": "map-vqa",
         "run_name": "pilot-001",
+        "timeout_seconds": 5,
     }
     assert not output.exists()
 

@@ -44,6 +44,7 @@ docs = [
 testpaths = ["tests"]
 addopts = "--strict-markers -ra"
 markers = [
+    "mlflow_integration: direct temporary MLflow server tests enabled with --run-mlflow-integration",
     "integration: Docker integration tests enabled with --run-integration",
 ]
 

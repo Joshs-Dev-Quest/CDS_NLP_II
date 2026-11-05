@@ -14,7 +14,7 @@ else
   RUN_CMD = .venv/bin/python -m
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration
 
 help:
 	@printf '%s\n' \
@@ -35,7 +35,8 @@ help:
 		'  down              Remove containers while keeping persistent volumes' \
 		'  lint              Check Python code with Ruff without changing files' \
 		'  format            Format Python code with Ruff' \
-		'  test              Run pytest, skipping Docker integration tests' \
+		'  test              Run pytest, skipping server integration tests' \
+		'  test-mlflow-integration  Test tracking with temporary local MLflow and fake adapters' \
 		'  test-integration  Run MLflow integration tests with isolated test resources' \
 		'  test-infrastructure  Also check Docker ports and data persistence'
 
@@ -99,6 +100,9 @@ test:
 
 test-integration:
 	$(RUN_CMD) pytest --run-integration -s
+
+test-mlflow-integration:
+	UV_PROJECT_ENVIRONMENT=.venv-mlflow-test uv run --locked --group tracking-server pytest --run-mlflow-integration tests/integration/test_mlflow.py -v
 
 test-infrastructure:
 	$(RUN_CMD) pytest --run-infrastructure -s

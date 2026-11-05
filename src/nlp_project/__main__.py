@@ -33,12 +33,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument(
+        "--upload-results", type=Path, help="Upload a saved run without inference"
+    )
+    parser.add_argument(
+        "--tracking-timeout",
+        type=int,
+        help="HTTP connect/read timeout in seconds (default: 5)",
+    )
+    parser.add_argument(
         "--tracking", action="store_true", help="Enable MLflow tracking"
     )
     parser.add_argument(
         "--tracking-uri", help="HTTP(S) URI; overrides MLFLOW_TRACKING_URI"
     )
-    parser.add_argument("--experiment-name", default="map-vqa-robustness")
+    parser.add_argument("--experiment-name")
     parser.add_argument("--run-name")
     parser.add_argument(
         "--dry-run",
@@ -46,21 +54,47 @@ def main(argv: list[str] | None = None) -> int:
         help="Validate inference inputs/config without loading weights or writing results",
     )
     args = parser.parse_args(argv)
+    if args.upload_results is not None:
+        if args.mode != "load" or args.output_dir is not None or args.tracking:
+            parser.error(
+                "--upload-results cannot be combined with inference mode, --output-dir, or --tracking"
+            )
+        from nlp_project.upload import upload_results
+
+        try:
+            result = upload_results(
+                args.upload_results,
+                tracking_uri=args.tracking_uri,
+                experiment_name=args.experiment_name,
+                run_name=args.run_name,
+                timeout_seconds=args.tracking_timeout,
+                dry_run=args.dry_run,
+            )
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, indent=2))
+        return 1 if result["status"] == "error" else 0
     if args.mode == "load" and args.dry_run:
         parser.error("--dry-run requires --mode smoke, pilot, or main")
     if args.mode == "load" and (
         args.tracking
         or args.tracking_uri is not None
         or args.run_name is not None
-        or args.experiment_name != "map-vqa-robustness"
+        or args.experiment_name is not None
+        or args.tracking_timeout is not None
     ):
         parser.error("tracking options require --mode smoke, pilot, or main")
     try:
         tracking = resolve_tracking_config(
             enabled=args.tracking,
             tracking_uri=args.tracking_uri,
-            experiment_name=args.experiment_name,
+            experiment_name=args.experiment_name
+            if args.experiment_name is not None
+            else "map-vqa-robustness",
             run_name=args.run_name,
+            timeout_seconds=args.tracking_timeout
+            if args.tracking_timeout is not None
+            else 5,
         )
         if args.mode == "load":
             dataset = run_pipeline(
