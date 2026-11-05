@@ -11,12 +11,18 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus=a100:1
 
-# Submit from the repository root on the server:
+# Submit from the repository root; optional args override the defaults:
 # sbatch scripts/smoke_qwen.sh /path/to/map.png "Which location is north of the station?"
 # One GPU is used by the adapter (cuda:0 within the Slurm allocation).
 
 # First execution may install dependencies and download the pinned model weights.
-exec srun uv run --locked --group inference python scripts/smoke_qwen.py \
+smoke_image="${1:-${HOME}/../../scratch/NLP-MapVerse/data/imgs/233.png}"
+smoke_question="${2:-Which location is north of the station?}"
+
+srun uv run --locked --group inference python scripts/smoke_qwen.py \
     --run-gpu-smoke \
-    --image ~/../../scratch/NLP-MapVerse/data/imgs/233.png   \
-    --question "Which location is north of the station?"
+    --image "$smoke_image" \
+    --question "$smoke_question"
+status=$?
+echo "Inference exit code: $status"
+exit "$status"
