@@ -1,7 +1,8 @@
 # Model configuration (local preparation)
 
 This implements the configuration foundation for MOD-01–03 and MOD-06.
-Adapters and generation are not implemented yet. GPU compatibility, output
+The Qwen adapter is implemented; InternVL and pipeline integration are pending.
+GPU compatibility, output
 length calibration (MOD-04), and runtime estimates (MOD-07) remain pending.
 
 ## Local use

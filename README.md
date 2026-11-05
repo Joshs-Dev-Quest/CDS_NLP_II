@@ -1,8 +1,8 @@
 # CDS NLP II
 
 NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
-The main pipeline currently loads and validates prepared data. Model inference
-and evaluation are not implemented yet.
+The main pipeline currently loads and validates prepared data. A Qwen inference
+adapter is available separately; pipeline integration and evaluation are pending.
 
 Model configuration and optional inference dependencies are prepared locally.
 See the [model configuration guide](docs/components/model-configuration.md)
@@ -12,6 +12,10 @@ GPU server.
 The [shared model interface](docs/components/model-interface.md) converts loaded
 data into traceable inference inputs and defines the common prompt and adapter
 contract. Its tests use local data and fake adapters only.
+
+The [Qwen adapter guide](docs/components/qwen-adapter.md) documents loading,
+generation, and the explicit GPU smoke command. Ordinary tests and PR CI use
+mocked models and processors, without loading weights.
 
 ## Documentation
 The documentation is presented with the tool [Zensical](https://zensical.org/).  

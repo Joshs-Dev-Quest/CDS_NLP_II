@@ -263,6 +263,7 @@ sys.meta_path.insert(0, BlockModelLibraries())
 from nlp_project.models.contracts import ModelAdapter, ModelOutput
 from nlp_project.models.inputs import build_inference_inputs
 from nlp_project.models.prompts import build_prompt
+from nlp_project.models.qwen import QwenAdapter
 """
     subprocess.run(
         [sys.executable, "-c", code], check=True, capture_output=True, text=True
