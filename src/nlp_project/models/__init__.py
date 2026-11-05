@@ -1,1 +1,1 @@
-"""Configuration for the two Map VQA models; inference adapters follow later."""
+"""Configuration and shared inference contracts; no model loading on import."""

@@ -9,6 +9,10 @@ See the [model configuration guide](docs/components/model-configuration.md)
 for pinned revisions, provisional settings, and validation still needed on the
 GPU server.
 
+The [shared model interface](docs/components/model-interface.md) converts loaded
+data into traceable inference inputs and defines the common prompt and adapter
+contract. Its tests use local data and fake adapters only.
+
 ## Documentation
 The documentation is presented with the tool [Zensical](https://zensical.org/).  
 To build these locally, an additional Python tool must be installed. 
