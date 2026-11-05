@@ -21,7 +21,9 @@ import pandas as pd
 DEFAULT_QUESTIONS = "data/original_questions.csv"
 DEFAULT_VARIANTS = "data/variant_questions.csv"
 DEFAULT_OUTPUT = "data/review_combined.csv"
-DEFAULT_BASE_URL = "https://raw.githubusercontent.com/CoRAL-ASU/MapVerse/main/data/imgs/"
+DEFAULT_BASE_URL = (
+    "https://raw.githubusercontent.com/CoRAL-ASU/MapVerse/main/data/imgs/"
+)
 
 
 def to_raw_url(url: str) -> str:
@@ -72,15 +74,11 @@ def join_variants_with_originals(
     required_variant = {"variant_id", "original_question_id", "question"}
     missing = required_variant - set(variants.columns)
     if missing:
-        raise ValueError(
-            f"Variant CSV is missing required columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Variant CSV is missing required columns: {sorted(missing)}")
     required_original = {"question_id", "question", "image_path"}
     missing = required_original - set(questions.columns)
     if missing:
-        raise ValueError(
-            f"Original CSV is missing required columns: {sorted(missing)}"
-        )
+        raise ValueError(f"Original CSV is missing required columns: {sorted(missing)}")
 
     originals = questions[
         ["question_id", "question", "image_path", "map_id", "map_type"]
@@ -124,11 +122,11 @@ def summarise(df: pd.DataFrame, originals: pd.DataFrame) -> None:
     print(f"  Variants written:          {variant_count}")
     print(f"  Distinct originals used:   {original_count} (of {len(originals)})")
     print(f"  Ready for review:          {ready}")
-    reviewed = df.get("review_status", pd.Series(dtype=str)).ne("ready_for_two_reviews").sum()
+    reviewed = (
+        df.get("review_status", pd.Series(dtype=str)).ne("ready_for_two_reviews").sum()
+    )
     print(f"  Other statuses:            {reviewed}")
-    unlinked = originals[
-        ~originals["question_id"].isin(df["original_question_id"])
-    ]
+    unlinked = originals[~originals["question_id"].isin(df["original_question_id"])]
     if not unlinked.empty:
         print(f"  Originals without variants: {len(unlinked)}")
 
@@ -137,16 +135,32 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Join original and variant questions for Potato review."
     )
-    parser.add_argument("--questions", default=DEFAULT_QUESTIONS, type=Path,
-                        help="Path to original_questions.csv")
-    parser.add_argument("--variants", default=DEFAULT_VARIANTS, type=Path,
-                        help="Path to question_variants.csv")
-    parser.add_argument("--output", default=DEFAULT_OUTPUT, type=Path,
-                        help="Path to the combined output CSV")
-    parser.add_argument("--base-url", default=DEFAULT_BASE_URL,
-                        help="Base URL or directory for map images")
-    parser.add_argument("--status", default=None,
-                        help="Only include variants with this review_status")
+    parser.add_argument(
+        "--questions",
+        default=DEFAULT_QUESTIONS,
+        type=Path,
+        help="Path to original_questions.csv",
+    )
+    parser.add_argument(
+        "--variants",
+        default=DEFAULT_VARIANTS,
+        type=Path,
+        help="Path to question_variants.csv",
+    )
+    parser.add_argument(
+        "--output",
+        default=DEFAULT_OUTPUT,
+        type=Path,
+        help="Path to the combined output CSV",
+    )
+    parser.add_argument(
+        "--base-url",
+        default=DEFAULT_BASE_URL,
+        help="Base URL or directory for map images",
+    )
+    parser.add_argument(
+        "--status", default=None, help="Only include variants with this review_status"
+    )
     return parser.parse_args()
 
 
