@@ -3,10 +3,11 @@
 Start MLflow directly on your computer from the repository root:
 
 ```bash
-bash scripts/start_mlflow.sh
+make mlflow
 ```
 
-The script installs the locked `tracking-server` dependency group with uv and
+The Make target runs `scripts/start_mlflow.sh`, which installs the locked
+`tracking-server` dependency group with uv and
 starts MLflow at <http://127.0.0.1:5000>. Python 3.12 and uv are required.
 It uses a separate `.venv-mlflow` environment so server dependencies do not
 replace your development environment.
@@ -16,7 +17,7 @@ Stop the server with **Ctrl+C**. Run the same command to start it again.
 If port 5000 is occupied:
 
 ```bash
-MLFLOW_PORT=5050 bash scripts/start_mlflow.sh
+make mlflow MLFLOW_PORT=5050
 ```
 
 Open <http://127.0.0.1:5050> in that case. The script resolves storage relative to

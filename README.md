@@ -51,7 +51,7 @@ Uses `uv` if available and `pip` as fallback.
 ## Local MLflow server
 
 ```bash
-bash scripts/start_mlflow.sh
+make mlflow
 ```
 
 Open <http://127.0.0.1:5000>. SQLite records and uploaded artifacts persist in
