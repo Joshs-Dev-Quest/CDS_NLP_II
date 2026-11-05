@@ -22,6 +22,9 @@ mocked models and preprocessing, without loading weights.
 See the [GPU server guide](docs/gpu-server.md) for submitting the Slurm smoke
 jobs, checking their logs, and managing the Hugging Face model cache.
 
+The [inference runner guide](docs/components/model-runner.md) describes paired
+adapter execution, JSONL results, run metadata, and local fake-adapter tests.
+
 ## Documentation
 The documentation is presented with the tool [Zensical](https://zensical.org/).  
 To build these locally, an additional Python tool must be installed. 
