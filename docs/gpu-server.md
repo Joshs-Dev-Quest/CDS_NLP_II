@@ -89,3 +89,8 @@ and the output-length/runtime pilot still need to be checked before the main
 experiment. See the [Qwen adapter](components/qwen-adapter.md) and
 [InternVL adapter](components/internvl-adapter.md) guides for model-specific
 details.
+
+For full tracked experiments, SSH tunnelling, and a connectivity check from
+inside a Slurm allocation, see [MLflow server execution](components/mlflow/server-execution.md).
+The prepared scripts are `scripts/check_mlflow.sh` and
+`scripts/run_experiment.sh`.

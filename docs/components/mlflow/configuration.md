@@ -57,15 +57,15 @@ runner uses its native client through `ExperimentTracker`, which creates the
 parent/model runs, logs configuration and measurements, and uploads copies of
 the final files. Pass `tracking=TrackingConfig(...)` to `run_experiment(...)` or
 `run_inference(...)` for Python execution. Ordinary inference with tracking
-disabled continues to use local results. See [runner tracking](model-runner.md#optional-mlflow-tracking)
+disabled continues to use local results. See [runner tracking](../model-runner.md#optional-mlflow-tracking)
 for lifecycle states, artifacts, and failure handling.
-Use [saved-result uploads](tracking-recovery.md) to retry disconnected runs
+Use [saved-result uploads](recovery.md) to retry disconnected runs
 without model inference.
 
 Configuration, optional imports, client construction, and CLI preflight are
 tested with mocks and fake adapters. No tests require model weights, a GPU,
 network access, or a running MLflow server.
 
-See the [local server guide](../mlflow-server.md) for hosting and
+See the [local server guide](local-server.md) for hosting and
 [MLflow's client package documentation](https://github.com/mlflow/mlflow/blob/master/libs/skinny/README_SKINNY.md)
 for the lightweight client.

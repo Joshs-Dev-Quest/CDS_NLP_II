@@ -40,6 +40,8 @@ actual dataset-to-pipeline-to-runner-to-MLflow path over HTTP. It verifies:
   the proxied artifact endpoint.
 - Re-upload using saved IDs after removing the success receipt, followed by an
   unchanged-file no-op; the remote hierarchy still contains exactly three runs.
+- The connectivity CLI logging a dummy metric and uploading/downloading its
+  artifact without constructing adapters.
 
 Real inference backend imports are guarded to fail the test. Hugging Face and
 Transformers are set to offline mode and visible CUDA devices are cleared. The
@@ -54,5 +56,5 @@ fixture. The `--run-mlflow-integration` flag is independent of the legacy Docker
 test flags, so enabling either set does not implicitly enable the other.
 
 Unit tests continue to use fake adapters and mocked tracking clients. See
-[runner tracking](model-runner.md#optional-mlflow-tracking) and
-[recovery tests](tracking-recovery.md#verification).
+[runner tracking](../model-runner.md#optional-mlflow-tracking) and
+[recovery tests](recovery.md#verification).

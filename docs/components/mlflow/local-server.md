@@ -49,8 +49,8 @@ need a connection such as an SSH tunnel to reach it. Your computer and MLflow
 must remain running for uploads. Enable the runner's optional client with
 `--tracking` and supply the reachable endpoint using `--tracking-uri` or
 `MLFLOW_TRACKING_URI`. Starting this server alone does not enable tracking.
-See [tracking configuration](components/tracking-configuration.md) and
-[runner tracking](components/model-runner.md#optional-mlflow-tracking).
+See [tracking configuration](configuration.md) and
+[runner tracking](../model-runner.md#optional-mlflow-tracking).
 
 When creating experiments, let the server choose their artifact location.
 Existing experiments retain the artifact location recorded when they were

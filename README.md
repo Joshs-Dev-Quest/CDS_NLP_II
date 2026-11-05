@@ -56,18 +56,22 @@ make mlflow
 
 Open <http://127.0.0.1:5000>. SQLite records and uploaded artifacts persist in
 the Git-ignored `.mlflow/` directory. No separate database service is required.
-See the [local MLflow server guide](docs/mlflow-server.md) for details.
+See the [local MLflow server guide](docs/components/mlflow/local-server.md) for details.
 
 Optional remote client settings and CLI preflight are described in the
-[tracking configuration guide](docs/components/tracking-configuration.md).
+[tracking configuration guide](docs/components/mlflow/configuration.md).
 Tracking defaults to disabled. Enabled runs mirror server-local results to
 MLflow using a parent experiment run and one child run per selected model.
-If the connection is lost, [upload the saved run later](docs/components/tracking-recovery.md)
+If the connection is lost, [upload the saved run later](docs/components/mlflow/recovery.md)
 with `--upload-results`; model inference is not repeated.
 
 Run `make test-mlflow-integration` to verify the complete tracking integration
 with a temporary local MLflow server and fake adapters. Ordinary tests skip
-these server tests. See the [integration test guide](docs/components/tracking-integration-tests.md).
+these server tests. See the [integration test guide](docs/components/mlflow/integration-tests.md).
+
+See [MLflow server execution](docs/components/mlflow/server-execution.md) for
+SSH tunnelling, `sbatch scripts/check_mlflow.sh`,
+`sbatch scripts/run_experiment.sh`, and interpreting runs in the UI.
 
 ## Optional Application Container
 

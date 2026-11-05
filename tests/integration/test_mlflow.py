@@ -24,6 +24,30 @@ pytestmark = pytest.mark.mlflow_integration
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def test_connectivity_script_roundtrip(mlflow_server):
+    uri, client = mlflow_server
+    result = subprocess.run(
+        [sys.executable, "scripts/check_mlflow.py", "--tracking-uri", uri],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={
+            **os.environ,
+            "MLFLOW_DISABLE_AGENT_HINT": "1",
+            "SLURM_JOB_ID": "connectivity-test",
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    output = json.loads(result.stdout)
+    assert output["slurm_job_id"] == "connectivity-test"
+    with network_policy(5):
+        run = client.get_run(output["run_id"])
+        assert run.info.status == "FINISHED"
+        assert run.data.metrics["connectivity_ok"] == 1.0
+        assert run.data.tags["run_kind"] == "connectivity-check"
+
+
 @pytest.fixture(scope="module")
 def mlflow_server(tmp_path_factory):
     # Import only after pytest has applied the explicit opt-in marker.
