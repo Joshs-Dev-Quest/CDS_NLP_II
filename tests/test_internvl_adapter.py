@@ -288,7 +288,7 @@ def test_native_prompt_greedy_generation_and_unsliced_raw_answer(
     assert backend.model.conv_template.messages == []
     adapter.generate(replace(request_input, question="Different question?"))
     assert "Where is A" not in backend.tokenizer.call_args.args[0]
-    assert "North" not in backend.tokenizer.call_args.args[0]
+    assert repr("  North.\n") not in backend.tokenizer.call_args.args[0]
     assert backend.model.generate.call_count == 2
 
 

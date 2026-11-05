@@ -1,4 +1,4 @@
-"""Main pipeline, currently limited to loading and validating prepared data."""
+"""Prepared-data loading and validated inference execution."""
 
 from pathlib import Path
 
@@ -20,3 +20,88 @@ def run_pipeline(
         image_dir=image_dir,
     )
     return dataset
+
+
+def run_experiment(
+    *,
+    questions_csv: str | Path,
+    variants_csv: str | Path,
+    image_dir: str | Path,
+    config_path: str | Path,
+    mode: str,
+    models: tuple[str, ...] = ("qwen", "internvl"),
+    output_dir: str | Path | None = None,
+    dry_run: bool = False,
+):
+    """Validate and execute smoke, pilot, or main inference.
+
+    Smoke uses the first original only; pilot uses all supplied prepared inputs.
+    Dry-run performs the same preflight but never constructs an adapter or writes
+    files. Main additionally enforces completeness and calibrated output limits.
+    """
+    from datetime import UTC, datetime
+    from uuid import uuid4
+
+    from nlp_project.data.completeness import validate_main_dataset
+    from nlp_project.models.config import load_model_config
+    from nlp_project.models.inputs import build_inference_inputs
+    from nlp_project.models.runner import run_inference
+
+    if mode not in ("smoke", "pilot", "main"):
+        raise ValueError("mode must be smoke, pilot, or main")
+    if (
+        not models
+        or len(set(models)) != len(models)
+        or not set(models) <= {"qwen", "internvl"}
+    ):
+        raise ValueError("models must be unique selections of qwen and internvl")
+    if mode == "main" and set(models) != {"qwen", "internvl"}:
+        raise ValueError("main requires both models")
+    config = load_model_config(config_path)
+    dataset = run_pipeline(questions_csv, variants_csv, image_dir)
+    inputs = build_inference_inputs(dataset)
+    if not inputs:
+        raise ValueError("inference requires a non-empty dataset")
+    if mode == "main":
+        validate_main_dataset(dataset)
+        config.require_calibrated_output()
+    if mode == "smoke":
+        inputs = inputs[:1]
+    if output_dir is None:
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        output_dir = Path("runs") / f"{mode}-{stamp}-{uuid4().hex[:8]}"
+    output_dir = Path(output_dir)
+    if output_dir.exists():
+        raise FileExistsError(f"output directory already exists: {output_dir}")
+    # Check the nearest existing ancestor without creating the destination.
+    ancestor = output_dir.absolute().parent
+    while not ancestor.exists():
+        ancestor = ancestor.parent
+    if not ancestor.is_dir():
+        raise NotADirectoryError(ancestor)
+    plan = {
+        "mode": mode,
+        "models": list(models),
+        "input_count": len(inputs),
+        "expected_results": len(inputs) * len(models),
+        "output_dir": str(output_dir),
+        "output_limit_provisional": config.generation.output_limit_provisional,
+    }
+    if dry_run:
+        return plan
+    from nlp_project.models.qwen import QwenAdapter
+    from nlp_project.models.internvl import InternVLAdapter
+
+    adapter_classes = {"qwen": QwenAdapter, "internvl": InternVLAdapter}
+    adapters = tuple(
+        adapter_classes[name](getattr(config, name), config.generation, config.runtime)
+        for name in models
+    )
+    return run_inference(
+        inputs=inputs,
+        adapters=adapters,
+        output_dir=output_dir,
+        generation=config.generation,
+        runtime=config.runtime,
+        execution_mode=mode,
+    )

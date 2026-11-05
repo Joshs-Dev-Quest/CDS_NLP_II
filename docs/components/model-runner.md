@@ -2,8 +2,9 @@
 
 `nlp_project.models.runner.run_inference` runs the Qwen and InternVL adapters on
 the exact same ordered `InferenceInput` tuple. It loads one adapter at a time,
-calls it once per input, and closes it before moving on. The runner is a library
-function; CLI and main-pipeline integration are separate work.
+calls it once per input, and closes it before moving on. The [pipeline and CLI](pipeline-cli.md) validate modes and model selection
+before invoking this library function. Smoke and pilot may select one model;
+main requires both.
 
 ## Running locally with fake adapters
 
@@ -41,7 +42,7 @@ Each run directory contains:
   settings, prompt version/instruction, SHA-256 of the ordered input manifest,
   model IDs and revisions, loading times, row/error counts and close errors.
 - `results.jsonl`: one JSON object per model/input pair, written and flushed as
-  each input completes. For a dataset with `n` inputs, a finished run has `2n`
+  each input completes. For a dataset with `n` inputs, a finished run with both models has `2n`
   rows, including failed or missing answers.
 
 Each result row contains model ID and revision, original/map/variant IDs,

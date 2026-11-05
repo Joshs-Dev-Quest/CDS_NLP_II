@@ -21,6 +21,7 @@ nav = [
       {"Qwen Adapter" = "components/qwen-adapter.md"},
       {"InternVL Adapter" = "components/internvl-adapter.md"},
       {"Inference Runner" = "components/model-runner.md"},
+      {"Pipeline & CLI" = "components/pipeline-cli.md"},
       {"Data Loader" = [
         {"Data Loader" = "components/data-loader/00-data-loader.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},

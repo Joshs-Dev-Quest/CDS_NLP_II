@@ -9,7 +9,7 @@ import os
 
 from nlp_project.models.config import GenerationConfig, RuntimeConfig
 from nlp_project.models.contracts import InferenceInput, ModelAdapter
-from nlp_project.models.prompts import PROMPT_VERSION, build_prompt
+from nlp_project.models.prompts import PROMPT_INSTRUCTION, PROMPT_VERSION, build_prompt
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -54,10 +54,11 @@ def _input_record(item: InferenceInput) -> dict:
 def run_inference(
     *,
     inputs: tuple[InferenceInput, ...],
-    adapters: tuple[ModelAdapter, ModelAdapter],
+    adapters: tuple[ModelAdapter, ...],
     output_dir: str | Path,
     generation: GenerationConfig,
     runtime: RuntimeConfig,
+    execution_mode: str = "unspecified",
 ) -> RunSummary:
     """Run Qwen and InternVL on the same inputs and create a new run directory.
 
@@ -66,12 +67,14 @@ def run_inference(
     generation errors do not stop the other inputs or model from running.
     Existing output directories are rejected to prevent accidental overwrite.
     """
-    if len(adapters) != 2:
-        raise ValueError("exactly two model adapters are required")
     model_ids = [adapter.config.model_id for adapter in adapters]
     required = {"Qwen/Qwen2.5-VL-7B-Instruct", "OpenGVLab/InternVL3-8B"}
-    if set(model_ids) != required:
-        raise ValueError("adapters must be Qwen2.5-VL-7B-Instruct and InternVL3-8B")
+    if (
+        not model_ids
+        or len(set(model_ids)) != len(model_ids)
+        or not set(model_ids) <= required
+    ):
+        raise ValueError("adapters must be unique selections of Qwen and InternVL")
     input_ids = [item.input_id for item in inputs]
     if len(input_ids) != len(set(input_ids)):
         raise ValueError("inference input IDs must be unique")
@@ -86,6 +89,7 @@ def run_inference(
     ).hexdigest()
     metadata = {
         "schema_version": 1,
+        "execution_mode": execution_mode,
         "run_id": destination.name,
         "status": "running",
         "started_at": datetime.now(UTC).isoformat(),
@@ -93,9 +97,10 @@ def run_inference(
         "input_count": len(inputs),
         "result_count": 0,
         "error_count": 0,
+        "missing_count": 0,
         "input_sha256": fingerprint,
         "prompt_version": PROMPT_VERSION,
-        "prompt_instruction": build_prompt("<question>").split("\n\nQuestion: ", 1)[0],
+        "prompt_instruction": PROMPT_INSTRUCTION,
         "generation": asdict(generation),
         "runtime": asdict(runtime),
         "models": [
@@ -103,6 +108,7 @@ def run_inference(
                 "model_id": adapter.config.model_id,
                 "revision": adapter.config.revision,
                 "trust_remote_code": adapter.config.trust_remote_code,
+                "preprocessing": asdict(adapter.config.preprocessing),
                 "status": "pending",
                 "load_seconds": None,
                 "error_count": 0,
@@ -166,6 +172,8 @@ def run_inference(
                     model_meta["error_count"] += 1
                 results.write(_json_line(row) + "\n")
                 results.flush()
+                if row["status"] == "missing":
+                    metadata["missing_count"] += 1
                 result_count += 1
                 metadata["result_count"] = result_count
                 metadata["error_count"] = error_count
@@ -185,7 +193,9 @@ def run_inference(
 
     close_errors = sum(model["close_error"] is not None for model in metadata["models"])
     metadata["status"] = (
-        "complete_with_errors" if error_count or close_errors else "complete"
+        "complete_with_errors"
+        if error_count or close_errors or metadata["missing_count"]
+        else "complete"
     )
     metadata["finished_at"] = datetime.now(UTC).isoformat()
     _write_metadata(metadata_path, metadata)

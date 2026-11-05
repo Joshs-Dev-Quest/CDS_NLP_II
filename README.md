@@ -2,8 +2,10 @@
 
 NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
 The main pipeline currently loads and validates prepared data. Qwen and InternVL
-inference adapters are available separately; pipeline integration and evaluation
-are pending.
+inference can be selected with `--mode smoke`, `--mode pilot`, or `--mode main`.
+Use `--dry-run` to validate an inference plan without loading models.
+See the [pipeline and CLI guide](docs/components/pipeline-cli.md) for model
+selection, paths, main-dataset checks, and result directories.
 
 Model configuration and optional inference dependencies are prepared locally.
 See the [model configuration guide](docs/components/model-configuration.md)
@@ -87,7 +89,7 @@ They survive `make down`. Deleting the volumes removes their contents.
 ## Data loading
 
 The Python entry point in `src/nlp_project/__main__.py` calls `run_pipeline`,
-which currently runs only the data loader and returns the loaded dataset.
+which by default runs the data loader and returns the loaded dataset.
 The script prints the number of original questions and variants. Missing or
 invalid input raises an error; no example data is created automatically.
 
@@ -109,8 +111,8 @@ uv run --locked python -m nlp_project
 
 On the GPU server, a batch/job script can start `python -m nlp_project` in the
 project's Python environment. Run it from the project directory: the paths in
-`__main__.py` are relative to the working directory. For other paths, edit that
-file or call `run_pipeline` with explicit paths from your own Python script.
+`__main__.py` are relative to the working directory. For other paths, use `--questions-csv`, `--variants-csv`, and `--image-dir`,
+or call `run_pipeline` with explicit paths from Python.
 
 `nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
 files, validates their fields and links, and checks image paths against a local

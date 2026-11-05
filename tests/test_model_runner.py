@@ -174,9 +174,12 @@ def test_rejects_existing_run_directory_before_loading(tmp_path, model_config, i
 def test_rejects_bad_model_pair_before_creating_output(
     tmp_path, model_config, inputs, bad_adapters
 ):
-    adapters = (FakeAdapter(model_config.qwen, []),)
+    adapters = ()
     if bad_adapters == "wrong_models":
-        adapters = (adapters[0], FakeAdapter(model_config.qwen, []))
+        adapters = (
+            FakeAdapter(model_config.qwen, []),
+            FakeAdapter(model_config.qwen, []),
+        )
     with pytest.raises(ValueError, match="adapter"):
         run(tmp_path, model_config, inputs, adapters)
     assert not (tmp_path / "run-001").exists()

@@ -1,7 +1,7 @@
 # Qwen adapter
 
 `nlp_project.models.qwen.QwenAdapter` implements the shared adapter contract.
-The main pipeline is not yet connected to it. Import and construction use no
+The [pipeline and CLI](pipeline-cli.md) can invoke it with `--models qwen`. Import and construction use no
 ML libraries; only an explicit `load()` imports the optional dependencies and
 loads weights. The ordinary tests mock this boundary completely.
 

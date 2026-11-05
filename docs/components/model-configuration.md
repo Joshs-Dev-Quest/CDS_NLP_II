@@ -1,7 +1,7 @@
 # Model configuration (local preparation)
 
 This implements the configuration foundation for MOD-01–03 and MOD-06.
-Qwen and InternVL adapters are implemented; pipeline integration is pending.
+Qwen and InternVL adapters are connected through the [pipeline and CLI](pipeline-cli.md).
 GPU compatibility, output
 length calibration (MOD-04), and runtime estimates (MOD-07) remain pending.
 

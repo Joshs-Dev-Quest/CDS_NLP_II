@@ -2,7 +2,7 @@
 
 `nlp_project.models.internvl.InternVLAdapter` implements the same interface as
 Qwen. Import and construction are lightweight; `load()` is the explicit model
-loading boundary. The main pipeline is not yet connected to either adapter.
+loading boundary. The [pipeline and CLI](pipeline-cli.md) can invoke it with `--models internvl`.
 
 ## Loading and images
 
