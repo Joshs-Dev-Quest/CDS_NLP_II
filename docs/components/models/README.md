@@ -17,7 +17,7 @@ loading/generation, memory behavior and calibration still need server evidence.
 | How do originals/variants become independent requests? | [Shared interface](interface.md) |
 | How does Qwen format images and extract answers? | [Qwen adapter](qwen.md) |
 | How does InternVL tile images and generate answers? | [InternVL adapter](internvl.md) |
-| How do I run both models and store results? | [Pipeline and results](../pipeline/00-pipeline.md) |
+| How do I run both models and store results? | [Pipeline and results](../pipeline/README.md) |
 | Which checks still need a real GPU? | [Server validation](../../setup/server-validation.md) |
 
 ```mermaid

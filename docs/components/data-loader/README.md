@@ -100,25 +100,25 @@ See the linked requirements pages for the full acceptance criteria.
 
 | Requirement | Structurally supported because… | Enforced at load time? |
 | --- | --- | --- |
-| [DAT-01](../../requirements/map-vqa-anforderungen.md#2-datengrundlage) — 150 questions, 50/50/50 | The loader loads whatever the CSV contains, including 150 rows | No — checked by main-mode preflight |
-| [DAT-02](../../requirements/map-vqa-anforderungen.md#2-datengrundlage) — reasoning classes | `reasoning_classes: frozenset[ReasoningClass]` on every original | Only Visual, Spatial and Comparative enum values are accepted; Other is rejected |
-| [DAT-03](../../requirements/map-vqa-anforderungen.md#2-datengrundlage) — legend annotation | `requires_legend: bool`, required, no default | Boolean is required; annotation quality is not |
-| [DAT-04](../../requirements/map-vqa-anforderungen.md#2-datengrundlage) — map and question IDs | `question_id`, `map_id`, both required non-empty | Uniqueness within one CSV only; traceability to MapVerse is not checked |
-| [PER-01](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung) — unchanged map | Variants have no `image_path`; they inherit the original's | Yes — a per-variant image cannot be expressed |
-| [PER-02 – PER-06](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung) — perturbation quality | `PerturbationType`, `NoiseOperation`, `InverseRelation` enums | Enum validity only; semantic quality is not checked |
-| [PER-07](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung) — two independent reviewers | Not representable in the schema | No — separate review process |
-| [PER-08](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung) — variant ↔ original | `original_question_id` required on every variant | Yes — the link is checked at load time |
-| [ANT-01](../../requirements/map-vqa-anforderungen.md#5-antwortverarbeitung-und-vergleich) — normalization | Not done here | No — belongs to Scoring |
+| [DAT-01](../../requirements/data.md) — 150 questions, 50/50/50 | The loader loads whatever the CSV contains, including 150 rows | No — checked by main-mode preflight |
+| [DAT-02](../../requirements/data.md) — reasoning classes | `reasoning_classes: frozenset[ReasoningClass]` on every original | Only Visual, Spatial and Comparative enum values are accepted; Other is rejected |
+| [DAT-03](../../requirements/data.md) — legend annotation | `requires_legend: bool`, required, no default | Boolean is required; annotation quality is not |
+| [DAT-04](../../requirements/data.md) — map and question IDs | `question_id`, `map_id`, both required non-empty | Uniqueness within one CSV only; traceability to MapVerse is not checked |
+| [PER-01](../../requirements/perturbations.md) — unchanged map | Variants have no `image_path`; they inherit the original's | Yes — a per-variant image cannot be expressed |
+| [PER-02 – PER-06](../../requirements/perturbations.md) — perturbation quality | `PerturbationType`, `NoiseOperation`, `InverseRelation` enums | Enum validity only; semantic quality is not checked |
+| [PER-07](../../requirements/perturbations.md) — two independent reviewers | Not representable in the schema | No — separate review process |
+| [PER-08](../../requirements/perturbations.md) — variant ↔ original | `original_question_id` required on every variant | Yes — the link is checked at load time |
+| [ANT-01](../../requirements/answer-processing.md) — normalization | Not done here | No — belongs to Scoring |
 
 ## Scope boundaries
 
 The Data Loader is intentionally small. It does **not**:
 
-- select questions from MapVerse — see [Question Selection](../../requirements/map-vqa-anforderungen.md#2-datengrundlage);
-- generate paraphrases, noise, or inversions — see [Variant Generation](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung);
-- check whether variants have passed human review — see [Variant Validation](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung);
-- normalize or match answers — see [Scoring](../../requirements/map-vqa-anforderungen.md#5-antwortverarbeitung-und-vergleich);
-- run models — see [Model Inference](../models/00-models.md);
+- select questions from MapVerse — see [Question Selection](../../requirements/data.md);
+- generate paraphrases, noise, or inversions — see [Variant Generation](../../requirements/perturbations.md);
+- check whether variants have passed human review — see [Variant Validation](../../requirements/perturbations.md);
+- normalize or match answers — see [Scoring](../../requirements/README);
+- run models — see [Model Inference](../models/README.md);
 - enforce experiment sizes or annotation quality — that is the job of data
   preparation and main-mode preflight.
 
@@ -131,15 +131,14 @@ column, the schema pages must be updated first, then the loader.
 The open decisions that affect the *data* this loader consumes are listed in
 the requirements pages:
 
-- Handling of mixed `Other` labels — [Datenauswahl](../../requirements/map-vqa-anforderungen.md#9-offene-festlegungen-vor-der-durchfuhrung)
-- Concrete positions for character noise — [Perturbationen](../../requirements/map-vqa-anforderungen.md#9-offene-festlegungen-vor-der-durchfuhrung)
-- Storage layout for sample and variants — [Abnahme & offene Punkte](../../requirements/map-vqa-anforderungen.md#8-abnahme-und-ergebnisumfang)
+- Handling of mixed `Other` labels — [Datenauswahl](../../requirements/README.md#abnahme-und-offene-punkte)
+- Concrete positions for character noise — [Perturbationen](../../requirements/perturbations.md)
+- Storage layout for sample and variants — [Abnahme & offene Punkte](../../requirements/acceptance.md)
 
 ## Related components
 
-- **Upstream:** [Question Selection](../../requirements/map-vqa-anforderungen.md#2-datengrundlage),
-  [Variant Generation](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung),
-  [Variant Validation](../../requirements/map-vqa-anforderungen.md#3-sprachliche-perturbationen-und-qualitatsprufung) — produce the CSV files the
-  loader reads.
-- **Downstream:** [Model Inference](../models/00-models.md) — consumes the
+- **Upstream:** [Question Selection](../../requirements/data.md#datenauswahl),
+  [Variant Generation](../../requirements/perturbations.md),
+  [Variant Validation](../variant-validation/README.md) — produce the CSV files the loader reads.
+- **Downstream:** [Model Inference](../models/README.md) — consumes the
   `LoadedDataset`.

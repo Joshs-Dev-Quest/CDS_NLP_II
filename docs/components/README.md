@@ -9,16 +9,16 @@
 | Question Selection | DAT-01, DAT-02, DAT-04 | geplant |
 | Variant Generation | PER-01 – PER-06, PER-08 | geplant |
 | Variant Validation | PER-07 | geplant |
-| [Data Loader](components/data-loader/00-data-loader.md) | (structural — supports DAT-04) | **implementiert** |
-| [Model Inference](components/models/00-models.md) | MOD-01 – MOD-07 | lokal implementiert; GPU-Validierung und Messungen ausstehend |
-| [Pipeline & Results](components/pipeline/00-pipeline.md) | MOD-03 – MOD-07, ANT-07 | CLI, Ablage und Pilot-Berichte implementiert; reale Kalibrierung ausstehend |
-| [MLflow](components/mlflow/00-mlflow.md) | technische Umsetzung | implementiert; mit Fake-Adaptern gegen lokalen Server getestet |
+| [Data Loader](../components/data-loader/README.md) | (structural — supports DAT-04) | **implementiert** |
+| [Model Inference](../components/models/README.md) | MOD-01 – MOD-07 | lokal implementiert; GPU-Validierung und Messungen ausstehend |
+| [Pipeline & Results](../components/pipeline/README.md) | MOD-03 – MOD-07, ANT-07 | CLI, Ablage und Pilot-Berichte implementiert; reale Kalibrierung ausstehend |
+| [MLflow](../components/mlflow/README.md) | technische Umsetzung | implementiert; mit Fake-Adaptern gegen lokalen Server getestet |
 | Manual Adjudication | ANT-06, ANT-07 | geplant |
 | Scoring | ANT-01 – ANT-05, MET-01 – MET-04, MET-06 | geplant |
 | Statistics | STA-01 – STA-05 | geplant |
 | Figures & Report | MET-05, Section 8 | geplant |
 
-Siehe [Setup und Validierung](setup/00-setup.md) für die Trennung zwischen lokalen Prüfungen und realen GPU-Nachweisen. Die Auswahl des finalen Datensatzes, die Prüfung der Varianten sowie Scoring und Statistik sind eigenständige Arbeitsschritte.
+Siehe [Setup und Validierung](../setup/README.md) für die Trennung zwischen lokalen Prüfungen und realen GPU-Nachweisen. Die Auswahl des finalen Datensatzes, die Prüfung der Varianten sowie Scoring und Statistik sind eigenständige Arbeitsschritte.
 
 ## Architekturdiagramm
 ```mermaid

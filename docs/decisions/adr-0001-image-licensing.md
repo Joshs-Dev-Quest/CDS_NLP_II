@@ -17,7 +17,7 @@ Welche Situation erzwingt eine Entscheidung?
 Falls die Lizenzen der Bilder es nicht zulassen, dass wir diese verwenden, darf die Arbeit nicht publiziert werden ausser wir klären dies mit den Urhebern ab.
 
 Welche Anforderungen motivieren sie?   
-[DAT-05](requiremnts/data.md)  
+[DAT-05](../requirements/data.md)  
 
 
 ## Betrachtete Optionen

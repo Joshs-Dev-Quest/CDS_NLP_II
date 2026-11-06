@@ -63,4 +63,4 @@ Variant generation, edit-position provenance, independent review records,
 cross-record validation and evaluation are separate tasks. The schema
 represents the prepared variants; it does not establish that they have passed review.
 
-Requirements: [PER-01 to PER-08](../../requirements/map-vqa-anforderungen.md).
+Requirements: [PER-01 to PER-08](../../requirements/README.md).

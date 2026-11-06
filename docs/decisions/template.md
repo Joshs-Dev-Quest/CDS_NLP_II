@@ -69,7 +69,7 @@ Rückfrage umsetzen oder prüfen kann. Beispiele:
 ## Verwandt
 
 - Anforderungen: DAT-01, DAT-02
-- Komponenten: [Question Sampling](../components/selection.md)
+- Komponenten: [Question Sampling](../components/variant-validation/README.md)
 - Ersetzt: -
 - Ersetzt durch: -
 - Verwandte ADRs: ADR-0002

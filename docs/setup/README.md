@@ -12,7 +12,7 @@ Local preparation and server measurements are separate steps. Install Python
 | Verify real model loading and inference | [Server validation](server-validation.md) | **Yes** |
 | Measure answer lengths and runtime | [Server pilot](server-validation.md#calibration-and-runtime-pilot) | **Yes** |
 | Generate reports from saved measurements | [Pilot reporting](../components/pipeline/pilot.md#generate-the-report-locally) | No |
-| Track experiments on your computer | [MLflow](../components/mlflow/00-mlflow.md) | No for tracking itself |
+| Track experiments on your computer | [MLflow](../components/mlflow/README.md) | No for tracking itself |
 
 ## Validation status
 
