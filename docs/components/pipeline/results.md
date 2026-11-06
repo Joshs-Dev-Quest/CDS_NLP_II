@@ -2,7 +2,7 @@
 
 `nlp_project.models.runner.run_inference` runs the Qwen and InternVL adapters on
 the exact same ordered `InferenceInput` tuple. It loads one adapter at a time,
-calls it once per input, and closes it before moving on. The [pipeline and CLI](pipeline-cli.md) validate modes and model selection
+calls it once per input, and closes it before moving on. The [pipeline and CLI](cli.md) validate modes and model selection
 before invoking this library function. Smoke and pilot may select one model;
 main requires both.
 
@@ -73,7 +73,7 @@ output limit is recorded as provisional until the calibration pilot changes it.
 
 ## Optional MLflow tracking
 
-Tracking is disabled by default. Enable it with the [CLI flags](pipeline-cli.md#optional-tracking)
+Tracking is disabled by default. Enable it with the [CLI flags](cli.md#optional-tracking)
 or a `TrackingConfig` passed to the runner. The optional client is imported only
 for enabled execution. A missing client dependency fails before weights are
 loaded or an output directory is created. Dry-run never constructs the client.
@@ -131,7 +131,7 @@ reported as warnings. After the first remote failure, further remote calls
 stop while inference continues locally. Thus inference may be `complete` while
 tracking is `error`; remote runs may remain `RUNNING` or have incomplete
 artifacts. HTTP connect/read timeouts default to 5 seconds with zero automatic
-retries. Use the [upload command](mlflow/recovery.md) to recover saved runs
+retries. Use the [upload command](../mlflow/recovery.md) to recover saved runs
 after restoring the connection. Saved execution UUIDs allow creation-response
 reconciliation; a successful upload leaves a checksum receipt for repeat calls.
 
@@ -144,7 +144,7 @@ missing answers, cleanup failures, interrupts, SIGTERM, write errors, and
 connection failures. CLI tests cover one or both selected models with tracking.
 These checks do not start an MLflow server or load any model weights.
 
-The separately enabled [local integration tests](mlflow/integration-tests.md)
+The separately enabled [local integration tests](../mlflow/integration-tests.md)
 verify the same pipeline against a temporary real MLflow server, still using
 fake adapters throughout.
 
@@ -155,3 +155,77 @@ Qwen/InternVL configurations. It checks shared input coverage/order, success,
 missing and error rows, load failure preservation, lifecycle calls, metadata,
 and rejection of an existing output directory. It does not initialize a model
 or read an image.
+
+## JSONL field reference
+
+Each line is a complete UTF-8 JSON object. Raw answers retain whitespace. IDs
+use separate original/variant namespaces and must not be split on colons.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `model_id`, `model_revision` | string | Model identity and exact pinned revision |
+| `input_id` | string | `original:<question_id>` or `variant:<variant_id>` |
+| `original_question_id`, `map_id` | string | Links to the prepared original and map |
+| `variant_id` | string or null | Null for an original |
+| `perturbation_type` | string or null | `paraphrase`, `character_noise`, `inverse_relation`, or null for an original |
+| `question` | string | Verbatim input text |
+| `image_path` | string | Absolute resolved source-image path on the execution machine |
+| `prompt_version`, `prompt` | string | Shared prompt version and rendered text |
+| `status` | string | `success`, `missing`, or `error` |
+| `raw_answer` | string or null | Unnormalized output; null on an exception |
+| `generated_tokens` | nonnegative integer or null | New tokens including special tokens; null when unavailable |
+| `hit_token_limit` | boolean or null | Conservative cap-hit observation; null means unknown |
+| `duration_seconds` | nonnegative number | Wall-clock duration of the row's attempt, excluding model loading |
+| `error_type`, `error_message` | string, present on error | Exception class/message; no answer is invented |
+
+Missing answers remain rows with their raw text. A load exception creates an
+error row for every affected input. Fatal interruption can leave fewer rows;
+an absent row is not a successful answer. Map type, answer type, reasoning,
+legend annotation and references remain in prepared data, joined by IDs for
+evaluation. Results do not yet contain normalized answers or research scores.
+
+## Metadata and configuration reference
+
+`metadata.json` has `schema_version=2`:
+
+| Fields | Meaning |
+| --- | --- |
+| `run_id`, `execution_mode`, `status` | Local directory name, mode and inference state |
+| `started_at`, `finished_at` | UTC ISO timestamps; finish is null while running |
+| `input_count`, `result_count` | Inputs per model and total written result rows |
+| `error_count`, `missing_count`, `close_error_count` | Exception rows, empty outputs and cleanup failures, counted separately |
+| `token_limit_hits`, `token_limit_observations` | True cap flags and number of non-null flags |
+| `runtime_seconds` | Elapsed experiment time before final tracking uploads |
+| `input_sha256` | Hash of ordered input metadata, including paths, IDs, text and variant relationships |
+| `prompt_version`, `prompt_instruction`, `prompt_sha256` | Full shared instruction and provenance |
+| `generation`, `runtime` | Resolved configuration |
+| `git_revision`, `git_dirty`, `slurm_job_id` | Execution provenance; null when unavailable |
+| `models` | Ordered model identities/revisions, preprocessing, statuses, per-model load/runtime/counters and optional `close_error` |
+| `tracking` | Enabled settings, independent tracking status, experiment/parent/child IDs and tracking errors; execution UUID is added when tracking starts |
+| `execution_error` | Present after a fatal exception or handled interruption |
+
+The input hash excludes image bytes and reference answers. The same content
+under a different absolute path can have another fingerprint. Keep the prepared
+dataset and unchanged images with the run records. `RunSummary.error_count`
+includes cleanup failures; metadata keeps row and cleanup errors separately.
+
+`configuration.json` snapshots selected model identity/revision/preprocessing,
+generation/runtime, execution mode, full prompt and original tracking settings.
+Recovery can change metadata's tracking fields while preserving this original
+configuration and JSONL bytes.
+
+## Inference and upload states
+
+Inference states are `running`, `complete`, `complete_with_errors`, `failed`,
+and `interrupted`. Model records start `pending`. `complete` means non-empty
+outputs without recorded model/cleanup errors, not scientific correctness.
+Cap flags alone do not fail the run; review them for calibration.
+
+Tracking independently uses `disabled`, `running`, `complete`, or `error`.
+After an acknowledged upload, `.mlflow-upload.json` stores a checksum receipt.
+Recovery also leaves `.upload.lock` for advisory locking. Keep these alongside
+the three primary files; their presence does not indicate active inference or
+an upload. See [recovery](../mlflow/recovery.md) for details.
+
+Pilot reports (`report.json`, `report.md`, `long-answer-review.csv`) are separate
+outputs and are not automatically included in the runner's three-file upload.

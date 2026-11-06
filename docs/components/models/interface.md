@@ -54,9 +54,10 @@ The protocol exposes `config` for the model identity/revision. Adapters return
 `ModelOutput(raw_answer=..., generated_tokens=..., hit_token_limit=...)`.
 Token count and limit status may be `None` when unavailable. Raw text must be
 preserved without normalization; empty/whitespace outputs remain representable.
-Generation failures propagate to the future runner for explicit error records.
-Timing, persistence, retries, missing-answer classification, and scoring belong
-to later stages. A protocol describes these obligations; adapter contract tests
+Generation failures propagate to the [runner](../pipeline/results.md) for explicit
+error records. The runner handles timing, persistence and missing-answer
+classification without retrying model calls. Scoring remains a separate stage.
+A protocol describes these obligations; adapter contract tests
 must verify that concrete implementations obey them.
 
 ## Local tests

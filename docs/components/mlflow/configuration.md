@@ -57,7 +57,7 @@ runner uses its native client through `ExperimentTracker`, which creates the
 parent/model runs, logs configuration and measurements, and uploads copies of
 the final files. Pass `tracking=TrackingConfig(...)` to `run_experiment(...)` or
 `run_inference(...)` for Python execution. Ordinary inference with tracking
-disabled continues to use local results. See [runner tracking](../model-runner.md#optional-mlflow-tracking)
+disabled continues to use local results. See [runner tracking](../pipeline/results.md#optional-mlflow-tracking)
 for lifecycle states, artifacts, and failure handling.
 Use [saved-result uploads](recovery.md) to retry disconnected runs
 without model inference.

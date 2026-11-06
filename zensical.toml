@@ -5,24 +5,37 @@ site_dir = "docs/site"
 repo_url = "https://github.com/Joshs-Dev-Quest/CDS_NLP_II"
 site_description = "Invarianz und Äquivarianz von Vision-Language-Modellen unter sprachlichen Perturbationen im Map VQA"
 edit_uri = '-/edit/main/docs/'
-extra_javascript = [
-  "https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js",
-  "javascripts/tablesort.js",
-]
 
 nav = [
     {"Überblick" = "index.md"},
     {"Anforderungen" = "requirements/map-vqa-anforderungen.md"},
-    {"GPU Server" = "gpu-server.md"},
+    {"Setup & Validation" = [
+      {"Setup & Validation" = "setup/00-setup.md"},
+      {"Local Installation & Tests" = "setup/local-setup.md"},
+      {"GPU Server Validation" = "setup/server-validation.md"},
+      {"Legacy Containers" = "setup/legacy-containers.md"}
+    ]},
     {"Komponenten" = [
       {"Komponenten" = "components.md"},
-      {"Model Configuration" = "components/model-configuration.md"},
-      {"Model Interface" = "components/model-interface.md"},
-      {"Qwen Adapter" = "components/qwen-adapter.md"},
-      {"InternVL Adapter" = "components/internvl-adapter.md"},
-      {"Inference Runner" = "components/model-runner.md"},
-      {"Pipeline & CLI" = "components/pipeline-cli.md"},
-      {"Calibration & Runtime Pilot" = "components/pilot.md"},
+      {"Data Loader" = [
+        {"Data Loader" = "components/data-loader/00-data-loader.md"},
+        {"CSV Loading" = "components/data-loader/csv-loading.md"},
+        {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
+        {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
+      ]},
+      {"Models" = [
+        {"Models" = "components/models/00-models.md"},
+        {"Configuration" = "components/models/configuration.md"},
+        {"Shared Interface" = "components/models/interface.md"},
+        {"Qwen Adapter" = "components/models/qwen.md"},
+        {"InternVL Adapter" = "components/models/internvl.md"}
+      ]},
+      {"Pipeline & Results" = [
+        {"Pipeline & Results" = "components/pipeline/00-pipeline.md"},
+        {"CLI & Preflight" = "components/pipeline/cli.md"},
+        {"Runner & Output Format" = "components/pipeline/results.md"},
+        {"Calibration & Runtime Pilot" = "components/pipeline/pilot.md"}
+      ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/00-mlflow.md"},
         {"Local Server" = "components/mlflow/local-server.md"},
@@ -30,12 +43,6 @@ nav = [
         {"Server Execution & SSH" = "components/mlflow/server-execution.md"},
         {"Recovery Uploads" = "components/mlflow/recovery.md"},
         {"Integration Tests" = "components/mlflow/integration-tests.md"}
-      ]},
-      {"Data Loader" = [
-        {"Data Loader" = "components/data-loader/00-data-loader.md"},
-        {"CSV Loading" = "components/data-loader/csv-loading.md"},
-        {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
-        {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
       ]}
     ]},
     {"Contribution" = "CONTRIBUTION.md"},

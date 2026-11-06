@@ -20,6 +20,6 @@ flowchart LR
 | [Recovery uploads](recovery.md) | Upload stored results after an interrupted connection |
 | [Integration tests](integration-tests.md) | Verify HTTP tracking locally with fake adapters |
 
-The [inference runner](../model-runner.md#optional-mlflow-tracking) documents
+The [inference runner](../pipeline/results.md#optional-mlflow-tracking) documents
 recorded fields and model-run lifecycle details. Tracking is optional and
 disabled by default; its failures remain separate from inference failures.

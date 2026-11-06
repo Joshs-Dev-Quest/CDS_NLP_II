@@ -50,7 +50,7 @@ must remain running for uploads. Enable the runner's optional client with
 `--tracking` and supply the reachable endpoint using `--tracking-uri` or
 `MLFLOW_TRACKING_URI`. Starting this server alone does not enable tracking.
 See [tracking configuration](configuration.md) and
-[runner tracking](../model-runner.md#optional-mlflow-tracking).
+[runner tracking](../pipeline/results.md#optional-mlflow-tracking).
 
 When creating experiments, let the server choose their artifact location.
 Existing experiments retain the artifact location recorded when they were

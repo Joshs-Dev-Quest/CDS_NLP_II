@@ -153,7 +153,7 @@ use Slurm's submission working directory and preserve the command's exit code.
 See [Slurm submission semantics](https://slurm.schedmd.com/sbatch.html).
 
 For an input/configuration dry-run without weights or a GPU allocation, use
-the [pipeline CLI](../pipeline-cli.md#dry-run) directly on either checkout.
+the [pipeline CLI](../pipeline/cli.md#dry-run) directly on either checkout.
 Do not submit an expensive GPU job only to validate input paths.
 
 ## Interpret runs in the UI
@@ -192,4 +192,4 @@ uv run --locked --group tracking python -m nlp_project \
 
 Replace `12345` with the actual job ID. Recovery reuses saved MLflow IDs and
 retains server files. See [recovery details](recovery.md). For job logs and
-Slurm status commands, see the [GPU server guide](../../gpu-server.md#logs-and-status).
+Slurm status commands, see the [GPU server guide](../../setup/server-validation.md#logs-and-status).

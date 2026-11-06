@@ -1,6 +1,8 @@
 # Komponenten
 
-Übersicht der einzelnen Komponent und das Archtiektur-Diagram
+Übersicht der Komponenten, ihres Implementierungsstatus und der Architektur.
+
+## Status der Komponenten
 
 | Komponente | Requirements | Status |
 | ---------- | ------------ | ------ |
@@ -8,13 +10,17 @@
 | Variant Generation | PER-01 – PER-06, PER-08 | geplant |
 | Variant Validation | PER-07 | geplant |
 | [Data Loader](components/data-loader/00-data-loader.md) | (structural — supports DAT-04) | **implementiert** |
-| Model Inference | MOD-01 – MOD-07 | geplant |
+| [Model Inference](components/models/00-models.md) | MOD-01 – MOD-07 | lokal implementiert; GPU-Validierung und Messungen ausstehend |
+| [Pipeline & Results](components/pipeline/00-pipeline.md) | MOD-03 – MOD-07, ANT-07 | CLI, Ablage und Pilot-Berichte implementiert; reale Kalibrierung ausstehend |
+| [MLflow](components/mlflow/00-mlflow.md) | technische Umsetzung | implementiert; mit Fake-Adaptern gegen lokalen Server getestet |
 | Manual Adjudication | ANT-06, ANT-07 | geplant |
 | Scoring | ANT-01 – ANT-05, MET-01 – MET-04, MET-06 | geplant |
 | Statistics | STA-01 – STA-05 | geplant |
 | Figures & Report | MET-05, Section 8 | geplant |
 
-## Architektur Diagram
+Siehe [Setup und Validierung](setup/00-setup.md) für die Trennung zwischen lokalen Prüfungen und realen GPU-Nachweisen. Die Auswahl des finalen Datensatzes, die Prüfung der Varianten sowie Scoring und Statistik sind eigenständige Arbeitsschritte.
+
+## Architekturdiagramm
 ```mermaid
 flowchart LR
     %% C4-like styling
@@ -40,7 +46,7 @@ flowchart LR
         selection("Question sampling<br/><small>Python · 150 Qs · stratified · seeded</small>"):::container
         preparation("Variant generation<br/><small>Python · legend · paraphrases · noise · inversions</small>"):::container
         loader("Dataset validation<br/><small>Python · exists · schema · IDs · links · images</small>"):::container
-        inference("Model inference<br/><small>Python · Docker · 2 models × all Qs → JSONL</small>"):::container
+        inference("Model inference<br/><small>Python · Slurm/uv · 2 models × all Qs → JSONL</small>"):::container
         review("Manual adjudication<br/><small>Python · unparseable answers only</small>"):::container
         analysis("Scoring & statistics<br/><small>Python · normalize · match · metrics · bootstrap CI</small>"):::container
         dataset[("Dataset & results<br/><small>CSV + JSONL · inputs · raw answers · scores</small>")]:::store

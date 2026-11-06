@@ -20,7 +20,10 @@ After you are finished create a pull request. If this is fine I will merge it.
 - `main` is protected: direct pushes are rejected, the pipeline must be
   green, and every PR is reviewed in its description (what changed
   and why, plus a checklist for CI, tests, and documentation).
-- The pipeline blocks the merge if lint, tests, or the coverage gate fail. (not implemented yet)
+- The current CI workflow runs Ruff lint/format checks and the legacy Docker
+  integration target for pushes to `develop` and PRs targeting `develop`. There
+  is no implemented coverage gate. Tests never load real models or require GPUs;
+  see [local checks](setup/local-setup.md#ordinary-checks).
 
 ## Branch Convention
 

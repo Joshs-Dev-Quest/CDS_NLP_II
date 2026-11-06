@@ -82,7 +82,7 @@ the prepared generation/runtime settings and still treats its output limit as
 provisional. Exit codes follow the pipeline: 0 for complete inference, 1 for
 missing/failed answers, and 2 for invalid arguments/preflight.
 
-To use the tracked [batch script](mlflow/server-execution.md), supply the
+To use the tracked [batch script](../mlflow/server-execution.md), supply the
 prepared files instead:
 
 ```bash

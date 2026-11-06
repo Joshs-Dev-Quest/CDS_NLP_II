@@ -55,7 +55,7 @@ Use the same input path flags as in the dry run to select another sample. If
 under `runs/`. Existing destinations are rejected. Model selection accepts
 `qwen`, `internvl`, or both for smoke/pilot; main always requires both.
 Configuration is recorded in the manifest alongside the execution mode and
-selected model preprocessing. See [result storage](model-runner.md).
+selected model preprocessing. See [result storage](results.md).
 
 The command exits with 0 for success, 1 for a completed run containing errors
 or missing answers, and 2 for preflight/argument errors. Errors raised during
@@ -97,9 +97,9 @@ uv run --locked --group inference --group tracking python -m nlp_project \
 The URI must be reachable from the machine running the experiment. Port 15000
 is an example for an already-established tunnel. Local result files are retained
 on that machine while copies are uploaded to MLflow.
-See [tracking configuration](mlflow/configuration.md) for details.
+See [tracking configuration](../mlflow/configuration.md) for details.
 
 Use `--tracking-timeout SECONDS` to change the default 5-second HTTP timeout.
 After a connection failure, `--upload-results RUN_DIRECTORY` uploads saved files
 using the `tracking` group alone, without inference. It also accepts `--dry-run`.
-See [tracking recovery](mlflow/recovery.md) for retries and exit codes.
+See [tracking recovery](../mlflow/recovery.md) for retries and exit codes.

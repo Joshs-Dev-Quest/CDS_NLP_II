@@ -56,5 +56,5 @@ fixture. The `--run-mlflow-integration` flag is independent of the legacy Docker
 test flags, so enabling either set does not implicitly enable the other.
 
 Unit tests continue to use fake adapters and mocked tracking clients. See
-[runner tracking](../model-runner.md#optional-mlflow-tracking) and
+[runner tracking](../pipeline/results.md#optional-mlflow-tracking) and
 [recovery tests](recovery.md#verification).
