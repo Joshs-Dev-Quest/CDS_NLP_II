@@ -35,7 +35,8 @@ help:
 		'  format            Format Python code with Ruff' \
 		'  test              Run pytest, skipping Docker integration tests' \
 		'  test-integration  Run MLflow integration tests with isolated test resources' \
-		'  test-infrastructure  Also check Docker ports and data persistence'
+		'  test-infrastructure  Also check Docker ports and data persistence' \
+		'  review-server     Start the potato review service-server. Default: http://localhost:8001'
 
 setup:
 ifdef UV_CMD
@@ -100,3 +101,6 @@ test-infrastructure:
 
 doc:
 	$(RUN_CMD) zensical serve
+
+review-server:
+	@./tools/potato-review/start.sh

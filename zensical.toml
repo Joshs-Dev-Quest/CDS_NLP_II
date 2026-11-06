@@ -24,6 +24,8 @@ nav = [
     {"Entscheidungen" = [
       {"Übersicht" = "decisions/README.md"},
       {"ADR-0001-Bildrechte" = "decisions/adr-0001-image-licensing.md"},
+      {"ADR-0002-Data-Loader" = "decisions/adr-0002-data-loader.md"},
+      {"ADR-0003-Review-Workflow" = "decisions/adr-0003-potato.md"},
     ]},
     {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Komponenten" = [
@@ -33,7 +35,11 @@ nav = [
         {"CSV Loading" = "components/data-loader/csv-loading.md"},
         {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
         {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
-      ]}
+      ]},
+      {"Variant Validation" = [
+            {"Übersicht" = "components/variant-validation/README.md"},
+            {"Betrieb" = "components/variant-validation/operating.md"},
+        ]},
     ]},
     {"Contribution" = "CONTRIBUTION.md"},
     {"Zensical" = "zensical.md"},

@@ -1,0 +1,992 @@
+﻿variant_id,original_question_id,question,reference_answer,perturbation_type,noise_operation,inverse_relation,review_status,reviewer_1,reviewer_2,primary_inversion,source_word_index,character_index,original_word
+92_paraphrase_1,92,Which park can be found north of Irvine on this map?,Chino Hills State Park,paraphrase,,,ready_for_two_reviews,1,,,,,
+92_paraphrase_2,92,"Looking north from Irvine on the map, which park do you see?",Chino Hills State Park,paraphrase,,,ready_for_two_reviews,1,,,,,
+92_paraphrase_3,92,Name the park that the map places north of Irvine.,Chino Hills State Park,paraphrase,,,ready_for_two_reviews,1,,,,,
+92_character_noise_deletion,92,Wat park is north of Irvine on the map?,Chino Hills State Park,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+92_character_noise_duplication,92,Whhat park is north of Irvine on the map?,Chino Hills State Park,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+92_character_noise_transposition,92,Waht park is north of Irvine on the map?,Chino Hills State Park,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+92_inverse_relation_1,92,"On this map, which location lies south of Chino Hills State Park?",Irvine,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+93_paraphrase_1,93,Which valley does the map show east of Irvine?,Temescal Valley,paraphrase,,,ready_for_two_reviews,,,,,,
+93_paraphrase_2,93,"Looking east from Irvine, what valley is marked on the map?",Temescal Valley,paraphrase,,,ready_for_two_reviews,,,,,,
+93_paraphrase_3,93,Name the valley situated to Irvine's east in this image.,Temescal Valley,paraphrase,,,ready_for_two_reviews,,,,,,
+93_character_noise_deletion,93,Wat valley is east of Irvine on the map?,Temescal Valley,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+93_character_noise_duplication,93,Whhat valley is east of Irvine on the map?,Temescal Valley,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+93_character_noise_transposition,93,Waht valley is east of Irvine on the map?,Temescal Valley,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+93_inverse_relation_1,93,"On this map, which location lies west of Temescal Valley?",Irvine,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+10531_paraphrase_1,10531,Are there more than five states with a Hispanic population density of 3-5 persons per square kilometer?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10531_paraphrase_2,10531,Does the number of states showing 3-5 Hispanic persons per square kilometer exceed five?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10531_paraphrase_3,10531,Is the count of states in the 3-5 persons per square kilometer Hispanic population density category greater than five?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10531_character_noise_deletion,10531,Do more than five sates show a Hispanic population density of 3-5 persons per square kilometer?,No,character_noise,deletion,,draft_requires_two_reviews,,,,5,2,states
+10531_character_noise_duplication,10531,Do more than five sttates show a Hispanic population density of 3-5 persons per square kilometer?,No,character_noise,duplication,,draft_requires_two_reviews,,,,5,2,states
+10531_character_noise_transposition,10531,Do more than five sattes show a Hispanic population density of 3-5 persons per square kilometer?,No,character_noise,transposition,,draft_requires_two_reviews,,,,5,2,states
+988_paraphrase_1,988,What attraction is immediately north of the Coaches Museum?,Jerónimos Monastery,paraphrase,,,ready_for_two_reviews,,,,,,
+988_paraphrase_2,988,"Starting at the Coaches Museum and looking directly north, which attraction is there?",Jerónimos Monastery,paraphrase,,,ready_for_two_reviews,,,,,,
+988_paraphrase_3,988,Name the attraction positioned directly to the north of the Coaches Museum.,Jerónimos Monastery,paraphrase,,,ready_for_two_reviews,,,,,,
+988_character_noise_deletion,988,Wich attraction lies directly north of the Coaches Museum?,Jerónimos Monastery,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+988_character_noise_duplication,988,Whhich attraction lies directly north of the Coaches Museum?,Jerónimos Monastery,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+988_character_noise_transposition,988,Wihch attraction lies directly north of the Coaches Museum?,Jerónimos Monastery,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+988_inverse_relation_1,988,"On this map, which location lies south of Jerónimos Monastery?",the Coaches Museum,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+993_paraphrase_1,993,Which attraction stands near the water to the west of the Discoveries Monument?,Belém Tower,paraphrase,,,ready_for_two_reviews,,,,,,
+993_paraphrase_2,993,"West of the Discoveries Monument, what attraction is close to the water?",Belém Tower,paraphrase,,,ready_for_two_reviews,,,,,,
+993_paraphrase_3,993,Name the waterside attraction that lies west of the Discoveries Monument.,Belém Tower,paraphrase,,,ready_for_two_reviews,,,,,,
+993_character_noise_deletion,993,Wich attraction is near the water and west of the Discoveries Monument?,Belém Tower,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+993_character_noise_duplication,993,Whhich attraction is near the water and west of the Discoveries Monument?,Belém Tower,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+993_character_noise_transposition,993,Wihch attraction is near the water and west of the Discoveries Monument?,Belém Tower,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+993_inverse_relation_1,993,"On this map, which location lies east of Belém Tower?",the Discoveries Monument,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+997_paraphrase_1,997,What attraction lies between the Santa Justa Elevator to its east and the Ancient Art Museum to its west?,São Bento Palace,paraphrase,,,ready_for_two_reviews,,,,,,
+997_paraphrase_2,997,Which attraction has the Santa Justa Elevator on its east side and the Ancient Art Museum on its west side?,São Bento Palace,paraphrase,,,ready_for_two_reviews,,,,,,
+997_paraphrase_3,997,Find the attraction that is east of the Ancient Art Museum but west of the Santa Justa Elevator.,São Bento Palace,paraphrase,,,ready_for_two_reviews,,,,,,
+997_character_noise_deletion,997,Wich attraction is situated west of the Santa Justa Elevator and east of the Ancient Art Museum?,São Bento Palace,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+997_character_noise_duplication,997,Whhich attraction is situated west of the Santa Justa Elevator and east of the Ancient Art Museum?,São Bento Palace,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+997_character_noise_transposition,997,Wihch attraction is situated west of the Santa Justa Elevator and east of the Ancient Art Museum?,São Bento Palace,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+997_inverse_relation_1,997,"On this map, which location lies east of São Bento Palace?",the Santa Justa Elevator,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+997_inverse_relation_2,997,"On this map, which location lies west of São Bento Palace?",the Ancient Art Museum,inverse_relation,,east_west,draft_requires_two_reviews,,,false,,,
+1123_paraphrase_1,1123,Which attraction do you reach first when heading directly east from Times Square?,Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_paraphrase_2,1123,"Starting from Times Square, what is the first attraction along a path straight east?",Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_paraphrase_3,1123,"If you travel straight east from Times Square, name the attraction you encounter before any other.",Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_character_noise_deletion,1123,"If you start at Times Square and move directly east, wich attraction do you encounter first?",Rockefeller Center,character_noise,deletion,,draft_requires_two_reviews,,,,11,2,which
+1123_character_noise_duplication,1123,"If you start at Times Square and move directly east, whhich attraction do you encounter first?",Rockefeller Center,character_noise,duplication,,draft_requires_two_reviews,,,,11,2,which
+1123_character_noise_transposition,1123,"If you start at Times Square and move directly east, wihch attraction do you encounter first?",Rockefeller Center,character_noise,transposition,,draft_requires_two_reviews,,,,11,2,which
+1196_paraphrase_1,1196,Which Middle Eastern country has the greatest number of cases on the map?,Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_paraphrase_2,1196,"Among the countries in the Middle East, where is the case count highest?",Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_paraphrase_3,1196,Name the country with the largest case count in the Middle East.,Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_character_noise_deletion,1196,Wich country in the Middle East has the highest number of cases?,Iran,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1196_character_noise_duplication,1196,Whhich country in the Middle East has the highest number of cases?,Iran,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1196_character_noise_transposition,1196,Wihch country in the Middle East has the highest number of cases?,Iran,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1316_paraphrase_1,1316,Does the map show Rt. 23 running west of Rt. 21?,no,paraphrase,,,ready_for_two_reviews,,,,,,
+1316_paraphrase_2,1316,Is Rt. 23 positioned to the west of Rt. 21 in this map?,no,paraphrase,,,ready_for_two_reviews,,,,,,
+1316_paraphrase_3,1316,"Looking at the routes on the map, can Rt. 23 be seen going west of Rt. 21?",no,paraphrase,,,ready_for_two_reviews,,,,,,
+1316_character_noise_deletion,1316,"Bsed on the map, does Rt. 23 go west of Rt. 21?",no,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Based
+1316_character_noise_duplication,1316,"Baased on the map, does Rt. 23 go west of Rt. 21?",no,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Based
+1316_character_noise_transposition,1316,"Bsaed on the map, does Rt. 23 go west of Rt. 21?",no,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Based
+1317_paraphrase_1,1317,Which school is farthest east according to the map?,Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_paraphrase_2,1317,"Of the schools shown, which one occupies the easternmost position?",Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_paraphrase_3,1317,Name the school that the map places furthest to the east.,Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_character_noise_deletion,1317,"Bsed on the map, what is the easternmost school?",Afton Elementary school,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Based
+1317_character_noise_duplication,1317,"Baased on the map, what is the easternmost school?",Afton Elementary school,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Based
+1317_character_noise_transposition,1317,"Bsaed on the map, what is the easternmost school?",Afton Elementary school,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Based
+130_paraphrase_1,130,Name the two light orange countries that appear above the darkest country on this map.,Libya and Algeria,paraphrase,,,ready_for_two_reviews,,,,,,
+130_paraphrase_2,130,Which two countries above the map's darkest country are colored light orange?,Libya and Algeria,paraphrase,,,ready_for_two_reviews,,,,,,
+130_paraphrase_3,130,"Looking above the darkest country, what are the names of the two light orange countries?",Libya and Algeria,paraphrase,,,ready_for_two_reviews,,,,,,
+130_character_noise_deletion,130,Wat are the two light orange colored countries above the darkest country on this map?,Libya and Algeria,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+130_character_noise_duplication,130,Whhat are the two light orange colored countries above the darkest country on this map?,Libya and Algeria,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+130_character_noise_transposition,130,Waht are the two light orange colored countries above the darkest country on this map?,Libya and Algeria,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+1351_paraphrase_1,1351,Which neighborhood lies immediately south of DUMBO?,Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_paraphrase_2,1351,"Directly south of DUMBO, what neighborhood is shown?",Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_paraphrase_3,1351,Name the neighborhood found straight south of DUMBO.,Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_character_noise_deletion,1351,Wat neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+1351_character_noise_duplication,1351,Whhat neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+1351_character_noise_transposition,1351,Waht neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+1351_inverse_relation_1,1351,"On this map, which location lies north of Brooklyn Heights?",DUMBO,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+1352_paraphrase_1,1352,What neighborhood lies immediately west of Brooklyn Heights?,Financial District,paraphrase,,,ready_for_two_reviews,,,,,,
+1352_paraphrase_2,1352,"Looking directly west from Brooklyn Heights, which neighborhood do you find?",Financial District,paraphrase,,,ready_for_two_reviews,,,,,,
+1352_paraphrase_3,1352,Name the neighborhood that is straight west of Brooklyn Heights.,Financial District,paraphrase,,,ready_for_two_reviews,,,,,,
+1352_character_noise_deletion,1352,Wich neighborhood is directly west of Brooklyn Heights?,Financial District,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1352_character_noise_duplication,1352,Whhich neighborhood is directly west of Brooklyn Heights?,Financial District,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1352_character_noise_transposition,1352,Wihch neighborhood is directly west of Brooklyn Heights?,Financial District,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1352_inverse_relation_1,1352,"On this map, which location lies east of Financial District?",Brooklyn Heights,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+1428_paraphrase_1,1428,What ferry stop is immediately west of Barangaroo?,Balmain East,paraphrase,,,ready_for_two_reviews,,,,,,
+1428_paraphrase_2,1428,"Looking directly west from Barangaroo, which ferry stop is there?",Balmain East,paraphrase,,,ready_for_two_reviews,,,,,,
+1428_paraphrase_3,1428,Name the ferry stop positioned straight west of Barangaroo.,Balmain East,paraphrase,,,ready_for_two_reviews,,,,,,
+1428_character_noise_deletion,1428,Wich ferry stop is directly west of Barangaroo?,Balmain East,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1428_character_noise_duplication,1428,Whhich ferry stop is directly west of Barangaroo?,Balmain East,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1428_character_noise_transposition,1428,Wihch ferry stop is directly west of Barangaroo?,Balmain East,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1428_inverse_relation_1,1428,"On this map, which location lies east of Balmain East?",Barangaroo,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+1489_paraphrase_1,1489,What labeled country in Central America appears just south of Mexico?,Guatemala,paraphrase,,,ready_for_two_reviews,,,,,,
+1489_paraphrase_2,1489,"Immediately south of Mexico, which Central American country's label is shown?",Guatemala,paraphrase,,,ready_for_two_reviews,,,,,,
+1489_paraphrase_3,1489,Name the Central American country whose label appears just to Mexico's south.,Guatemala,paraphrase,,,ready_for_two_reviews,,,,,,
+1489_character_noise_deletion,1489,Wich Central American country is labeled just south of Mexico?,Guatemala,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1489_character_noise_duplication,1489,Whhich Central American country is labeled just south of Mexico?,Guatemala,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1489_character_noise_transposition,1489,Wihch Central American country is labeled just south of Mexico?,Guatemala,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1489_inverse_relation_1,1489,"On this map, which location lies north of Guatemala?",Mexico,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+1492_paraphrase_1,1492,What Caribbean country does this map place east of Jamaica?,Haiti,paraphrase,,,ready_for_two_reviews,,,,,,
+1492_paraphrase_2,1492,"Looking east from Jamaica on the map, which Caribbean country is shown?",Haiti,paraphrase,,,ready_for_two_reviews,,,,,,
+1492_paraphrase_3,1492,Name the Caribbean country situated to Jamaica's east in this image.,Haiti,paraphrase,,,ready_for_two_reviews,,,,,,
+1492_character_noise_deletion,1492,Wich Caribbean country is east of Jamaica on this map?,Haiti,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1492_character_noise_duplication,1492,Whhich Caribbean country is east of Jamaica on this map?,Haiti,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1492_character_noise_transposition,1492,Wihch Caribbean country is east of Jamaica on this map?,Haiti,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1492_inverse_relation_1,1492,"On this map, which location lies west of Haiti?",Jamaica,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+1493_paraphrase_1,1493,What country is immediately west of Israel?,Palestine,paraphrase,,,ready_for_two_reviews,,,,,,
+1493_paraphrase_2,1493,"Directly to Israel's west, which country is located?",Palestine,paraphrase,,,ready_for_two_reviews,,,,,,
+1493_paraphrase_3,1493,Name the country that lies straight west of Israel.,Palestine,paraphrase,,,ready_for_two_reviews,,,,,,
+1493_character_noise_deletion,1493,Wich country lies directly west of Israel?,Palestine,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1493_character_noise_duplication,1493,Whhich country lies directly west of Israel?,Palestine,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1493_character_noise_transposition,1493,Wihch country lies directly west of Israel?,Palestine,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1493_inverse_relation_1,1493,"On this map, which location lies east of Palestine?",Israel,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+1543_paraphrase_1,1543,Which port on the route is immediately east of Karlshamn?,Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_paraphrase_2,1543,"Following the route directly east from Karlshamn, what port is shown?",Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_paraphrase_3,1543,Name the port situated straight east of Karlshamn along the route.,Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_character_noise_deletion,1543,Wat port is directly east of Karlshamn on the route?,Klaipeda,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+1543_character_noise_duplication,1543,Whhat port is directly east of Karlshamn on the route?,Klaipeda,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+1543_character_noise_transposition,1543,Waht port is directly east of Karlshamn on the route?,Klaipeda,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+1543_inverse_relation_1,1543,"On this map, which location lies west of Klaipeda?",Karlshamn,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+1565_paraphrase_1,1565,Which country in Southeast Asia devotes the smallest percentage of GDP to health?,Cambodia,paraphrase,,,ready_for_two_reviews,,,,,,
+1565_paraphrase_2,1565,"Among Southeast Asian countries, where is health expenditure lowest as a share of GDP?",Cambodia,paraphrase,,,ready_for_two_reviews,,,,,,
+1565_paraphrase_3,1565,Name the Southeast Asian country with the least health spending relative to GDP.,Cambodia,paraphrase,,,ready_for_two_reviews,,,,,,
+1565_character_noise_deletion,1565,Wich Southeast Asian country spends the least on health as a % of GDP?,Cambodia,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1565_character_noise_duplication,1565,Whhich Southeast Asian country spends the least on health as a % of GDP?,Cambodia,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1565_character_noise_transposition,1565,Wihch Southeast Asian country spends the least on health as a % of GDP?,Cambodia,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1620_paraphrase_1,1620,What station north of Gallery Place is where the Red and Green/Yellow lines intersect?,Fort Totten,paraphrase,,,ready_for_two_reviews,,,,,,
+1620_paraphrase_2,1620,"North of Gallery Place, name the station at the crossing of the Red and Green/Yellow lines.",Fort Totten,paraphrase,,,ready_for_two_reviews,,,,,,
+1620_paraphrase_3,1620,Which station at the Red and Green/Yellow line intersection lies north of Gallery Place?,Fort Totten,paraphrase,,,ready_for_two_reviews,,,,,,
+1620_character_noise_deletion,1620,Wich station is at the intersection of the Red and Green/Yellow lines north of Gallery Place?,Fort Totten,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1620_character_noise_duplication,1620,Whhich station is at the intersection of the Red and Green/Yellow lines north of Gallery Place?,Fort Totten,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1620_character_noise_transposition,1620,Wihch station is at the intersection of the Red and Green/Yellow lines north of Gallery Place?,Fort Totten,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1620_inverse_relation_1,1620,"On this map, which location lies south of Fort Totten?",Gallery Place,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+1621_paraphrase_1,1621,What station on the Blue/Yellow line is immediately south of Pentagon City?,Crystal City,paraphrase,,,ready_for_two_reviews,,,,,,
+1621_paraphrase_2,1621,"Directly south of Pentagon City on the Blue/Yellow line, which station is shown?",Crystal City,paraphrase,,,ready_for_two_reviews,,,,,,
+1621_paraphrase_3,1621,Name the Blue/Yellow line station positioned straight south of Pentagon City.,Crystal City,paraphrase,,,ready_for_two_reviews,,,,,,
+1621_character_noise_deletion,1621,Wich station is directly south of Pentagon City on the Blue/Yellow line?,Crystal City,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1621_character_noise_duplication,1621,Whhich station is directly south of Pentagon City on the Blue/Yellow line?,Crystal City,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1621_character_noise_transposition,1621,Wihch station is directly south of Pentagon City on the Blue/Yellow line?,Crystal City,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1621_inverse_relation_1,1621,"On this map, which location lies north of Crystal City?",Pentagon City,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2611_paraphrase_1,2611,Is a high Indigenous population shown in the southeastern U.S.?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_paraphrase_2,2611,Does the map depict the southeastern U.S. as having a high Indigenous population?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_paraphrase_3,2611,"According to the map, is the Indigenous population high in the southeastern U.S.?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_character_noise_deletion,2611,Des the southeastern U.S. show a high Indigenous population?,No,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+2611_character_noise_duplication,2611,Dooes the southeastern U.S. show a high Indigenous population?,No,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+2611_character_noise_transposition,2611,Deos the southeastern U.S. show a high Indigenous population?,No,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+2635_paraphrase_1,2635,Which country does this map place immediately north of Ethiopia?,Eritrea,paraphrase,,,ready_for_two_reviews,,,,,,
+2635_paraphrase_2,2635,"Looking directly north from Ethiopia on the map, what country is shown?",Eritrea,paraphrase,,,ready_for_two_reviews,,,,,,
+2635_paraphrase_3,2635,Name the country positioned straight north of Ethiopia in this image.,Eritrea,paraphrase,,,ready_for_two_reviews,,,,,,
+2635_character_noise_deletion,2635,Wat country is shown directly north of Ethiopia on this map?,Eritrea,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2635_character_noise_duplication,2635,Whhat country is shown directly north of Ethiopia on this map?,Eritrea,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2635_character_noise_transposition,2635,Waht country is shown directly north of Ethiopia on this map?,Eritrea,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2635_inverse_relation_1,2635,"On this map, which location lies south of Eritrea?",Ethiopia,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2659_paraphrase_1,2659,Which district is immediately south of TRIPOLI?,AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_paraphrase_2,2659,"Directly south of TRIPOLI, what district is shown?",AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_paraphrase_3,2659,Name the district found straight south of TRIPOLI.,AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_character_noise_deletion,2659,Wat district is directly south of TRIPOLI?,AL JIFARAH,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2659_character_noise_duplication,2659,Whhat district is directly south of TRIPOLI?,AL JIFARAH,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2659_character_noise_transposition,2659,Waht district is directly south of TRIPOLI?,AL JIFARAH,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2659_inverse_relation_1,2659,"On this map, which location lies north of AL JIFARAH?",TRIPOLI,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2666_paraphrase_1,2666,What country is situated south of Libya?,Chad,paraphrase,,,ready_for_two_reviews,,,,,,
+2666_paraphrase_2,2666,"Looking south from Libya, which country is there?",Chad,paraphrase,,,ready_for_two_reviews,,,,,,
+2666_paraphrase_3,2666,Name the country that lies to Libya's south.,Chad,paraphrase,,,ready_for_two_reviews,,,,,,
+2666_character_noise_deletion,2666,Wich country lies to the south of Libya?,Chad,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2666_character_noise_duplication,2666,Whhich country lies to the south of Libya?,Chad,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2666_character_noise_transposition,2666,Wihch country lies to the south of Libya?,Chad,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2666_inverse_relation_1,2666,"On this map, which location lies north of Chad?",Libya,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2668_paraphrase_1,2668,Which district is situated west of BENGHAZI?,AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_paraphrase_2,2668,"To the west of BENGHAZI, what district is shown?",AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_paraphrase_3,2668,Name the district found on BENGHAZI's western side.,AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_character_noise_deletion,2668,Wat district lies west of BENGHAZI?,AJDABIYA,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2668_character_noise_duplication,2668,Whhat district lies west of BENGHAZI?,AJDABIYA,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2668_character_noise_transposition,2668,Waht district lies west of BENGHAZI?,AJDABIYA,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2668_inverse_relation_1,2668,"On this map, which location lies east of AJDABIYA?",BENGHAZI,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+2768_paraphrase_1,2768,Does the city label 'Beijing' appear north or south of the red arrow's path?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+2768_paraphrase_2,2768,On which side of the red arrow's path is the 'Beijing' city label: north or south?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+2768_paraphrase_3,2768,"Relative to the path of the red arrow, is the city label 'Beijing' to the north or to the south?",South,paraphrase,,,ready_for_two_reviews,,,,,,
+2768_character_noise_deletion,2768,Is the cty label 'Beijing' located north or south of the red arrow's path?,South,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,city
+2768_character_noise_duplication,2768,Is the ciity label 'Beijing' located north or south of the red arrow's path?,South,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,city
+2768_character_noise_transposition,2768,Is the ctiy label 'Beijing' located north or south of the red arrow's path?,South,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,city
+2768_inverse_relation_1,2768,Is the red arrow's path north or south of the city label 'Beijing'?,North,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2775_paraphrase_1,2775,Does the yellow oval sit mainly east or west of the main Ural Mountains range shown on the map?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+2775_paraphrase_2,2775,On which side of the main Ural Mountains range is most of the yellow oval: east or west?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+2775_paraphrase_3,2775,"Relative to the main Ural Mountains range depicted, is the yellow oval predominantly to the east or the west?",East,paraphrase,,,ready_for_two_reviews,,,,,,
+2775_character_noise_deletion,2775,Is the yellow oval lcated primarily east or west of the main Ural Mountains range depicted on map?,East,character_noise,deletion,,draft_requires_two_reviews,,,,5,2,located
+2775_character_noise_duplication,2775,Is the yellow oval loocated primarily east or west of the main Ural Mountains range depicted on map?,East,character_noise,duplication,,draft_requires_two_reviews,,,,5,2,located
+2775_character_noise_transposition,2775,Is the yellow oval lcoated primarily east or west of the main Ural Mountains range depicted on map?,East,character_noise,transposition,,draft_requires_two_reviews,,,,5,2,located
+2775_inverse_relation_1,2775,Is the main Ural Mountains range primarily east or west of the yellow oval?,West,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+2789_paraphrase_1,2789,What feature is immediately to the left of Sanaa?,Jabal an nabi Shurayb,paraphrase,,,ready_for_two_reviews,,,,,,
+2789_paraphrase_2,2789,"Immediately left of Sanaa, what can be seen?",Jabal an nabi Shurayb,paraphrase,,,ready_for_two_reviews,,,,,,
+2789_paraphrase_3,2789,Name what appears directly on Sanaa's left side.,Jabal an nabi Shurayb,paraphrase,,,ready_for_two_reviews,,,,,,
+2789_character_noise_deletion,2789,Wat is on immediate left of Sanaa?,Jabal an nabi Shurayb,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2789_character_noise_duplication,2789,Whhat is on immediate left of Sanaa?,Jabal an nabi Shurayb,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2789_character_noise_transposition,2789,Waht is on immediate left of Sanaa?,Jabal an nabi Shurayb,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2789_inverse_relation_1,2789,"On this map, which location lies to the right of Jabal an nabi Shurayb?",Sanaa,inverse_relation,,left_right,draft_requires_two_reviews,,,true,,,
+2793_paraphrase_1,2793,What feature lies north of ETH?,DJI,paraphrase,,,ready_for_two_reviews,,,,,,
+2793_paraphrase_2,2793,"Looking north from ETH, what is shown?",DJI,paraphrase,,,ready_for_two_reviews,,,,,,
+2793_paraphrase_3,2793,Name what appears on the northern side of ETH.,DJI,paraphrase,,,ready_for_two_reviews,,,,,,
+2793_character_noise_deletion,2793,Wat is in north of ETH ?,DJI,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2793_character_noise_duplication,2793,Whhat is in north of ETH ?,DJI,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2793_character_noise_transposition,2793,Waht is in north of ETH ?,DJI,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2793_inverse_relation_1,2793,"On this map, which location lies south of DJI?",ETH,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2827_paraphrase_1,2827,How large is the percentage difference between the northernmost and southernmost mainland regions?,4.5%,paraphrase,,,ready_for_two_reviews,,,,,,
+2827_paraphrase_2,2827,What difference in percentage is there between the mainland regions furthest north and furthest south?,4.5%,paraphrase,,,ready_for_two_reviews,,,,,,
+2827_paraphrase_3,2827,Compare the percentages for the northernmost and southernmost mainland regions: what is the difference?,4.5%,paraphrase,,,ready_for_two_reviews,,,,,,
+2827_character_noise_deletion,2827,Wat is the percentage difference between the northernmost and southernmost mainland regions?,4.5%,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2827_character_noise_duplication,2827,Whhat is the percentage difference between the northernmost and southernmost mainland regions?,4.5%,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2827_character_noise_transposition,2827,Waht is the percentage difference between the northernmost and southernmost mainland regions?,4.5%,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2878_paraphrase_1,2878,What country is immediately north of the Pelagie Islands?,Italy,paraphrase,,,ready_for_two_reviews,,,,,,
+2878_paraphrase_2,2878,"Directly north of the Pelagie Islands, which country is located?",Italy,paraphrase,,,ready_for_two_reviews,,,,,,
+2878_paraphrase_3,2878,Name the country found straight north of the Pelagie Islands.,Italy,paraphrase,,,ready_for_two_reviews,,,,,,
+2878_character_noise_deletion,2878,Wich country is located directly north of the Pelagie Islands?,Italy,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2878_character_noise_duplication,2878,Whhich country is located directly north of the Pelagie Islands?,Italy,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2878_character_noise_transposition,2878,Wihch country is located directly north of the Pelagie Islands?,Italy,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2878_inverse_relation_1,2878,"On this map, which location lies south of Italy?",the Pelagie Islands,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2879_paraphrase_1,2879,In what direction from the Pelagie Islands does Malta lie?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+2879_paraphrase_2,2879,"Relative to the Pelagie Islands, which direction is Malta in?",East,paraphrase,,,ready_for_two_reviews,,,,,,
+2879_paraphrase_3,2879,"If you start at the Pelagie Islands, in which direction is Malta located?",East,paraphrase,,,ready_for_two_reviews,,,,,,
+2879_character_noise_deletion,2879,Wich direction is Malta located from the Pelagie Islands?,East,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2879_character_noise_duplication,2879,Whhich direction is Malta located from the Pelagie Islands?,East,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2879_character_noise_transposition,2879,Wihch direction is Malta located from the Pelagie Islands?,East,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2879_inverse_relation_1,2879,Which direction are the Pelagie Islands located from Malta?,West,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+29_paraphrase_1,29,What color occurs more often in Georgia?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+29_paraphrase_2,29,"In Georgia, which color is seen more frequently?",Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+29_paraphrase_3,29,Which color has the higher frequency within Georgia on the map?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+29_character_noise_deletion,29,Wich color appears more frequently in Georgia?,Blue,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+29_character_noise_duplication,29,Whhich color appears more frequently in Georgia?,Blue,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+29_character_noise_transposition,29,Wihch color appears more frequently in Georgia?,Blue,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2960_paraphrase_1,2960,What country lies to the west of the UK?,Ireland,paraphrase,,,ready_for_two_reviews,,,,,,
+2960_paraphrase_2,2960,"West of the UK, which country is shown?",Ireland,paraphrase,,,ready_for_two_reviews,,,,,,
+2960_paraphrase_3,2960,Name the country situated on the UK's western side.,Ireland,paraphrase,,,ready_for_two_reviews,,,,,,
+2960_character_noise_deletion,2960,Wich country to the west of UK?,Ireland,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2960_character_noise_duplication,2960,Whhich country to the west of UK?,Ireland,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2960_character_noise_transposition,2960,Wihch country to the west of UK?,Ireland,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2960_inverse_relation_1,2960,"On this map, which location lies east of Ireland?",the UK,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+2961_paraphrase_1,2961,What country lies to the west of Spain?,Portugal,paraphrase,,,ready_for_two_reviews,,,,,,
+2961_paraphrase_2,2961,"West of Spain, which country is shown?",Portugal,paraphrase,,,ready_for_two_reviews,,,,,,
+2961_paraphrase_3,2961,Name the country situated on Spain's western side.,Portugal,paraphrase,,,ready_for_two_reviews,,,,,,
+2961_character_noise_deletion,2961,Wich country to the west of Spain?,Portugal,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2961_character_noise_duplication,2961,Whhich country to the west of Spain?,Portugal,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2961_character_noise_transposition,2961,Wihch country to the west of Spain?,Portugal,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+2961_inverse_relation_1,2961,"On this map, which location lies east of Portugal?",Spain,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3031_paraphrase_1,3031,What sea is labeled west of the Italian peninsula?,Mar Tirreno,paraphrase,,,ready_for_two_reviews,,,,,,
+3031_paraphrase_2,3031,"Looking west from the Italian peninsula, which sea label appears?",Mar Tirreno,paraphrase,,,ready_for_two_reviews,,,,,,
+3031_paraphrase_3,3031,Name the sea whose label is on the western side of the Italian peninsula.,Mar Tirreno,paraphrase,,,ready_for_two_reviews,,,,,,
+3031_character_noise_deletion,3031,Wich sea is labeled to the west of the Italian peninsula?,Mar Tirreno,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3031_character_noise_duplication,3031,Whhich sea is labeled to the west of the Italian peninsula?,Mar Tirreno,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3031_character_noise_transposition,3031,Wihch sea is labeled to the west of the Italian peninsula?,Mar Tirreno,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3031_inverse_relation_1,3031,"On this map, which location lies east of Mar Tirreno?",the Italian peninsula,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3033_paraphrase_1,3033,What sea is labeled south of Sicily?,Mar Ionio,paraphrase,,,ready_for_two_reviews,,,,,,
+3033_paraphrase_2,3033,"Looking south from Sicily, which sea label appears?",Mar Ionio,paraphrase,,,ready_for_two_reviews,,,,,,
+3033_paraphrase_3,3033,Name the sea whose label is on Sicily's southern side.,Mar Ionio,paraphrase,,,ready_for_two_reviews,,,,,,
+3033_character_noise_deletion,3033,Wich sea is labeled to the south of Sicily?,Mar Ionio,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3033_character_noise_duplication,3033,Whhich sea is labeled to the south of Sicily?,Mar Ionio,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3033_character_noise_transposition,3033,Wihch sea is labeled to the south of Sicily?,Mar Ionio,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3033_inverse_relation_1,3033,"On this map, which location lies north of Mar Ionio?",Sicily,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+3070_paraphrase_1,3070,Which landmark lies west of Dorset and East Devon Coast?,Cornwall and West Devon Mining Landscape,paraphrase,,,ready_for_two_reviews,,,,,,
+3070_paraphrase_2,3070,"To the west of Dorset and East Devon Coast, what landmark is shown?",Cornwall and West Devon Mining Landscape,paraphrase,,,ready_for_two_reviews,,,,,,
+3070_paraphrase_3,3070,Name the landmark situated on the western side of Dorset and East Devon Coast.,Cornwall and West Devon Mining Landscape,paraphrase,,,ready_for_two_reviews,,,,,,
+3070_character_noise_deletion,3070,Wat landmark is to the west of Dorset and East Devon Coast?,Cornwall and West Devon Mining Landscape,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+3070_character_noise_duplication,3070,Whhat landmark is to the west of Dorset and East Devon Coast?,Cornwall and West Devon Mining Landscape,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+3070_character_noise_transposition,3070,Waht landmark is to the west of Dorset and East Devon Coast?,Cornwall and West Devon Mining Landscape,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+3070_inverse_relation_1,3070,"On this map, which location lies east of Cornwall and West Devon Mining Landscape?",Dorset and East Devon Coast,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3073_paraphrase_1,3073,Which drawing appears to the right of Derwent Valley Mills?,Soldier,paraphrase,,,ready_for_two_reviews,,,,,,
+3073_paraphrase_2,3073,"On the right-hand side of Derwent Valley Mills, what is drawn?",Soldier,paraphrase,,,ready_for_two_reviews,,,,,,
+3073_paraphrase_3,3073,Name the drawing positioned on Derwent Valley Mills' right side.,Soldier,paraphrase,,,ready_for_two_reviews,,,,,,
+3073_character_noise_deletion,3073,Wat drawing is the right of Derwent Valley Mills?,Soldier,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+3073_character_noise_duplication,3073,Whhat drawing is the right of Derwent Valley Mills?,Soldier,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+3073_character_noise_transposition,3073,Waht drawing is the right of Derwent Valley Mills?,Soldier,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+3073_inverse_relation_1,3073,"On this map, which location lies to the left of Soldier?",Derwent Valley Mills,inverse_relation,,left_right,draft_requires_two_reviews,,,true,,,
+3083_paraphrase_1,3083,Which wonder lies the furthest south of the equator?,Machu Picchu,paraphrase,,,ready_for_two_reviews,,,,,,
+3083_paraphrase_2,3083,"Of the wonders shown, which one is positioned farthest to the south of the equator?",Machu Picchu,paraphrase,,,ready_for_two_reviews,,,,,,
+3083_paraphrase_3,3083,Name the wonder situated farthest south relative to the equator.,Machu Picchu,paraphrase,,,ready_for_two_reviews,,,,,,
+3083_character_noise_deletion,3083,Wich wonder is positioned furthest south of the equator?,Machu Picchu,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3083_character_noise_duplication,3083,Whhich wonder is positioned furthest south of the equator?,Machu Picchu,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3083_character_noise_transposition,3083,Wihch wonder is positioned furthest south of the equator?,Machu Picchu,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3116_paraphrase_1,3116,"What range is assigned to Canada, the northernmost large country in North America?",01.09.2013,paraphrase,,,ready_for_two_reviews,,,,,,
+3116_paraphrase_2,3116,"For Canada, the large country furthest north in North America, which range is shown?",01.09.2013,paraphrase,,,ready_for_two_reviews,,,,,,
+3116_paraphrase_3,3116,"Identify the range indicated for North America's northernmost large country, Canada.",01.09.2013,paraphrase,,,ready_for_two_reviews,,,,,,
+3116_character_noise_deletion,3116,Wat range applies to the northernmost large country in North America (Canada)?,01.09.2013,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+3116_character_noise_duplication,3116,Whhat range applies to the northernmost large country in North America (Canada)?,01.09.2013,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+3116_character_noise_transposition,3116,Waht range applies to the northernmost large country in North America (Canada)?,01.09.2013,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+327_paraphrase_1,327,Which island lies immediately east of Long Island?,Cow Island,paraphrase,,,ready_for_two_reviews,,,,,,
+327_paraphrase_2,327,"Directly east of Long Island, what is the island called?",Cow Island,paraphrase,,,ready_for_two_reviews,,,,,,
+327_paraphrase_3,327,Name the island situated straight east of Long Island.,Cow Island,paraphrase,,,ready_for_two_reviews,,,,,,
+327_character_noise_deletion,327,Wat is the name of the island located directly east of Long Island?,Cow Island,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+327_character_noise_duplication,327,Whhat is the name of the island located directly east of Long Island?,Cow Island,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+327_character_noise_transposition,327,Waht is the name of the island located directly east of Long Island?,Cow Island,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+327_inverse_relation_1,327,"On this map, which location lies west of Cow Island?",Long Island,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+5595_paraphrase_1,5595,Which city lies between Noida on its east side and Gurgaon on its west side?,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5595_paraphrase_2,5595,What city is east of Gurgaon but west of Noida?,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5595_paraphrase_3,5595,Name the city that has Noida to its east and Gurgaon to its west.,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5595_character_noise_deletion,5595,Wat city is west of Noida and east of Gurgaon?,New Delhi,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+5595_character_noise_duplication,5595,Whhat city is west of Noida and east of Gurgaon?,New Delhi,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+5595_character_noise_transposition,5595,Waht city is west of Noida and east of Gurgaon?,New Delhi,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+5595_inverse_relation_1,5595,"On this map, which location lies east of New Delhi?",Noida,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+5595_inverse_relation_2,5595,"On this map, which location lies west of New Delhi?",Gurgaon,inverse_relation,,east_west,draft_requires_two_reviews,,,false,,,
+5599_paraphrase_1,5599,Which city lies straight north of Gurgaon and south of Sonipat?,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5599_paraphrase_2,5599,What city has Gurgaon directly to its south and Sonipat to its north?,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5599_paraphrase_3,5599,Name the city positioned south of Sonipat and directly north of Gurgaon.,New Delhi,paraphrase,,,ready_for_two_reviews,,,,,,
+5599_character_noise_deletion,5599,Wat city is directly north of Gurgaon and south of Sonipat?,New Delhi,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+5599_character_noise_duplication,5599,Whhat city is directly north of Gurgaon and south of Sonipat?,New Delhi,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+5599_character_noise_transposition,5599,Waht city is directly north of Gurgaon and south of Sonipat?,New Delhi,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+5599_inverse_relation_1,5599,"On this map, which location lies south of New Delhi?",Gurgaon,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+5599_inverse_relation_2,5599,"On this map, which location lies north of New Delhi?",Sonipat,inverse_relation,,north_south,draft_requires_two_reviews,,,false,,,
+5590_paraphrase_1,5590,Does the map show Greenland emitting more CO2 per person than Iceland?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+5590_paraphrase_2,5590,Are Greenland's per capita CO2 emissions higher than Iceland's according to the map?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+5590_paraphrase_3,5590,"Based on the map, is CO2 emitted per capita greater in Greenland than in Iceland?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+5590_character_noise_deletion,5590,"Bsed on the map, does Greenland have higher per capita CO2 emissions than Iceland?",Yes,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Based
+5590_character_noise_duplication,5590,"Baased on the map, does Greenland have higher per capita CO2 emissions than Iceland?",Yes,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Based
+5590_character_noise_transposition,5590,"Bsaed on the map, does Greenland have higher per capita CO2 emissions than Iceland?",Yes,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Based
+3645_paraphrase_1,3645,What country in Europe has the lightest blue shading?,France,paraphrase,,,ready_for_two_reviews,,,,,,
+3645_paraphrase_2,3645,"Among European countries, which is colored in the palest blue?",France,paraphrase,,,ready_for_two_reviews,,,,,,
+3645_paraphrase_3,3645,Name the European country shown using the lightest shade of blue.,France,paraphrase,,,ready_for_two_reviews,,,,,,
+3645_character_noise_deletion,3645,Wich European country is shaded with the lightest blue?,France,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3645_character_noise_duplication,3645,Whhich European country is shaded with the lightest blue?,France,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3645_character_noise_transposition,3645,Wihch European country is shaded with the lightest blue?,France,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3681_paraphrase_1,3681,"Of the Arcata hospital and the inland purple clinic, which point lies further north?",Inland purple clinic,paraphrase,,,ready_for_two_reviews,,,,,,
+3681_paraphrase_2,3681,Which is the more northerly point: the Arcata hospital or the inland purple clinic?,Inland purple clinic,paraphrase,,,ready_for_two_reviews,,,,,,
+3681_paraphrase_3,3681,Compare the Arcata hospital with the inland purple clinic: which point is farther north?,Inland purple clinic,paraphrase,,,ready_for_two_reviews,,,,,,
+3681_character_noise_deletion,3681,Wich point is further north: the Arcata hospital or the inland purple clinic?,Inland purple clinic,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3681_character_noise_duplication,3681,Whhich point is further north: the Arcata hospital or the inland purple clinic?,Inland purple clinic,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3681_character_noise_transposition,3681,Wihch point is further north: the Arcata hospital or the inland purple clinic?,Inland purple clinic,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3681_inverse_relation_1,3681,Which of the two points is further south: the inland purple clinic or the Arcata hospital?,Arcata hospital,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+3686_paraphrase_1,3686,Which is the sole purple dot immediately east of Arcata?,The one just past Six Rivers Forest,paraphrase,,,ready_for_two_reviews,,,,,,
+3686_paraphrase_2,3686,"Directly east of Arcata, identify the only purple dot.",The one just past Six Rivers Forest,paraphrase,,,ready_for_two_reviews,,,,,,
+3686_paraphrase_3,3686,What purple dot is the only one positioned straight east of Arcata?,The one just past Six Rivers Forest,paraphrase,,,ready_for_two_reviews,,,,,,
+3686_character_noise_deletion,3686,Wat’s the only purple dot located directly east of Arcata?,The one just past Six Rivers Forest,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+3686_character_noise_duplication,3686,Whhat’s the only purple dot located directly east of Arcata?,The one just past Six Rivers Forest,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+3686_character_noise_transposition,3686,Waht’s the only purple dot located directly east of Arcata?,The one just past Six Rivers Forest,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+5660_paraphrase_1,5660,Which station lies north of Laguna de Bay?,Taytay,paraphrase,,,ready_for_two_reviews,,,,,,
+5660_paraphrase_2,5660,"To the north of Laguna de Bay, what station is shown?",Taytay,paraphrase,,,ready_for_two_reviews,,,,,,
+5660_paraphrase_3,5660,Give the name of the station on the northern side of Laguna de Bay.,Taytay,paraphrase,,,ready_for_two_reviews,,,,,,
+5660_character_noise_deletion,5660,Nme the station north of Laguna de Bay.,Taytay,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Name
+5660_character_noise_duplication,5660,Naame the station north of Laguna de Bay.,Taytay,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Name
+5660_character_noise_transposition,5660,Nmae the station north of Laguna de Bay.,Taytay,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Name
+5660_inverse_relation_1,5660,"On this map, which location lies south of Taytay?",Laguna de Bay,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+3730_paraphrase_1,3730,What city name appears just north of the UCI Medical Center label?,Fullerton,paraphrase,,,ready_for_two_reviews,,,,,,
+3730_paraphrase_2,3730,Which city's name is printed just on the north side of the UCI Medical Center label?,Fullerton,paraphrase,,,ready_for_two_reviews,,,,,,
+3730_paraphrase_3,3730,Name the city whose name is printed immediately north of the UCI Medical Center label.,Fullerton,paraphrase,,,ready_for_two_reviews,,,,,,
+3730_character_noise_deletion,3730,Wich city name is printed just north of the UCI Medical Center label?,Fullerton,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3730_character_noise_duplication,3730,Whhich city name is printed just north of the UCI Medical Center label?,Fullerton,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3730_character_noise_transposition,3730,Wihch city name is printed just north of the UCI Medical Center label?,Fullerton,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3730_inverse_relation_1,3730,"On this map, which location lies south of Fullerton?",UCI Medical Center,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+3738_paraphrase_1,3738,What medical center is shown immediately east of the Fullerton label?,Kaiser Permanente Orange County – Anaheim Medical Center,paraphrase,,,ready_for_two_reviews,,,,,,
+3738_paraphrase_2,3738,"Directly east of the label Fullerton, which medical center appears?",Kaiser Permanente Orange County – Anaheim Medical Center,paraphrase,,,ready_for_two_reviews,,,,,,
+3738_paraphrase_3,3738,Name the medical center positioned straight east of the Fullerton label.,Kaiser Permanente Orange County – Anaheim Medical Center,paraphrase,,,ready_for_two_reviews,,,,,,
+3738_character_noise_deletion,3738,Wich medical center appears directly east of the “Fullerton” label?,Kaiser Permanente Orange County – Anaheim Medical Center,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3738_character_noise_duplication,3738,Whhich medical center appears directly east of the “Fullerton” label?,Kaiser Permanente Orange County – Anaheim Medical Center,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3738_character_noise_transposition,3738,Wihch medical center appears directly east of the “Fullerton” label?,Kaiser Permanente Orange County – Anaheim Medical Center,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3738_inverse_relation_1,3738,"On this map, which location lies west of Kaiser Permanente Orange County – Anaheim Medical Center?",Fullerton,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3739_paraphrase_1,3739,What purple facility label appears just south of the Kaiser Permanente Anaheim center?,First Aid,paraphrase,,,ready_for_two_reviews,,,,,,
+3739_paraphrase_2,3739,"Just to the south of the Kaiser Permanente Anaheim center, which facility name is written in purple?",First Aid,paraphrase,,,ready_for_two_reviews,,,,,,
+3739_paraphrase_3,3739,Name the facility whose purple label is immediately south of the Kaiser Permanente Anaheim center.,First Aid,paraphrase,,,ready_for_two_reviews,,,,,,
+3739_character_noise_deletion,3739,Wich facility label in purple sits just south of the Kaiser Permanente Anaheim center?,First Aid,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+3739_character_noise_duplication,3739,Whhich facility label in purple sits just south of the Kaiser Permanente Anaheim center?,First Aid,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+3739_character_noise_transposition,3739,Wihch facility label in purple sits just south of the Kaiser Permanente Anaheim center?,First Aid,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+3961_paraphrase_1,3961,Which station on the gold line lies south of Foundry Branch GU?,Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_paraphrase_2,3961,"South of Foundry Branch GU, what station is shown along the gold line?",Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_paraphrase_3,3961,Give the name of the gold-line station located to the south of Foundry Branch GU.,Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_character_noise_deletion,3961,Nme the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Name
+3961_character_noise_duplication,3961,Naame the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Name
+3961_character_noise_transposition,3961,Nmae the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Name
+3961_inverse_relation_1,3961,"On this map, which location lies north of Washington Harbor?",Foundry Branch GU,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6023_paraphrase_1,6023,What state north of the 45° N parallel is shown at about 55 °F in yellow-green?,Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_paraphrase_2,6023,"North of the 45° N parallel, which state has a yellow-green color indicating roughly 55 °F?",Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_paraphrase_3,6023,Name the state above 45° N latitude that is colored yellow-green for approximately 55 °F.,Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_character_noise_deletion,6023,Wich state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6023_character_noise_duplication,6023,Whhich state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6023_character_noise_transposition,6023,Wihch state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+392_paraphrase_1,392,What town on the red route lies immediately east of the Katmai National Park and Preserve?,Kodiak,paraphrase,,,ready_for_two_reviews,,,,,,
+392_paraphrase_2,392,"Directly east of the Katmai National Park and Preserve, which red-route town is shown?",Kodiak,paraphrase,,,ready_for_two_reviews,,,,,,
+392_paraphrase_3,392,Name the red-route town situated straight east of the Katmai National Park and Preserve.,Kodiak,paraphrase,,,ready_for_two_reviews,,,,,,
+392_character_noise_deletion,392,Wich red-route town is positioned directly east of the Katmai National Park and Preserve?,Kodiak,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+392_character_noise_duplication,392,Whhich red-route town is positioned directly east of the Katmai National Park and Preserve?,Kodiak,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+392_character_noise_transposition,392,Wihch red-route town is positioned directly east of the Katmai National Park and Preserve?,Kodiak,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+392_inverse_relation_1,392,"On this map, which location lies west of Kodiak?",the Katmai National Park and Preserve,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3997_paraphrase_1,3997,Is Planz Park to the north or to the south of Planz Road?,south,paraphrase,,,ready_for_two_reviews,,,,,,
+3997_paraphrase_2,3997,"Relative to Planz Road, which side is Planz Park on: north or south?",south,paraphrase,,,ready_for_two_reviews,,,,,,
+3997_paraphrase_3,3997,Does Planz Park lie north of Planz Road or south of it?,south,paraphrase,,,ready_for_two_reviews,,,,,,
+3997_character_noise_deletion,3997,7. Is Planz Park lcated north or south of Planz Road?,south,character_noise,deletion,,draft_requires_two_reviews,,,,4,2,located
+3997_character_noise_duplication,3997,7. Is Planz Park loocated north or south of Planz Road?,south,character_noise,duplication,,draft_requires_two_reviews,,,,4,2,located
+3997_character_noise_transposition,3997,7. Is Planz Park lcoated north or south of Planz Road?,south,character_noise,transposition,,draft_requires_two_reviews,,,,4,2,located
+3997_inverse_relation_1,3997,Is Planz Road located north or south of Planz Park?,North,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6069_paraphrase_1,6069,Which direction should I look from the house to find a Honda dealership?,West,paraphrase,,,ready_for_two_reviews,,,,,,
+6069_paraphrase_2,6069,Where is a Honda dealership in terms of direction from the house?,West,paraphrase,,,ready_for_two_reviews,,,,,,
+6069_paraphrase_3,6069,"Relative to the house, in which direction is a Honda dealership located?",West,paraphrase,,,ready_for_two_reviews,,,,,,
+6069_character_noise_deletion,6069,In wich direction from the house can I find a Honda dealership?,West,character_noise,deletion,,draft_requires_two_reviews,,,,2,2,which
+6069_character_noise_duplication,6069,In whhich direction from the house can I find a Honda dealership?,West,character_noise,duplication,,draft_requires_two_reviews,,,,2,2,which
+6069_character_noise_transposition,6069,In wihch direction from the house can I find a Honda dealership?,West,character_noise,transposition,,draft_requires_two_reviews,,,,2,2,which
+6069_inverse_relation_1,6069,In which direction from the Honda dealership is the house?,East,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6085_paraphrase_1,6085,Which labelled city is immediately north of the northernmost terminus?,Union City,paraphrase,,,ready_for_two_reviews,,,,,,
+6085_paraphrase_2,6085,Just south of what labelled city is the northernmost terminus located?,Union City,paraphrase,,,ready_for_two_reviews,,,,,,
+6085_paraphrase_3,6085,Name the labelled city directly to the north of the map's northernmost terminus.,Union City,paraphrase,,,ready_for_two_reviews,,,,,,
+6085_character_noise_deletion,6085,The northernmost terminus les immediately south of which labelled city?,Union City,character_noise,deletion,,draft_requires_two_reviews,,,,4,2,lies
+6085_character_noise_duplication,6085,The northernmost terminus liies immediately south of which labelled city?,Union City,character_noise,duplication,,draft_requires_two_reviews,,,,4,2,lies
+6085_character_noise_transposition,6085,The northernmost terminus leis immediately south of which labelled city?,Union City,character_noise,transposition,,draft_requires_two_reviews,,,,4,2,lies
+6085_inverse_relation_1,6085,"On this map, which location lies south of Union City?",the northernmost terminus,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6088_paraphrase_1,6088,Does the route run along the west or the east side of Staten Island?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+6088_paraphrase_2,6088,On which side of Staten Island does the route pass: west or east?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+6088_paraphrase_3,6088,Is the route positioned west of Staten Island or east of it?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+6088_character_noise_deletion,6088,Des the route pass west or east of Staten Island?,East,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+6088_character_noise_duplication,6088,Dooes the route pass west or east of Staten Island?,East,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+6088_character_noise_transposition,6088,Deos the route pass west or east of Staten Island?,East,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+6088_inverse_relation_1,6088,Is Staten Island west or east of the route?,West,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6089_paraphrase_1,6089,What labelled place lies west of the starting point at the southern end?,Middletown,paraphrase,,,ready_for_two_reviews,,,,,,
+6089_paraphrase_2,6089,"To the west of the route's southern starting point, which place is labelled?",Middletown,paraphrase,,,ready_for_two_reviews,,,,,,
+6089_paraphrase_3,6089,Name the labelled place on the western side of the starting point at the southern end.,Middletown,paraphrase,,,ready_for_two_reviews,,,,,,
+6089_character_noise_deletion,6089,Wich labelled place lies west of the starting point (southern end)?,Middletown,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6089_character_noise_duplication,6089,Whhich labelled place lies west of the starting point (southern end)?,Middletown,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6089_character_noise_transposition,6089,Wihch labelled place lies west of the starting point (southern end)?,Middletown,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6127_paraphrase_1,6127,What lake is immediately north of Cleveland?,Lake Erie,paraphrase,,,ready_for_two_reviews,,,,,,
+6127_paraphrase_2,6127,"Looking directly north from Cleveland, which lake is shown?",Lake Erie,paraphrase,,,ready_for_two_reviews,,,,,,
+6127_paraphrase_3,6127,Name the lake situated straight north of Cleveland.,Lake Erie,paraphrase,,,ready_for_two_reviews,,,,,,
+6127_character_noise_deletion,6127,Wich lake lies directly north of Cleveland?,Lake Erie,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6127_character_noise_duplication,6127,Whhich lake lies directly north of Cleveland?,Lake Erie,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6127_character_noise_transposition,6127,Wihch lake lies directly north of Cleveland?,Lake Erie,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6127_inverse_relation_1,6127,"On this map, which location lies south of Lake Erie?",Cleveland,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6283_paraphrase_1,6283,Which country in North Africa is in the IMR category 51–100?,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_paraphrase_2,6283,What North African country is assigned to the 51–100 IMR group?,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_paraphrase_3,6283,Name the North African country whose IMR falls within the category 51–100.,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_character_noise_deletion,6283,Wich North African country falls under the “51–100” IMR category?,Sudan,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6283_character_noise_duplication,6283,Whhich North African country falls under the “51–100” IMR category?,Sudan,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6283_character_noise_transposition,6283,Wihch North African country falls under the “51–100” IMR category?,Sudan,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4316_paraphrase_1,4316,What city appears just below the Golden Gate Bridge on the map?,Monterey,paraphrase,,,ready_for_two_reviews,,,,,,
+4316_paraphrase_2,4316,"Immediately below the Golden Gate Bridge in this image, which city is located?",Monterey,paraphrase,,,ready_for_two_reviews,,,,,,
+4316_paraphrase_3,4316,Name the city that the map places just beneath the Golden Gate Bridge.,Monterey,paraphrase,,,ready_for_two_reviews,,,,,,
+4316_character_noise_deletion,4316,Wich city is located just below the Golden Gate Bridge on the map?,Monterey,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4316_character_noise_duplication,4316,Whhich city is located just below the Golden Gate Bridge on the map?,Monterey,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4316_character_noise_transposition,4316,Wihch city is located just below the Golden Gate Bridge on the map?,Monterey,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4354_paraphrase_1,4354,"Compared with Africa, does Greenland appear larger, smaller, or about the same size?",Larger,paraphrase,,,ready_for_two_reviews,,,,,,
+4354_paraphrase_2,4354,"Is Greenland depicted as bigger than Africa, smaller than Africa, or roughly equal in size?",Larger,paraphrase,,,ready_for_two_reviews,,,,,,
+4354_paraphrase_3,4354,"How is Greenland's size shown relative to Africa: larger, smaller, or approximately the same?",Larger,paraphrase,,,ready_for_two_reviews,,,,,,
+4354_character_noise_deletion,4354,"Is Greenland sown larger, smaller, or about the same size as Africa?",Larger,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,shown
+4354_character_noise_duplication,4354,"Is Greenland shhown larger, smaller, or about the same size as Africa?",Larger,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,shown
+4354_character_noise_transposition,4354,"Is Greenland sohwn larger, smaller, or about the same size as Africa?",Larger,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,shown
+4356_paraphrase_1,4356,What landmass lies immediately north of Europe?,Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_paraphrase_2,4356,"Looking directly north from Europe, which landmass is shown?",Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_paraphrase_3,4356,Name the landmass positioned straight north of Europe.,Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_character_noise_deletion,4356,Wich landmass is directly north of Europe?,Greenland,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4356_character_noise_duplication,4356,Whhich landmass is directly north of Europe?,Greenland,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4356_character_noise_transposition,4356,Wihch landmass is directly north of Europe?,Greenland,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4356_inverse_relation_1,4356,"On this map, which location lies south of Greenland?",Europe,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+4358_paraphrase_1,4358,Which continent is shown wholly south of the equator on this map?,Australia,paraphrase,,,ready_for_two_reviews,,,,,,
+4358_paraphrase_2,4358,"On this map, what continent is entirely in the area south of the equator?",Australia,paraphrase,,,ready_for_two_reviews,,,,,,
+4358_paraphrase_3,4358,Name the continent that lies completely south of the equator in the image.,Australia,paraphrase,,,ready_for_two_reviews,,,,,,
+4358_character_noise_deletion,4358,Wat continent lies entirely south of the equator in this map?,Australia,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+4358_character_noise_duplication,4358,Whhat continent lies entirely south of the equator in this map?,Australia,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+4358_character_noise_transposition,4358,Waht continent lies entirely south of the equator in this map?,Australia,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+4360_paraphrase_1,4360,"On this map, is Japan to the east or to the west of Korea?",East,paraphrase,,,ready_for_two_reviews,,,,,,
+4360_paraphrase_2,4360,"Relative to Korea, which side is Japan on in the map: east or west?",East,paraphrase,,,ready_for_two_reviews,,,,,,
+4360_paraphrase_3,4360,Does the map place Japan east of Korea or west of it?,East,paraphrase,,,ready_for_two_reviews,,,,,,
+4360_character_noise_deletion,4360,Is Japan lcated east or west of Korea on this map?,East,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,located
+4360_character_noise_duplication,4360,Is Japan loocated east or west of Korea on this map?,East,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,located
+4360_character_noise_transposition,4360,Is Japan lcoated east or west of Korea on this map?,East,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,located
+4360_inverse_relation_1,4360,Is Korea located east or west of Japan on this map?,West,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6585_paraphrase_1,6585,Which continent appears south of Europe?,Africa.,paraphrase,,,ready_for_two_reviews,,,,,,
+6585_paraphrase_2,6585,"Looking south from Europe, what continent is shown?",Africa.,paraphrase,,,ready_for_two_reviews,,,,,,
+6585_paraphrase_3,6585,Name the continent that the map places to Europe's south.,Africa.,paraphrase,,,ready_for_two_reviews,,,,,,
+6585_character_noise_deletion,6585,Wat continent is shown south of Europe?,Africa.,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+6585_character_noise_duplication,6585,Whhat continent is shown south of Europe?,Africa.,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+6585_character_noise_transposition,6585,Waht continent is shown south of Europe?,Africa.,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+6585_inverse_relation_1,6585,"On this map, which location lies north of Africa?",Europe,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+4364_paraphrase_1,4364,What town lies immediately south of Pattavayal?,Bitherkad,paraphrase,,,ready_for_two_reviews,,,,,,
+4364_paraphrase_2,4364,"Directly south of Pattavayal, which town is located?",Bitherkad,paraphrase,,,ready_for_two_reviews,,,,,,
+4364_paraphrase_3,4364,Name the town situated straight south of Pattavayal.,Bitherkad,paraphrase,,,ready_for_two_reviews,,,,,,
+4364_character_noise_deletion,4364,Wich town is directly south of Pattavayal?,Bitherkad,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4364_character_noise_duplication,4364,Whhich town is directly south of Pattavayal?,Bitherkad,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4364_character_noise_transposition,4364,Wihch town is directly south of Pattavayal?,Bitherkad,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4364_inverse_relation_1,4364,"On this map, which location lies north of Bitherkad?",Pattavayal,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+4368_paraphrase_1,4368,What place lies immediately west of Cheeral?,Nemmeni,paraphrase,,,ready_for_two_reviews,,,,,,
+4368_paraphrase_2,4368,"Directly west of Cheeral, which place is located?",Nemmeni,paraphrase,,,ready_for_two_reviews,,,,,,
+4368_paraphrase_3,4368,Name the place situated straight west of Cheeral.,Nemmeni,paraphrase,,,ready_for_two_reviews,,,,,,
+4368_character_noise_deletion,4368,Wich place is located directly west of Cheeral?,Nemmeni,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4368_character_noise_duplication,4368,Whhich place is located directly west of Cheeral?,Nemmeni,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4368_character_noise_transposition,4368,Wihch place is located directly west of Cheeral?,Nemmeni,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4368_inverse_relation_1,4368,"On this map, which location lies east of Nemmeni?",Cheeral,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6686_paraphrase_1,6686,What is the number printed on the country immediately south of the United States?,70,paraphrase,,,ready_for_two_reviews,,,,,,
+6686_paraphrase_2,6686,Which number labels the country directly to the south of the United States?,70,paraphrase,,,ready_for_two_reviews,,,,,,
+6686_paraphrase_3,6686,Look at the country straight south of the United States: what number is written on it?,70,paraphrase,,,ready_for_two_reviews,,,,,,
+6686_character_noise_deletion,6686,Wat number is labeled on the country directly south of the United States?,70,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+6686_character_noise_duplication,6686,Whhat number is labeled on the country directly south of the United States?,70,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+6686_character_noise_transposition,6686,Waht number is labeled on the country directly south of the United States?,70,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+4526_paraphrase_1,4526,What village lies north of Baparde?,Mutat,paraphrase,,,ready_for_two_reviews,,,,,,
+4526_paraphrase_2,4526,"Looking north from Baparde, which village is shown?",Mutat,paraphrase,,,ready_for_two_reviews,,,,,,
+4526_paraphrase_3,4526,Name the village situated on Baparde's northern side.,Mutat,paraphrase,,,ready_for_two_reviews,,,,,,
+4526_character_noise_deletion,4526,Wich village is north of Baparde?,Mutat,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4526_character_noise_duplication,4526,Whhich village is north of Baparde?,Mutat,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4526_character_noise_transposition,4526,Wihch village is north of Baparde?,Mutat,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4526_inverse_relation_1,4526,"On this map, which location lies south of Mutat?",Baparde,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+4527_paraphrase_1,4527,What place is nearest to Saitavade Waterfall on the map?,Talebazar,paraphrase,,,ready_for_two_reviews,,,,,,
+4527_paraphrase_2,4527,"Among the places shown, which is closest to Saitavade Waterfall?",Talebazar,paraphrase,,,ready_for_two_reviews,,,,,,
+4527_paraphrase_3,4527,Name the place with the shortest mapped distance to Saitavade Waterfall.,Talebazar,paraphrase,,,ready_for_two_reviews,,,,,,
+4527_character_noise_deletion,4527,Wich place is shown closest to Saitavade Waterfall?,Talebazar,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4527_character_noise_duplication,4527,Whhich place is shown closest to Saitavade Waterfall?,Talebazar,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4527_character_noise_transposition,4527,Wihch place is shown closest to Saitavade Waterfall?,Talebazar,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4529_paraphrase_1,4529,What village lies east of Tembavli?,Talavade,paraphrase,,,ready_for_two_reviews,,,,,,
+4529_paraphrase_2,4529,"Looking east from Tembavli, which village is shown?",Talavade,paraphrase,,,ready_for_two_reviews,,,,,,
+4529_paraphrase_3,4529,Name the village situated on Tembavli's eastern side.,Talavade,paraphrase,,,ready_for_two_reviews,,,,,,
+4529_character_noise_deletion,4529,Wich village lies to the east of Tembavli?,Talavade,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4529_character_noise_duplication,4529,Whhich village lies to the east of Tembavli?,Talavade,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4529_character_noise_transposition,4529,Wihch village lies to the east of Tembavli?,Talavade,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4529_inverse_relation_1,4529,"On this map, which location lies west of Talavade?",Tembavli,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+4533_paraphrase_1,4533,What place lies immediately west of Virwadi?,Padavne,paraphrase,,,ready_for_two_reviews,,,,,,
+4533_paraphrase_2,4533,"Directly west of Virwadi, which place is shown?",Padavne,paraphrase,,,ready_for_two_reviews,,,,,,
+4533_paraphrase_3,4533,Name the place situated straight west of Virwadi.,Padavne,paraphrase,,,ready_for_two_reviews,,,,,,
+4533_character_noise_deletion,4533,Wich place is directly west of Virwadi?,Padavne,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4533_character_noise_duplication,4533,Whhich place is directly west of Virwadi?,Padavne,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4533_character_noise_transposition,4533,Wihch place is directly west of Virwadi?,Padavne,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4533_inverse_relation_1,4533,"On this map, which location lies east of Padavne?",Virwadi,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6676_paraphrase_1,6676,What location lies immediately north of Tembavli - Talavde?,Wanivade,paraphrase,,,ready_for_two_reviews,,,,,,
+6676_paraphrase_2,6676,"Looking directly north from Tembavli - Talavde, which location is shown?",Wanivade,paraphrase,,,ready_for_two_reviews,,,,,,
+6676_paraphrase_3,6676,Name the location positioned straight north of Tembavli - Talavde.,Wanivade,paraphrase,,,ready_for_two_reviews,,,,,,
+6676_character_noise_deletion,6676,Wich location is directly north of Tembavli - Talavde?,Wanivade,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6676_character_noise_duplication,6676,Whhich location is directly north of Tembavli - Talavde?,Wanivade,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6676_character_noise_transposition,6676,Wihch location is directly north of Tembavli - Talavde?,Wanivade,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6676_inverse_relation_1,6676,"On this map, which location lies south of Wanivade?",Tembavli - Talavde,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6678_paraphrase_1,6678,What place lies immediately west of Elaye?,Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_paraphrase_2,6678,"Looking just to the west of Elaye, which place is shown?",Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_paraphrase_3,6678,Name the place positioned directly west of Elaye.,Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_character_noise_deletion,6678,Wich place is immediately west of Elaye?,Mith Mumbari,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6678_character_noise_duplication,6678,Whhich place is immediately west of Elaye?,Mith Mumbari,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6678_character_noise_transposition,6678,Wihch place is immediately west of Elaye?,Mith Mumbari,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6678_inverse_relation_1,6678,"On this map, which location lies east of Mith Mumbari?",Elaye,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+6679_paraphrase_1,6679,Which location lies directly south of Dabhole?,Pokharbhay Shri Siddhivinayak Ganesh Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+6679_paraphrase_2,6679,"Directly south of Dabhole, what is the location called?",Pokharbhay Shri Siddhivinayak Ganesh Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+6679_paraphrase_3,6679,Give the name of the location situated straight south of Dabhole.,Pokharbhay Shri Siddhivinayak Ganesh Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+6679_character_noise_deletion,6679,Wat is the name of the location directly south of Dabhole?,Pokharbhay Shri Siddhivinayak Ganesh Temple,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+6679_character_noise_duplication,6679,Whhat is the name of the location directly south of Dabhole?,Pokharbhay Shri Siddhivinayak Ganesh Temple,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+6679_character_noise_transposition,6679,Waht is the name of the location directly south of Dabhole?,Pokharbhay Shri Siddhivinayak Ganesh Temple,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+6679_inverse_relation_1,6679,"On this map, which location lies north of Pokharbhay Shri Siddhivinayak Ganesh Temple?",Dabhole,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6684_paraphrase_1,6684,What location lies immediately east of Wanivade?,Mahalunge,paraphrase,,,ready_for_two_reviews,,,,,,
+6684_paraphrase_2,6684,"Looking directly east from Wanivade, which location is shown?",Mahalunge,paraphrase,,,ready_for_two_reviews,,,,,,
+6684_paraphrase_3,6684,Name the location positioned straight east of Wanivade.,Mahalunge,paraphrase,,,ready_for_two_reviews,,,,,,
+6684_character_noise_deletion,6684,Wich location is directly east of Wanivade?,Mahalunge,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6684_character_noise_duplication,6684,Whhich location is directly east of Wanivade?,Mahalunge,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6684_character_noise_transposition,6684,Wihch location is directly east of Wanivade?,Mahalunge,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6684_inverse_relation_1,6684,"On this map, which location lies west of Mahalunge?",Wanivade,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+4594_paraphrase_1,4594,Is the area north of Wyoming mainly Magenta or Blue?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+4594_paraphrase_2,4594,Which of Magenta and Blue is the predominant color north of Wyoming?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+4594_paraphrase_3,4594,"Looking north of Wyoming, is Magenta or Blue the more prevalent color?",Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+4594_character_noise_deletion,4594,"North of Wyoming is predominantly wat color, Magenta or Blue?",Blue,character_noise,deletion,,draft_requires_two_reviews,,,,6,2,what
+4594_character_noise_duplication,4594,"North of Wyoming is predominantly whhat color, Magenta or Blue?",Blue,character_noise,duplication,,draft_requires_two_reviews,,,,6,2,what
+4594_character_noise_transposition,4594,"North of Wyoming is predominantly waht color, Magenta or Blue?",Blue,character_noise,transposition,,draft_requires_two_reviews,,,,6,2,what
+4699_paraphrase_1,4699,What feature appears on the left side of Parksville in the map above?,Port Alberni,paraphrase,,,ready_for_two_reviews,,,,,,
+4699_paraphrase_2,4699,"Looking left from Parksville on the displayed map, what is there?",Port Alberni,paraphrase,,,ready_for_two_reviews,,,,,,
+4699_paraphrase_3,4699,Name what is shown to Parksville's left in this image.,Port Alberni,paraphrase,,,ready_for_two_reviews,,,,,,
+4699_character_noise_deletion,4699,Wat's to the left of Parksville on the map above.,Port Alberni,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+4699_character_noise_duplication,4699,Whhat's to the left of Parksville on the map above.,Port Alberni,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+4699_character_noise_transposition,4699,Waht's to the left of Parksville on the map above.,Port Alberni,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+4699_inverse_relation_1,4699,"On this map, which location lies to the right of Port Alberni?",Parksville,inverse_relation,,left_right,draft_requires_two_reviews,,,true,,,
+4705_paraphrase_1,4705,What beach lies immediately west of Cedar Island?,Minnesott,paraphrase,,,ready_for_two_reviews,,,,,,
+4705_paraphrase_2,4705,"Directly west of Cedar Island, which beach is shown?",Minnesott,paraphrase,,,ready_for_two_reviews,,,,,,
+4705_paraphrase_3,4705,Name the beach situated straight west of Cedar Island.,Minnesott,paraphrase,,,ready_for_two_reviews,,,,,,
+4705_character_noise_deletion,4705,Wich beach is directly west of Cedar Island?,Minnesott,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4705_character_noise_duplication,4705,Whhich beach is directly west of Cedar Island?,Minnesott,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4705_character_noise_transposition,4705,Wihch beach is directly west of Cedar Island?,Minnesott,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4705_inverse_relation_1,4705,"On this map, which location lies east of Minnesott?",Cedar Island,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+4710_paraphrase_1,4710,What town lies west of Bayview?,Aurora,paraphrase,,,ready_for_two_reviews,,,,,,
+4710_paraphrase_2,4710,"Looking west from Bayview, which town is shown?",Aurora,paraphrase,,,ready_for_two_reviews,,,,,,
+4710_paraphrase_3,4710,Name the town situated on Bayview's western side.,Aurora,paraphrase,,,ready_for_two_reviews,,,,,,
+4710_character_noise_deletion,4710,Wich town is west of Bayview?,Aurora,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4710_character_noise_duplication,4710,Whhich town is west of Bayview?,Aurora,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4710_character_noise_transposition,4710,Wihch town is west of Bayview?,Aurora,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4710_inverse_relation_1,4710,"On this map, which location lies east of Aurora?",Bayview,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+4712_paraphrase_1,4712,What lighthouse lies south of Cherry Branch?,Cape Lookout,paraphrase,,,ready_for_two_reviews,,,,,,
+4712_paraphrase_2,4712,"Looking south from Cherry Branch, which lighthouse is shown?",Cape Lookout,paraphrase,,,ready_for_two_reviews,,,,,,
+4712_paraphrase_3,4712,Name the lighthouse situated on the southern side of Cherry Branch.,Cape Lookout,paraphrase,,,ready_for_two_reviews,,,,,,
+4712_character_noise_deletion,4712,Wich lighthouse is south of Cherry Branch?,Cape Lookout,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4712_character_noise_duplication,4712,Whhich lighthouse is south of Cherry Branch?,Cape Lookout,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4712_character_noise_transposition,4712,Wihch lighthouse is south of Cherry Branch?,Cape Lookout,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4712_inverse_relation_1,4712,"On this map, which location lies north of Cape Lookout?",Cherry Branch,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6922_paraphrase_1,6922,What lighthouse is nearest to the Cape Hatteras ferry terminal?,Cape Hatteras,paraphrase,,,ready_for_two_reviews,,,,,,
+6922_paraphrase_2,6922,"Of the lighthouses shown, which lies closest to the Cape Hatteras ferry terminal?",Cape Hatteras,paraphrase,,,ready_for_two_reviews,,,,,,
+6922_paraphrase_3,6922,Name the lighthouse with the shortest mapped distance to the Cape Hatteras ferry terminal.,Cape Hatteras,paraphrase,,,ready_for_two_reviews,,,,,,
+6922_character_noise_deletion,6922,Wich lighthouse lies closest to the Cape Hatteras ferry terminal?,Cape Hatteras,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6922_character_noise_duplication,6922,Whhich lighthouse lies closest to the Cape Hatteras ferry terminal?,Cape Hatteras,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6922_character_noise_transposition,6922,Wihch lighthouse lies closest to the Cape Hatteras ferry terminal?,Cape Hatteras,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6924_paraphrase_1,6924,Does Bayview lie north or south of Aurora?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+6924_paraphrase_2,6924,"Relative to Aurora, is Bayview to the north or to the south?",North,paraphrase,,,ready_for_two_reviews,,,,,,
+6924_paraphrase_3,6924,On which side of Aurora is Bayview situated: north or south?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+6924_character_noise_deletion,6924,Is Bayview lcated north or south of Aurora?,North,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,located
+6924_character_noise_duplication,6924,Is Bayview loocated north or south of Aurora?,North,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,located
+6924_character_noise_transposition,6924,Is Bayview lcoated north or south of Aurora?,North,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,located
+6924_inverse_relation_1,6924,Is Aurora located north or south of Bayview?,South,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+4726_paraphrase_1,4726,Which blue state west of the Mississippi lies furthest north?,North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+4726_paraphrase_2,4726,"Among the blue states to the west of the Mississippi, which is northernmost?",North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+4726_paraphrase_3,4726,Name the most northerly blue state on the western side of the Mississippi.,North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+4726_character_noise_deletion,4726,Wat’s the most northern blue state west of the Mississippi?,North Dakota,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+4726_character_noise_duplication,4726,Whhat’s the most northern blue state west of the Mississippi?,North Dakota,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+4726_character_noise_transposition,4726,Waht’s the most northern blue state west of the Mississippi?,North Dakota,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+4838_paraphrase_1,4838,In what direction from Juniper Elementary does Hollinshead Park lie?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_paraphrase_2,4838,"Relative to Juniper Elementary, which direction is Hollinshead Park in?",North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_paraphrase_3,4838,"If you start at Juniper Elementary, in which direction is Hollinshead Park located?",North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_character_noise_deletion,4838,Wich direction is Hollinshead Park from Juniper Elementary?,North,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4838_character_noise_duplication,4838,Whhich direction is Hollinshead Park from Juniper Elementary?,North,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4838_character_noise_transposition,4838,Wihch direction is Hollinshead Park from Juniper Elementary?,North,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4838_inverse_relation_1,4838,Which direction is Juniper Elementary from Hollinshead Park?,South,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+47_paraphrase_1,47,Which orange state lies south of Ohio?,Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+47_paraphrase_2,47,"South of Ohio, what state is shown in orange?",Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+47_paraphrase_3,47,Name the state colored orange on the southern side of Ohio.,Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+47_character_noise_deletion,47,Wich state south of Ohio appears orange?,Tennessee,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+47_character_noise_duplication,47,Whhich state south of Ohio appears orange?,Tennessee,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+47_character_noise_transposition,47,Wihch state south of Ohio appears orange?,Tennessee,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+47_inverse_relation_1,47,"On this map, which location lies north of Tennessee?",Ohio,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+7126_paraphrase_1,7126,"What state immediately east of Texas is shown in the lowest data class, 89–93?",Mississippi,paraphrase,,,ready_for_two_reviews,,,,,,
+7126_paraphrase_2,7126,"Directly east of Texas, which state belongs to the map's lowest class of 89–93?",Mississippi,paraphrase,,,ready_for_two_reviews,,,,,,
+7126_paraphrase_3,7126,"Name the state straight east of Texas that falls in the lowest mapped data category, 89–93.",Mississippi,paraphrase,,,ready_for_two_reviews,,,,,,
+7126_character_noise_deletion,7126,Wich state directly east of Texas falls into the lowest data class (89–93) on this map?,Mississippi,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+7126_character_noise_duplication,7126,Whhich state directly east of Texas falls into the lowest data class (89–93) on this map?,Mississippi,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+7126_character_noise_transposition,7126,Wihch state directly east of Texas falls into the lowest data class (89–93) on this map?,Mississippi,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+7126_inverse_relation_1,7126,"On this map, which location lies west of Mississippi?",Texas,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+7237_paraphrase_1,7237,What location occupies the northernmost position on the map?,Meeting with Cyrus,paraphrase,,,ready_for_two_reviews,,,,,,
+7237_paraphrase_2,7237,"Of all the mapped locations, which one lies furthest north?",Meeting with Cyrus,paraphrase,,,ready_for_two_reviews,,,,,,
+7237_paraphrase_3,7237,Name the location that is farther north than any of the others shown.,Meeting with Cyrus,paraphrase,,,ready_for_two_reviews,,,,,,
+7237_character_noise_deletion,7237,Wich location is farthest north on the map?,Meeting with Cyrus,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+7237_character_noise_duplication,7237,Whhich location is farthest north on the map?,Meeting with Cyrus,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+7237_character_noise_transposition,7237,Wihch location is farthest north on the map?,Meeting with Cyrus,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+7238_paraphrase_1,7238,Which is the sole location west of Broadway connected with Spider-Man?,Doc Ock's Laboratory,paraphrase,,,ready_for_two_reviews,,,,,,
+7238_paraphrase_2,7238,"West of Broadway, what is the only Spider-Man-related location?",Doc Ock's Laboratory,paraphrase,,,ready_for_two_reviews,,,,,,
+7238_paraphrase_3,7238,Name the only place associated with Spider-Man that lies on Broadway's western side.,Doc Ock's Laboratory,paraphrase,,,ready_for_two_reviews,,,,,,
+7238_character_noise_deletion,7238,"Ientify the only location related to ""Spider-Man"" west of Broadway.",Doc Ock's Laboratory,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Identify
+7238_character_noise_duplication,7238,"Iddentify the only location related to ""Spider-Man"" west of Broadway.",Doc Ock's Laboratory,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Identify
+7238_character_noise_transposition,7238,"Iedntify the only location related to ""Spider-Man"" west of Broadway.",Doc Ock's Laboratory,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Identify
+7550_paraphrase_1,7550,In what direction from Kowloon Peninsula is the shell-shaped building?,south.,paraphrase,,,ready_for_two_reviews,,,,,,
+7550_paraphrase_2,7550,"Relative to Kowloon Peninsula, which direction does the shell-shaped building lie in?",south.,paraphrase,,,ready_for_two_reviews,,,,,,
+7550_paraphrase_3,7550,"If you start at Kowloon Peninsula, in which direction is the building shaped like a shell located?",south.,paraphrase,,,ready_for_two_reviews,,,,,,
+7550_character_noise_deletion,7550,"Fom Kowloon Peninsula, in which direction is the shell-shaped building located?",south.,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,From
+7550_character_noise_duplication,7550,"Frrom Kowloon Peninsula, in which direction is the shell-shaped building located?",south.,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,From
+7550_character_noise_transposition,7550,"Form Kowloon Peninsula, in which direction is the shell-shaped building located?",south.,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,From
+7550_inverse_relation_1,7550,"From the shell-shaped building, in which direction is Kowloon Peninsula located?",North,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+7614_paraphrase_1,7614,Does the map place Ueno to the north of Ginza?,yes,paraphrase,,,ready_for_two_reviews,,,,,,
+7614_paraphrase_2,7614,Is Ueno shown on Ginza's northern side in this map?,yes,paraphrase,,,ready_for_two_reviews,,,,,,
+7614_paraphrase_3,7614,"According to the map, does Ueno lie north of Ginza?",yes,paraphrase,,,ready_for_two_reviews,,,,,,
+7614_character_noise_deletion,7614,Is Ueno lcated north of Ginza on this map?,yes,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,located
+7614_character_noise_duplication,7614,Is Ueno loocated north of Ginza on this map?,yes,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,located
+7614_character_noise_transposition,7614,Is Ueno lcoated north of Ginza on this map?,yes,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,located
+7614_inverse_relation_1,7614,Is Ginza located north of Ueno on this map?,No,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+5363_paraphrase_1,5363,What value is shown for the darkest state east of Iowa?,12882135,paraphrase,,,ready_for_two_reviews,,,,,,
+5363_paraphrase_2,5363,"East of Iowa, what is the value of the state with the darkest shading?",12882135,paraphrase,,,ready_for_two_reviews,,,,,,
+5363_paraphrase_3,5363,Find the darkest-shaded state to Iowa's east and give its value.,12882135,paraphrase,,,ready_for_two_reviews,,,,,,
+5363_character_noise_deletion,5363,Wat is the value of the darkest state east of Iowa?,12882135,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+5363_character_noise_duplication,5363,Whhat is the value of the darkest state east of Iowa?,12882135,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+5363_character_noise_transposition,5363,Waht is the value of the darkest state east of Iowa?,12882135,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+5385_paraphrase_1,5385,What mainland terminal lies immediately west of Vashon Island?,Southworth,paraphrase,,,ready_for_two_reviews,,,,,,
+5385_paraphrase_2,5385,"Directly west of Vashon Island, which terminal is located on the mainland?",Southworth,paraphrase,,,ready_for_two_reviews,,,,,,
+5385_paraphrase_3,5385,Name the terminal on the mainland situated straight west of Vashon Island.,Southworth,paraphrase,,,ready_for_two_reviews,,,,,,
+5385_character_noise_deletion,5385,Wich terminal on the mainland lies directly west of Vashon Island?,Southworth,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+5385_character_noise_duplication,5385,Whhich terminal on the mainland lies directly west of Vashon Island?,Southworth,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+5385_character_noise_transposition,5385,Wihch terminal on the mainland lies directly west of Vashon Island?,Southworth,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+5385_inverse_relation_1,5385,"On this map, which location lies east of Southworth?",Vashon Island,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+5387_paraphrase_1,5387,What red two‑digit number is shown just south of Gig Harbor?,10,paraphrase,,,ready_for_two_reviews,,,,,,
+5387_paraphrase_2,5387,"Just south of Gig Harbor, which two‑digit number appears in red?",10,paraphrase,,,ready_for_two_reviews,,,,,,
+5387_paraphrase_3,5387,Identify the red number with two digits positioned immediately south of Gig Harbor.,10,paraphrase,,,ready_for_two_reviews,,,,,,
+5387_character_noise_deletion,5387,Wich red two‑digit number lies just south of Gig Harbor?,10,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+5387_character_noise_duplication,5387,Whhich red two‑digit number lies just south of Gig Harbor?,10,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+5387_character_noise_transposition,5387,Wihch red two‑digit number lies just south of Gig Harbor?,10,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+548_paraphrase_1,548,What state immediately north of Mississippi belongs to a lighter color bracket?,Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+548_paraphrase_2,548,"Directly north of Mississippi, which state falls in a lighter color category?",Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+548_paraphrase_3,548,Name the state just north of Mississippi that is shown in a lighter color bracket.,Tennessee,paraphrase,,,ready_for_two_reviews,,,,,,
+548_character_noise_deletion,548,Wich state immediately north of Mississippi falls in a lighter color bracket?,Tennessee,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+548_character_noise_duplication,548,Whhich state immediately north of Mississippi falls in a lighter color bracket?,Tennessee,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+548_character_noise_transposition,548,Wihch state immediately north of Mississippi falls in a lighter color bracket?,Tennessee,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+548_inverse_relation_1,548,"On this map, which location lies south of Tennessee?",Mississippi,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+550_paraphrase_1,550,Which state on the western side of the Mississippi River is in the darkest visible shade?,Arkansas,paraphrase,,,ready_for_two_reviews,,,,,,
+550_paraphrase_2,550,"West of the Mississippi River, what state uses the darkest shade shown on the map?",Arkansas,paraphrase,,,ready_for_two_reviews,,,,,,
+550_paraphrase_3,550,Name the state west of the Mississippi River that is colored in the map's darkest visible shade.,Arkansas,paraphrase,,,ready_for_two_reviews,,,,,,
+550_character_noise_deletion,550,Wich state west of the Mississippi River is in the darkest shade visible on the map?,Arkansas,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+550_character_noise_duplication,550,Whhich state west of the Mississippi River is in the darkest shade visible on the map?,Arkansas,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+550_character_noise_transposition,550,Wihch state west of the Mississippi River is in the darkest shade visible on the map?,Arkansas,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+550_inverse_relation_1,550,"On this map, which location lies east of Arkansas?",the Mississippi River,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+5825_paraphrase_1,5825,What stop lies immediately south of Calaveras on the map?,Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+5825_paraphrase_2,5825,"Looking directly south from Calaveras, which stop is shown?",Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+5825_paraphrase_3,5825,Name the stop positioned straight south of Calaveras in this map.,Temple,paraphrase,,,ready_for_two_reviews,,,,,,
+5825_character_noise_deletion,5825,Wich stop is directly south of Calaveras on the map?,Temple,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+5825_character_noise_duplication,5825,Whhich stop is directly south of Calaveras on the map?,Temple,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+5825_character_noise_transposition,5825,Wihch stop is directly south of Calaveras on the map?,Temple,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+5825_inverse_relation_1,5825,"On this map, which location lies north of Temple?",Calaveras,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+5899_paraphrase_1,5899,Which coastal city lies south of Naples but north of Taranto?,Salerno,paraphrase,,,ready_for_two_reviews,,,,,,
+5899_paraphrase_2,5899,What coastal city has Naples to its north and Taranto to its south?,Salerno,paraphrase,,,ready_for_two_reviews,,,,,,
+5899_paraphrase_3,5899,Name the city on the coast that is north of Taranto and south of Naples.,Salerno,paraphrase,,,ready_for_two_reviews,,,,,,
+5899_character_noise_deletion,5899,Wat coastal city is south of Naples and north of Taranto?,Salerno,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+5899_character_noise_duplication,5899,Whhat coastal city is south of Naples and north of Taranto?,Salerno,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+5899_character_noise_transposition,5899,Waht coastal city is south of Naples and north of Taranto?,Salerno,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+556_paraphrase_1,556,What country lies immediately west of Asia's darkest blue area?,India,paraphrase,,,ready_for_two_reviews,,,,,,
+556_paraphrase_2,556,"Directly west of the darkest blue area in Asia, which country is located?",India,paraphrase,,,ready_for_two_reviews,,,,,,
+556_paraphrase_3,556,Name the country situated straight west of the darkest blue area on the Asian part of the map.,India,paraphrase,,,ready_for_two_reviews,,,,,,
+556_character_noise_deletion,556,Wich country is directly west of the darkest blue area in Asia?,India,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+556_character_noise_duplication,556,Whhich country is directly west of the darkest blue area in Asia?,India,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+556_character_noise_transposition,556,Wihch country is directly west of the darkest blue area in Asia?,India,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+556_inverse_relation_1,556,"On this map, which location lies east of India?",the darkest blue area in Asia,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+559_paraphrase_1,559,What country lies immediately south of North America's darkest blue area?,Mexico,paraphrase,,,ready_for_two_reviews,,,,,,
+559_paraphrase_2,559,"Directly south of the darkest blue area in North America, which country is located?",Mexico,paraphrase,,,ready_for_two_reviews,,,,,,
+559_paraphrase_3,559,Name the country situated straight south of the darkest blue area on the North American part of the map.,Mexico,paraphrase,,,ready_for_two_reviews,,,,,,
+559_character_noise_deletion,559,Wich country is directly south of the darkest blue area in North America?,Mexico,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+559_character_noise_duplication,559,Whhich country is directly south of the darkest blue area in North America?,Mexico,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+559_character_noise_transposition,559,Wihch country is directly south of the darkest blue area in North America?,Mexico,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+559_inverse_relation_1,559,"On this map, which location lies north of Mexico?",the darkest blue area in North America,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6052_paraphrase_1,6052,What landmark lies immediately south of the Panthéon?,Catacombs,paraphrase,,,ready_for_two_reviews,,,,,,
+6052_paraphrase_2,6052,"Looking directly south from the Panthéon, which landmark is shown?",Catacombs,paraphrase,,,ready_for_two_reviews,,,,,,
+6052_paraphrase_3,6052,Name the landmark positioned straight south of the Panthéon.,Catacombs,paraphrase,,,ready_for_two_reviews,,,,,,
+6052_character_noise_deletion,6052,Wich landmark is located directly south of the Panthéon?,Catacombs,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6052_character_noise_duplication,6052,Whhich landmark is located directly south of the Panthéon?,Catacombs,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6052_character_noise_transposition,6052,Wihch landmark is located directly south of the Panthéon?,Catacombs,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6052_inverse_relation_1,6052,"On this map, which location lies north of Catacombs?",the Panthéon,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6714_paraphrase_1,6714,Does Germany have darker shading than Italy on the map?,yes,paraphrase,,,ready_for_two_reviews,,,,,,
+6714_paraphrase_2,6714,Is the shade used for Germany darker than the one used for Italy?,yes,paraphrase,,,ready_for_two_reviews,,,,,,
+6714_paraphrase_3,6714,"Comparing Germany with Italy, is Germany depicted in the darker shade?",yes,paraphrase,,,ready_for_two_reviews,,,,,,
+6714_character_noise_deletion,6714,Is Germany sown in a darker shade compared to Italy?,yes,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,shown
+6714_character_noise_duplication,6714,Is Germany shhown in a darker shade compared to Italy?,yes,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,shown
+6714_character_noise_transposition,6714,Is Germany sohwn in a darker shade compared to Italy?,yes,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,shown
+7562_paraphrase_1,7562,In what color is the map's most south western building shown?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+7562_paraphrase_2,7562,What color is used for the building in the most south western position?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+7562_paraphrase_3,7562,Find the building furthest to the south west on the map: what color is it?,Blue,paraphrase,,,ready_for_two_reviews,,,,,,
+7562_character_noise_deletion,7562,Wat color is the most south western building on the map?,Blue,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+7562_character_noise_duplication,7562,Whhat color is the most south western building on the map?,Blue,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+7562_character_noise_transposition,7562,Waht color is the most south western building on the map?,Blue,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8028_paraphrase_1,8028,Which ferry stop lies south of Hoboken 14th St?,Hoboken NJ TRANSIT,paraphrase,,,ready_for_two_reviews,,,,,,
+8028_paraphrase_2,8028,"South of Hoboken 14th St, what is the ferry stop called?",Hoboken NJ TRANSIT,paraphrase,,,ready_for_two_reviews,,,,,,
+8028_paraphrase_3,8028,Give the name of the ferry stop on the southern side of Hoboken 14th St.,Hoboken NJ TRANSIT,paraphrase,,,ready_for_two_reviews,,,,,,
+8028_character_noise_deletion,8028,Wat is the name of the ferry stop located south of Hoboken 14th St?,Hoboken NJ TRANSIT,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+8028_character_noise_duplication,8028,Whhat is the name of the ferry stop located south of Hoboken 14th St?,Hoboken NJ TRANSIT,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+8028_character_noise_transposition,8028,Waht is the name of the ferry stop located south of Hoboken 14th St?,Hoboken NJ TRANSIT,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8028_inverse_relation_1,8028,"On this map, which location lies north of Hoboken NJ TRANSIT?",Hoboken 14th St,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8049_paraphrase_1,8049,Does Langkawi island lie north or south of Koh Lipe?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+8049_paraphrase_2,8049,"Relative to Koh Lipe, is Langkawi island to the north or to the south?",South,paraphrase,,,ready_for_two_reviews,,,,,,
+8049_paraphrase_3,8049,On which side of Koh Lipe is Langkawi island situated: north or south?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+8049_character_noise_deletion,8049,Is Langkawi island lcated north or south of Koh Lipe?,South,character_noise,deletion,,draft_requires_two_reviews,,,,4,2,located
+8049_character_noise_duplication,8049,Is Langkawi island loocated north or south of Koh Lipe?,South,character_noise,duplication,,draft_requires_two_reviews,,,,4,2,located
+8049_character_noise_transposition,8049,Is Langkawi island lcoated north or south of Koh Lipe?,South,character_noise,transposition,,draft_requires_two_reviews,,,,4,2,located
+8049_inverse_relation_1,8049,Is Koh Lipe located north or south of Langkawi island?,North,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8051_paraphrase_1,8051,What country lies south of Koh Lipe?,Malaysia,paraphrase,,,ready_for_two_reviews,,,,,,
+8051_paraphrase_2,8051,"Looking south from Koh Lipe, which country is shown?",Malaysia,paraphrase,,,ready_for_two_reviews,,,,,,
+8051_paraphrase_3,8051,Name the country situated on Koh Lipe's southern side.,Malaysia,paraphrase,,,ready_for_two_reviews,,,,,,
+8051_character_noise_deletion,8051,Wich country lies to the south of Koh Lipe?,Malaysia,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+8051_character_noise_duplication,8051,Whhich country lies to the south of Koh Lipe?,Malaysia,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+8051_character_noise_transposition,8051,Wihch country lies to the south of Koh Lipe?,Malaysia,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+8051_inverse_relation_1,8051,"On this map, which location lies north of Malaysia?",Koh Lipe,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8063_paraphrase_1,8063,What feature lies north of the Wan Chai Star Ferry Pier?,Victoria Harbour,paraphrase,,,ready_for_two_reviews,,,,,,
+8063_paraphrase_2,8063,"Looking north from the Wan Chai Star Ferry Pier, what is shown?",Victoria Harbour,paraphrase,,,ready_for_two_reviews,,,,,,
+8063_paraphrase_3,8063,Name what appears on the northern side of the Wan Chai Star Ferry Pier.,Victoria Harbour,paraphrase,,,ready_for_two_reviews,,,,,,
+8063_character_noise_deletion,8063,Wat lies north of the Wan Chai Star Ferry Pier?,Victoria Harbour,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+8063_character_noise_duplication,8063,Whhat lies north of the Wan Chai Star Ferry Pier?,Victoria Harbour,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+8063_character_noise_transposition,8063,Waht lies north of the Wan Chai Star Ferry Pier?,Victoria Harbour,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8063_inverse_relation_1,8063,"On this map, which location lies south of Victoria Harbour?",Wan Chai Star Ferry Pier,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8064_paraphrase_1,8064,Which landmark lies west of Wan Chai Star Ferry Pier?,Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_paraphrase_2,8064,"To the west of Wan Chai Star Ferry Pier, what landmark is shown?",Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_paraphrase_3,8064,Name the landmark situated on the western side of Wan Chai Star Ferry Pier.,Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_character_noise_deletion,8064,Wat landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+8064_character_noise_duplication,8064,Whhat landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+8064_character_noise_transposition,8064,Waht landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8064_inverse_relation_1,8064,"On this map, which location lies east of Convention Centre?",Wan Chai Star Ferry Pier,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+8085_paraphrase_1,8085,Is the Soundview Route's terminus north or south of Midtown West?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+8085_paraphrase_2,8085,On which side of Midtown West does the Soundview Route end: north or south?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+8085_paraphrase_3,8085,Does the Soundview Route finish to the north of Midtown West or to its south?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+8085_character_noise_deletion,8085,Des the Soundview Route terminate north or south of Midtown West?,North,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+8085_character_noise_duplication,8085,Dooes the Soundview Route terminate north or south of Midtown West?,North,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+8085_character_noise_transposition,8085,Deos the Soundview Route terminate north or south of Midtown West?,North,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+8085_inverse_relation_1,8085,Is Midtown West north or south of the Soundview Route terminus?,South,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+620_paraphrase_1,620,West of which island does the ferry pass along its route?,Governors Island,paraphrase,,,ready_for_two_reviews,,,,,,
+620_paraphrase_2,620,Which island has the ferry's route passing on its western side?,Governors Island,paraphrase,,,ready_for_two_reviews,,,,,,
+620_paraphrase_3,620,Name the island that the ferry passes to the west of during its journey.,Governors Island,paraphrase,,,ready_for_two_reviews,,,,,,
+620_character_noise_deletion,620,Wich island does the ferry pass west of on its route?,Governors Island,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+620_character_noise_duplication,620,Whhich island does the ferry pass west of on its route?,Governors Island,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+620_character_noise_transposition,620,Wihch island does the ferry pass west of on its route?,Governors Island,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+624_paraphrase_1,624,What area lies just west of the Staten Island ferry terminal?,New Brighton,paraphrase,,,ready_for_two_reviews,,,,,,
+624_paraphrase_2,624,"Immediately to the west of the Staten Island ferry terminal, which area is shown?",New Brighton,paraphrase,,,ready_for_two_reviews,,,,,,
+624_paraphrase_3,624,Name the area positioned just on the western side of the Staten Island ferry terminal.,New Brighton,paraphrase,,,ready_for_two_reviews,,,,,,
+624_character_noise_deletion,624,Wich area lies just west of the Staten Island ferry terminal?,New Brighton,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+624_character_noise_duplication,624,Whhich area lies just west of the Staten Island ferry terminal?,New Brighton,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+624_character_noise_transposition,624,Wihch area lies just west of the Staten Island ferry terminal?,New Brighton,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+624_inverse_relation_1,624,"On this map, which location lies east of New Brighton?",the Staten Island ferry terminal,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+8235_paraphrase_1,8235,What ocean lies immediately west of the African continent on this map?,Atlantic,paraphrase,,,ready_for_two_reviews,,,,,,
+8235_paraphrase_2,8235,"Looking directly west from the African continent, which ocean is shown?",Atlantic,paraphrase,,,ready_for_two_reviews,,,,,,
+8235_paraphrase_3,8235,Name the ocean that the map places straight west of the African continent.,Atlantic,paraphrase,,,ready_for_two_reviews,,,,,,
+8235_character_noise_deletion,8235,Wich ocean is located directly west of the African continent on the map?,Atlantic,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+8235_character_noise_duplication,8235,Whhich ocean is located directly west of the African continent on the map?,Atlantic,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+8235_character_noise_transposition,8235,Wihch ocean is located directly west of the African continent on the map?,Atlantic,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+8235_inverse_relation_1,8235,"On this map, which location lies east of Atlantic?",the African continent,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+8742_paraphrase_1,8742,Which state bordering Canada is shown as the most noninstitutionalized?,New York,paraphrase,,,ready_for_two_reviews,,,,,,
+8742_paraphrase_2,8742,"Among states on the Canadian border, which has the highest noninstitutionalized value?",New York,paraphrase,,,ready_for_two_reviews,,,,,,
+8742_paraphrase_3,8742,Name the state along the Canadian border that ranks highest for noninstitutionalized on the map.,New York,paraphrase,,,ready_for_two_reviews,,,,,,
+8742_character_noise_deletion,8742,Wich state on the Canadian border is most noninstitutionalized?,New York,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+8742_character_noise_duplication,8742,Whhich state on the Canadian border is most noninstitutionalized?,New York,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+8742_character_noise_transposition,8742,Wihch state on the Canadian border is most noninstitutionalized?,New York,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+8767_paraphrase_1,8767,"Which moisture condition occurs most often in the central Midwest region of Iowa, Illinois, and Indiana?",Very Moist Spell,paraphrase,,,ready_for_two_reviews,,,,,,
+8767_paraphrase_2,8767,"Across Iowa, Illinois, and Indiana in the central Midwest, what moisture condition is most common?",Very Moist Spell,paraphrase,,,ready_for_two_reviews,,,,,,
+8767_paraphrase_3,8767,"Name the predominant moisture condition in the central Midwest area comprising Iowa, Illinois, and Indiana.",Very Moist Spell,paraphrase,,,ready_for_two_reviews,,,,,,
+8767_character_noise_deletion,8767,"Wat is the most common moisture condition in the central Midwest region (Iowa, Illinois, Indiana)?",Very Moist Spell,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+8767_character_noise_duplication,8767,"Whhat is the most common moisture condition in the central Midwest region (Iowa, Illinois, Indiana)?",Very Moist Spell,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+8767_character_noise_transposition,8767,"Waht is the most common moisture condition in the central Midwest region (Iowa, Illinois, Indiana)?",Very Moist Spell,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8847_paraphrase_1,8847,Does the map show the darkest-shaded states grouped in clusters or scattered randomly?,Clustered,paraphrase,,,ready_for_two_reviews,,,,,,
+8847_paraphrase_2,8847,Are states using the darkest shading concentrated together or randomly spread on the map?,Clustered,paraphrase,,,ready_for_two_reviews,,,,,,
+8847_paraphrase_3,8847,"Looking at the darkest-shaded states, is their distribution clustered or random?",Clustered,paraphrase,,,ready_for_two_reviews,,,,,,
+8847_character_noise_deletion,8847,"Acording to the map, are states with the darkest shading clustered or spread randomly?",Clustered,character_noise,deletion,,draft_requires_two_reviews,,,,1,3,According
+8847_character_noise_duplication,8847,"Acccording to the map, are states with the darkest shading clustered or spread randomly?",Clustered,character_noise,duplication,,draft_requires_two_reviews,,,,1,3,According
+8847_character_noise_transposition,8847,"Acocrding to the map, are states with the darkest shading clustered or spread randomly?",Clustered,character_noise,transposition,,draft_requires_two_reviews,,,,1,3,According
+8862_paraphrase_1,8862,Which color is used for the state directly north of IA?,Yellow,paraphrase,,,ready_for_two_reviews,,,,,,
+8862_paraphrase_2,8862,"Directly north of IA, what color is the state shown in?",Yellow,paraphrase,,,ready_for_two_reviews,,,,,,
+8862_paraphrase_3,8862,Find the state straight north of IA and give its color.,Yellow,paraphrase,,,ready_for_two_reviews,,,,,,
+8862_character_noise_deletion,8862,wat is the color of the state straight north of IA?,Yellow,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,what
+8862_character_noise_duplication,8862,whhat is the color of the state straight north of IA?,Yellow,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,what
+8862_character_noise_transposition,8862,waht is the color of the state straight north of IA?,Yellow,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,what
+706_paraphrase_1,706,What feature appears immediately east of Governors Island?,East River,paraphrase,,,ready_for_two_reviews,,,,,,
+706_paraphrase_2,706,"Looking directly east from Governors Island, what is shown?",East River,paraphrase,,,ready_for_two_reviews,,,,,,
+706_paraphrase_3,706,Name the feature situated straight east of Governors Island.,East River,paraphrase,,,ready_for_two_reviews,,,,,,
+706_character_noise_deletion,706,Wat is shown directly east of Governors Island?,East River,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+706_character_noise_duplication,706,Whhat is shown directly east of Governors Island?,East River,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+706_character_noise_transposition,706,Waht is shown directly east of Governors Island?,East River,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+706_inverse_relation_1,706,"On this map, which location lies west of East River?",Governors Island,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+8914_paraphrase_1,8914,Would you travel north or south to get from Berri-UQAM to Longueuil?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+8914_paraphrase_2,8914,In which direction is Longueuil from Berri-UQAM: north or south?,South,paraphrase,,,ready_for_two_reviews,,,,,,
+8914_paraphrase_3,8914,"To reach Longueuil starting at Berri-UQAM, should you head north or south?",South,paraphrase,,,ready_for_two_reviews,,,,,,
+8914_character_noise_deletion,8914,"Fom Berri-UQAM, which direction (north or south) would you travel to reach Longueuil?",South,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,From
+8914_character_noise_duplication,8914,"Frrom Berri-UQAM, which direction (north or south) would you travel to reach Longueuil?",South,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,From
+8914_character_noise_transposition,8914,"Form Berri-UQAM, which direction (north or south) would you travel to reach Longueuil?",South,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,From
+8914_inverse_relation_1,8914,"From Longueuil, which direction (north or south) would you travel to reach Berri-UQAM?",North,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8998_paraphrase_1,8998,What station on the Orange Line lies immediately north of Place-d’Armes?,Champ-de-Mars,paraphrase,,,ready_for_two_reviews,,,,,,
+8998_paraphrase_2,8998,"Directly north of Place-d’Armes on the Orange Line, which station is shown?",Champ-de-Mars,paraphrase,,,ready_for_two_reviews,,,,,,
+8998_paraphrase_3,8998,Name the Orange Line station positioned straight north of Place-d’Armes.,Champ-de-Mars,paraphrase,,,ready_for_two_reviews,,,,,,
+8998_character_noise_deletion,8998,Wich station is directly north of Place-d’Armes on the Orange Line?,Champ-de-Mars,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+8998_character_noise_duplication,8998,Whhich station is directly north of Place-d’Armes on the Orange Line?,Champ-de-Mars,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+8998_character_noise_transposition,8998,Wihch station is directly north of Place-d’Armes on the Orange Line?,Champ-de-Mars,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+8998_inverse_relation_1,8998,"On this map, which location lies south of Champ-de-Mars?",Place-d’Armes,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+9032_paraphrase_1,9032,What station on the same line lies west of Gaerong?,Munjeong,paraphrase,,,ready_for_two_reviews,,,,,,
+9032_paraphrase_2,9032,"Looking west from Gaerong along the same line, which station is there?",Munjeong,paraphrase,,,ready_for_two_reviews,,,,,,
+9032_paraphrase_3,9032,Name the station situated to Gaerong's west on that line.,Munjeong,paraphrase,,,ready_for_two_reviews,,,,,,
+9032_character_noise_deletion,9032,Wich station is west of Gaerong on the same line?,Munjeong,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+9032_character_noise_duplication,9032,Whhich station is west of Gaerong on the same line?,Munjeong,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+9032_character_noise_transposition,9032,Wihch station is west of Gaerong on the same line?,Munjeong,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+9032_inverse_relation_1,9032,"On this map, which location lies east of Munjeong?",Gaerong,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+9033_paraphrase_1,9033,What station is shown south of Munjeong?,Gaerong,paraphrase,,,ready_for_two_reviews,,,,,,
+9033_paraphrase_2,9033,"Looking south from Munjeong, which station appears?",Gaerong,paraphrase,,,ready_for_two_reviews,,,,,,
+9033_paraphrase_3,9033,Name the station located on Munjeong's southern side.,Gaerong,paraphrase,,,ready_for_two_reviews,,,,,,
+9033_character_noise_deletion,9033,Wich station appears south of Munjeong?,Gaerong,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+9033_character_noise_duplication,9033,Whhich station appears south of Munjeong?,Gaerong,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+9033_character_noise_transposition,9033,Wihch station appears south of Munjeong?,Gaerong,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+9033_inverse_relation_1,9033,"On this map, which location lies north of Gaerong?",Munjeong,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+9111_paraphrase_1,9111,Which state has predominantly blue counties representing the lowest commute times?,North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+9111_paraphrase_2,9111,In what state are most counties colored blue for the lowest commute times?,North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+9111_paraphrase_3,9111,"Name the state where blue, indicating the lowest commute times, is the predominant county color.",North Dakota,paraphrase,,,ready_for_two_reviews,,,,,,
+9111_character_noise_deletion,9111,Wich state has mostly blue-colored counties (lowest commute times)?,North Dakota,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+9111_character_noise_duplication,9111,Whhich state has mostly blue-colored counties (lowest commute times)?,North Dakota,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+9111_character_noise_transposition,9111,Wihch state has mostly blue-colored counties (lowest commute times)?,North Dakota,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+9132_paraphrase_1,9132,Do eastern or western Texas counties have a higher percent Black population?,Eastern Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9132_paraphrase_2,9132,Which has the greater percentage of Black population: eastern Texas counties or western Texas counties?,Eastern Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9132_paraphrase_3,9132,"Comparing eastern and western Texas counties, on which side is the percent Black population higher?",Eastern Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9132_character_noise_deletion,9132,Is the prcent Black population higher in eastern or western Texas counties?,Eastern Texas,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,percent
+9132_character_noise_duplication,9132,Is the peercent Black population higher in eastern or western Texas counties?,Eastern Texas,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,percent
+9132_character_noise_transposition,9132,Is the precent Black population higher in eastern or western Texas counties?,Eastern Texas,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,percent
+9137_paraphrase_1,9137,Which state west of the Mississippi River contains several counties in the 10–15% range?,Missouri,paraphrase,,,ready_for_two_reviews,,,,,,
+9137_paraphrase_2,9137,"On the western side of the Mississippi River, what state has several counties shown at 10–15%?",Missouri,paraphrase,,,ready_for_two_reviews,,,,,,
+9137_paraphrase_3,9137,Name the state to the west of the Mississippi River where several counties fall within 10–15%.,Missouri,paraphrase,,,ready_for_two_reviews,,,,,,
+9137_character_noise_deletion,9137,Wich state west of the Mississippi River has several counties in the 10–15% range?,Missouri,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+9137_character_noise_duplication,9137,Whhich state west of the Mississippi River has several counties in the 10–15% range?,Missouri,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+9137_character_noise_transposition,9137,Wihch state west of the Mississippi River has several counties in the 10–15% range?,Missouri,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+9167_paraphrase_1,9167,Which green state lies east of the yellow states that include Vermont?,Maine,paraphrase,,,ready_for_two_reviews,,,,,,
+9167_paraphrase_2,9167,"East of the yellow-colored states, including Vermont, what state is green?",Maine,paraphrase,,,ready_for_two_reviews,,,,,,
+9167_paraphrase_3,9167,Identify the green state on the eastern side of the yellow states that include Vermont.,Maine,paraphrase,,,ready_for_two_reviews,,,,,,
+9167_character_noise_deletion,9167,Nme the green state east of the yellow states that include Vermont.,Maine,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Name
+9167_character_noise_duplication,9167,Naame the green state east of the yellow states that include Vermont.,Maine,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Name
+9167_character_noise_transposition,9167,Nmae the green state east of the yellow states that include Vermont.,Maine,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Name
+730_paraphrase_1,730,Are there more countries with over 200 airports in South America than in Europe?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_paraphrase_2,730,Does South America exceed Europe in the number of countries whose airport counts are above 200?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_paraphrase_3,730,"Comparing South America and Europe, does South America have more countries in the above-200-airports group?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_character_noise_deletion,730,Des South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+730_character_noise_duplication,730,Dooes South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+730_character_noise_transposition,730,Deos South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+9206_paraphrase_1,9206,"Which city has the greater monthly arrival average, Dallas or Las Vegas?",Dallas,paraphrase,,,ready_for_two_reviews,,,,,,
+9206_paraphrase_2,9206,Is the monthly arrival average higher in Dallas or in Las Vegas?,Dallas,paraphrase,,,ready_for_two_reviews,,,,,,
+9206_paraphrase_3,9206,"Comparing Dallas with Las Vegas, which city shows the higher average number of monthly arrivals?",Dallas,paraphrase,,,ready_for_two_reviews,,,,,,
+9206_character_noise_deletion,9206,"Btween Dallas and Las Vegas, which city shows a higher monthly arrival average?",Dallas,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Between
+9206_character_noise_duplication,9206,"Beetween Dallas and Las Vegas, which city shows a higher monthly arrival average?",Dallas,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Between
+9206_character_noise_transposition,9206,"Bteween Dallas and Las Vegas, which city shows a higher monthly arrival average?",Dallas,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Between
+9313_paraphrase_1,9313,Which state has the largest number of counties with both low insurance rates and low donations?,Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9313_paraphrase_2,9313,In what state are there the most counties where insurance rates and donations are both low?,Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9313_paraphrase_3,9313,Name the state leading in the count of counties that have low insurance rates together with low donations.,Texas,paraphrase,,,ready_for_two_reviews,,,,,,
+9313_character_noise_deletion,9313,Wich state has the most counties with both low insurance rates and low donations?,Texas,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+9313_character_noise_duplication,9313,Whhich state has the most counties with both low insurance rates and low donations?,Texas,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+9313_character_noise_transposition,9313,Wihch state has the most counties with both low insurance rates and low donations?,Texas,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+9354_paraphrase_1,9354,"In the northeast region, are warehouses built in 1995–1997 or those built in 2001–2003 more common?",2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_paraphrase_2,9354,Which construction-period group is more frequent among northeastern warehouses: 1995–1997 or 2001–2003?,2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_paraphrase_3,9354,"Comparing warehouses built in 1995–1997 with those built in 2001–2003, which group is more common in the northeast region?",2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_character_noise_deletion,9354,"In the northeast rgion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,deletion,,draft_requires_two_reviews,,,,4,2,region
+9354_character_noise_duplication,9354,"In the northeast reegion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,duplication,,draft_requires_two_reviews,,,,4,2,region
+9354_character_noise_transposition,9354,"In the northeast rgeion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,transposition,,draft_requires_two_reviews,,,,4,2,region
+10559_paraphrase_1,10559,"On the main map alone, how many states have unemployment rates colored in red shades lighter than the darkest red?",29,paraphrase,,,ready_for_two_reviews,,,,,,
+10559_paraphrase_2,10559,"Excluding anything outside the main map, count the states whose unemployment rates use red shading lighter than the darkest red.",29,paraphrase,,,ready_for_two_reviews,,,,,,
+10559_paraphrase_3,10559,How many states in the main map have unemployment-rate shading that is red but lighter than the darkest red shown?,29,paraphrase,,,ready_for_two_reviews,,,,,,
+10559_character_noise_deletion,10559,"Cnsidering the main map only, how many states have unemployment rates shown in lighter shades of red than the darkest red?",29,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Considering
+10559_character_noise_duplication,10559,"Coonsidering the main map only, how many states have unemployment rates shown in lighter shades of red than the darkest red?",29,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Considering
+10559_character_noise_transposition,10559,"Cnosidering the main map only, how many states have unemployment rates shown in lighter shades of red than the darkest red?",29,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Considering
+9822_paraphrase_1,9822,Does Asia have more dark-red-colored countries than Europe?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9822_paraphrase_2,9822,Are the countries shaded dark red more numerous in Asia than in Europe?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9822_paraphrase_3,9822,"Comparing Asia with Europe, are more countries colored dark red in Asia?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9822_character_noise_deletion,9822,Are tere more countries colored in dark red in Asia than in Europe?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,2,2,there
+9822_character_noise_duplication,9822,Are thhere more countries colored in dark red in Asia than in Europe?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,2,2,there
+9822_character_noise_transposition,9822,Are tehre more countries colored in dark red in Asia than in Europe?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,2,2,there
+9928_paraphrase_1,9928,Are red dots more numerous than purple dots on the map?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9928_paraphrase_2,9928,Does the map contain a greater number of red dots than purple ones?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9928_paraphrase_3,9928,"Comparing the red and purple dots shown, is the red-dot count higher?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+9928_character_noise_deletion,9928,Are tere more red dots than purple dots in the map?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,2,2,there
+9928_character_noise_duplication,9928,Are thhere more red dots than purple dots in the map?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,2,2,there
+9928_character_noise_transposition,9928,Are tehre more red dots than purple dots in the map?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,2,2,there
+10053_paraphrase_1,10053,Is Yakutat situated to the south of Juneau?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10053_paraphrase_2,10053,Does Yakutat lie on Juneau's southern side?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10053_paraphrase_3,10053,"Looking at their positions, is Yakutat south of Juneau?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10053_character_noise_deletion,10053,Is Yakutat lcated south of Juneau?,No,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,located
+10053_character_noise_duplication,10053,Is Yakutat loocated south of Juneau?,No,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,located
+10053_character_noise_transposition,10053,Is Yakutat lcoated south of Juneau?,No,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,located
+10071_paraphrase_1,10071,Does the Ringling Art Museum lie farther south than Cypress Gardens?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10071_paraphrase_2,10071,Is the Ringling Art Museum more southerly than Cypress Gardens?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10071_paraphrase_3,10071,"Comparing their locations, is the Ringling Art Museum south of Cypress Gardens?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10071_character_noise_deletion,10071,Is the Ringling Art Museum lcated further south than Cypress Gardens?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,6,2,located
+10071_character_noise_duplication,10071,Is the Ringling Art Museum loocated further south than Cypress Gardens?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,6,2,located
+10071_character_noise_transposition,10071,Is the Ringling Art Museum lcoated further south than Cypress Gardens?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,6,2,located
+10071_inverse_relation_1,10071,Is Cypress Gardens located further south than the Ringling Art Museum?,No,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+876_paraphrase_1,876,Which country in the Persian Gulf inset is pale yellow when most of the others are orange or dark blue?,Kuwait,paraphrase,,,ready_for_two_reviews,,,,,,
+876_paraphrase_2,876,"In the Persian Gulf inset, identify the pale yellow country among the mostly orange or dark blue countries.",Kuwait,paraphrase,,,ready_for_two_reviews,,,,,,
+876_paraphrase_3,876,"What country stands out in pale yellow in the Persian Gulf inset, where most others are colored orange or dark blue?",Kuwait,paraphrase,,,ready_for_two_reviews,,,,,,
+876_character_noise_deletion,876,"In the Persian Gulf inset, wich country is pale yellow while most others are orange or dark blue?",Kuwait,character_noise,deletion,,draft_requires_two_reviews,,,,6,2,which
+876_character_noise_duplication,876,"In the Persian Gulf inset, whhich country is pale yellow while most others are orange or dark blue?",Kuwait,character_noise,duplication,,draft_requires_two_reviews,,,,6,2,which
+876_character_noise_transposition,876,"In the Persian Gulf inset, wihch country is pale yellow while most others are orange or dark blue?",Kuwait,character_noise,transposition,,draft_requires_two_reviews,,,,6,2,which
+10110_paraphrase_1,10110,Does the map include Canada among the top 25 deadliest countries?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10110_paraphrase_2,10110,Is Canada one of the 25 deadliest countries shown on the map?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10110_paraphrase_3,10110,"According to the map, does Canada belong to the group of the top 25 deadliest countries?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10110_character_noise_deletion,10110,Is Canada icluded in the top 25 deadliest countries as per the map?,No,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,included
+10110_character_noise_duplication,10110,Is Canada inncluded in the top 25 deadliest countries as per the map?,No,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,included
+10110_character_noise_transposition,10110,Is Canada icnluded in the top 25 deadliest countries as per the map?,No,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,included
+888_paraphrase_1,888,What dock on the Asian side is nearest to the Princes’ Islands route?,Bostanci,paraphrase,,,ready_for_two_reviews,,,,,,
+888_paraphrase_2,888,"Among the Asian-side docks, which lies closest to the Princes’ Islands route?",Bostanci,paraphrase,,,ready_for_two_reviews,,,,,,
+888_paraphrase_3,888,Name the dock on the Asian side with the shortest mapped distance to the Princes’ Islands route.,Bostanci,paraphrase,,,ready_for_two_reviews,,,,,,
+888_character_noise_deletion,888,Wich dock on the Asian side is closest to the Princes’ Islands route?,Bostanci,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+888_character_noise_duplication,888,Whhich dock on the Asian side is closest to the Princes’ Islands route?,Bostanci,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+888_character_noise_transposition,888,Wihch dock on the Asian side is closest to the Princes’ Islands route?,Bostanci,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+10154_paraphrase_1,10154,Are there more stations on the Orange Line than on the Silver Line?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10154_paraphrase_2,10154,Does the Orange Line's station count exceed that of the Silver Line?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10154_paraphrase_3,10154,"Comparing the Orange and Silver lines, does the Orange Line have the greater number of stations?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10154_character_noise_deletion,10154,Des the Orange Line have more stations than the Silver Line?,No,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+10154_character_noise_duplication,10154,Dooes the Orange Line have more stations than the Silver Line?,No,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+10154_character_noise_transposition,10154,Deos the Orange Line have more stations than the Silver Line?,No,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+10166_paraphrase_1,10166,Is there at least one European country with forest covering more than 70% of its land area in 2012?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10166_paraphrase_2,10166,"In 2012, did forest cover exceed 70% of land area in any European country shown?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10166_paraphrase_3,10166,Does the map show any country in Europe whose share of land covered by forest was above 70% in 2012?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10166_character_noise_deletion,10166,Des any country in Europe have more than 70% forest cover as a percentage of its land area in 2012?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+10166_character_noise_duplication,10166,Dooes any country in Europe have more than 70% forest cover as a percentage of its land area in 2012?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+10166_character_noise_transposition,10166,Deos any country in Europe have more than 70% forest cover as a percentage of its land area in 2012?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+10172_paraphrase_1,10172,Are provinces where Bato received 0-5% of the votes more numerous than those where Chel received 0-5%?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10172_paraphrase_2,10172,Does the count of provinces giving Bato between 0-5% of the votes exceed the count giving Chel between 0-5%?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10172_paraphrase_3,10172,"Comparing the provinces in Bato's 0-5% vote range with those in Chel's 0-5% range, are there more in Bato's group?",Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10172_character_noise_deletion,10172,Are tere more provinces where Bato received between 0-5% of the votes than where Chel received between 0-5% of the votes?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,2,2,there
+10172_character_noise_duplication,10172,Are thhere more provinces where Bato received between 0-5% of the votes than where Chel received between 0-5% of the votes?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,2,2,there
+10172_character_noise_transposition,10172,Are tehre more provinces where Bato received between 0-5% of the votes than where Chel received between 0-5% of the votes?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,2,2,there
+10910_paraphrase_1,10910,"Among England, Scotland, Wales and Northern Ireland only, how many regions had less than 50% voting to remain in the European Union?",2,paraphrase,,,ready_for_two_reviews,,,,,,
+10910_paraphrase_2,10910,"Considering just England, Scotland, Wales and Northern Ireland, count the regions where the share voting to remain in the European Union was below 50%.",2,paraphrase,,,ready_for_two_reviews,,,,,,
+10910_paraphrase_3,10910,"In how many of England, Scotland, Wales and Northern Ireland did fewer than 50% of the votes favor remaining in the European Union?",2,paraphrase,,,ready_for_two_reviews,,,,,,
+10910_character_noise_deletion,10910,"Cnsidering only England, Scotland, Wales and Northern Ireland, how many regions voted to remain in the European Union with less than 50% of the votes?",2,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Considering
+10910_character_noise_duplication,10910,"Coonsidering only England, Scotland, Wales and Northern Ireland, how many regions voted to remain in the European Union with less than 50% of the votes?",2,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Considering
+10910_character_noise_transposition,10910,"Cnosidering only England, Scotland, Wales and Northern Ireland, how many regions voted to remain in the European Union with less than 50% of the votes?",2,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Considering
+10949_paraphrase_1,10949,"Among the contiguous states only, how many are shown in either of the two darkest blue shades?",4,paraphrase,,,ready_for_two_reviews,,,,,,
+10949_paraphrase_2,10949,Count only the contiguous states colored in the two darkest shades of blue.,4,paraphrase,,,ready_for_two_reviews,,,,,,
+10949_paraphrase_3,10949,How many contiguous states use one of the two darkest blue colors on the map?,4,paraphrase,,,ready_for_two_reviews,,,,,,
+10949_character_noise_deletion,10949,"Cunting only the contiguous states, how many states are colored in the two darkest shades of blue?",4,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Counting
+10949_character_noise_duplication,10949,"Coounting only the contiguous states, how many states are colored in the two darkest shades of blue?",4,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Counting
+10949_character_noise_transposition,10949,"Cuonting only the contiguous states, how many states are colored in the two darkest shades of blue?",4,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Counting
+10242_paraphrase_1,10242,Does this map place Sacramento south of San Francisco?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10242_paraphrase_2,10242,Is Sacramento shown on the southern side of San Francisco in this map?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10242_paraphrase_3,10242,"According to the map, does Sacramento lie to the south of San Francisco?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10242_character_noise_deletion,10242,Is Sacramento lcated to the south of San Francisco on this map?,No,character_noise,deletion,,draft_requires_two_reviews,,,,3,2,located
+10242_character_noise_duplication,10242,Is Sacramento loocated to the south of San Francisco on this map?,No,character_noise,duplication,,draft_requires_two_reviews,,,,3,2,located
+10242_character_noise_transposition,10242,Is Sacramento lcoated to the south of San Francisco on this map?,No,character_noise,transposition,,draft_requires_two_reviews,,,,3,2,located
+10243_paraphrase_1,10243,Does the map show the Hollywood sign to the west of Los Angeles?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_paraphrase_2,10243,Is the Hollywood sign depicted on Los Angeles' western side?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_paraphrase_3,10243,"Looking at the map, does the Hollywood sign lie west of Los Angeles?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_character_noise_deletion,10243,Is the Hollywood sign dpicted on the map west of Los Angeles?,No,character_noise,deletion,,draft_requires_two_reviews,,,,5,2,depicted
+10243_character_noise_duplication,10243,Is the Hollywood sign deepicted on the map west of Los Angeles?,No,character_noise,duplication,,draft_requires_two_reviews,,,,5,2,depicted
+10243_character_noise_transposition,10243,Is the Hollywood sign dpeicted on the map west of Los Angeles?,No,character_noise,transposition,,draft_requires_two_reviews,,,,5,2,depicted
+2035_paraphrase_1,2035,In what direction from New Delhi does Faridabad lie?,Southeast,paraphrase,,,ready_for_two_reviews,,,,,,
+2035_paraphrase_2,2035,"Relative to New Delhi, which direction is Faridabad in?",Southeast,paraphrase,,,ready_for_two_reviews,,,,,,
+2035_paraphrase_3,2035,"If you start at New Delhi, in which direction is Faridabad located?",Southeast,paraphrase,,,ready_for_two_reviews,,,,,,
+2035_character_noise_deletion,2035,Wich direction is Faridabad from New Delhi?,Southeast,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+2035_character_noise_duplication,2035,Whhich direction is Faridabad from New Delhi?,Southeast,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+2035_character_noise_transposition,2035,Wihch direction is Faridabad from New Delhi?,Southeast,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+10084_paraphrase_1,10084,Does the map show a Butterfly Paradise to the west of Krong Siem Reap?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10084_paraphrase_2,10084,Is a Butterfly Paradise situated on the western side of Krong Siem Reap?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10084_paraphrase_3,10084,Can a Butterfly Paradise be found west of Krong Siem Reap on the map?,Yes,paraphrase,,,ready_for_two_reviews,,,,,,
+10084_character_noise_deletion,10084,Is tere a Butterfly Paradise located West of Krong Siem Reap?,Yes,character_noise,deletion,,draft_requires_two_reviews,,,,2,2,there
+10084_character_noise_duplication,10084,Is thhere a Butterfly Paradise located West of Krong Siem Reap?,Yes,character_noise,duplication,,draft_requires_two_reviews,,,,2,2,there
+10084_character_noise_transposition,10084,Is tehre a Butterfly Paradise located West of Krong Siem Reap?,Yes,character_noise,transposition,,draft_requires_two_reviews,,,,2,2,there
+10084_inverse_relation_1,10084,Is Krong Siem Reap located west of the Butterfly Paradise?,No,inverse_relation,,east_west,draft_requires_two_reviews,,,true

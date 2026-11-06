@@ -1,3 +1,10 @@
+# Ignore combined csv file, because it can be created with script/mergin_orig_n_variant_csv.py
+review_combined.csv
+
+# Potato: Runtime-State ist ephemer
+.runtime
+user_config.json
+
 # Zensical pages created automatically with "zensical serve"
 site
 

@@ -1,0 +1,80 @@
+annotation_task_name: "Question Review"
+
+task_description: >
+  Check whether the variant preserves the meaning of the original question and whether the
+  expected answer remains unchanged. Return true or false.
+
+task_dir: .
+
+data_files:
+  - ../../data/review_combined.csv
+
+# Annotation export format. Note: "output_annotation_format" is deprecated.
+export_annotation_format: jsonl
+
+# Runtime state (user_state.json, project.sqlite, logs). Ignored by git.
+output_annotation_dir: .runtime
+
+item_properties:
+  id_key: "variant_id"
+  text_key: "question"
+
+# Each item is annotated by two reviewers.
+# Potato stores the answers separately for each login.
+num_annotators_per_item: 2
+
+user_config:
+  allow_all_users: true
+
+# What the reviewer sees, top to bottom:
+# map → variant → original question → expected answer → perturbation type
+instance_display:
+  layout:
+    direction: vertical
+  fields:
+    - key: image_url
+      type: image
+      label: "Map"
+      display_options:
+        max_width: 800
+        max_height: 600
+        zoomable: true
+    - key: question
+      type: text
+      label: "Variant"
+    - key: original_question
+      type: text
+      label: "Original"
+    - key: reference_answer
+      type: text
+      label: "Original Answer"
+    - key: perturbation_type
+      type: text
+      label: "Question Type"
+
+# What the reviewer decides: a single Boolean per item.
+annotation_schemes:
+  - annotation_type: "radio"
+    name: "review"
+    description: "Is this question correct?"
+    labels:
+      - "true"
+      - "false"
+    sequential_key_binding: true
+    horizontal: true
+
+# Adjudication resolves disagreements between the two reviewers.
+# Without this block, PER-07 stays incomplete because there is no
+# third party to settle conflicting decisions.
+adjudication:
+  enabled: true
+  adjudicator_users:
+    - "adjudicator"
+  min_annotations: 2
+  agreement_threshold: 0.75
+  require_confidence: true
+  error_taxonomy:
+    - "ambiguous_text"
+    - "meaning_changed"
+    - "not_usable"
+    - "other"
