@@ -38,9 +38,10 @@ nav = [
       ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/00-mlflow.md"},
+        {"Palladium Quick Start" = "components/mlflow/palladium-quickstart.md"},
         {"Local Server" = "components/mlflow/local-server.md"},
         {"Tracking Configuration" = "components/mlflow/configuration.md"},
-        {"Server Execution & SSH" = "components/mlflow/server-execution.md"},
+        {"Alternative: Laptop Hosting & SSH" = "components/mlflow/server-execution.md"},
         {"Recovery Uploads" = "components/mlflow/recovery.md"},
         {"Integration Tests" = "components/mlflow/integration-tests.md"}
       ]}

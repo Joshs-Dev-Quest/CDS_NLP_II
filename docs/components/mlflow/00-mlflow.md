@@ -1,22 +1,25 @@
 # MLflow
 
-The experiment runner executes models and saves results on the GPU server.
-MLflow on your computer stores a second copy for browsing and comparison.
-SQLite records and artifacts remain in your computer's Git-ignored `.mlflow/`
-directory; GPU jobs need only an HTTP connection to MLflow.
+The experiment runner saves results on the GPU server. In the
+[Palladium setup](palladium-quickstart.md), MLflow also runs on Palladium and
+stores tracking records/artifact copies in that checkout's `.mlflow/` directory.
+Your laptop accesses its UI through `ssh -L`. The browser tunnel is independent
+of server-side experiment logging.
 
 ```mermaid
 flowchart LR
-    GPU[GPU server: runner and local results] -->|HTTP through SSH tunnel| ML[Your computer: MLflow]
+    GPU[Palladium: runner and local results] -->|HTTP on port 5000| ML[Palladium: MLflow]
+    Laptop[Laptop browser on port 5050] -->|SSH local forwarding| ML
     ML --> DB[SQLite file]
     ML --> Files[Artifact copies]
 ```
 
 | Guide | Purpose |
 | --- | --- |
+| [Palladium quick start](palladium-quickstart.md) | Start MLflow on the server, open the laptop tunnel, submit the Slurm check |
 | [Local server](local-server.md) | Start/stop MLflow and understand persistent storage |
 | [Tracking configuration](configuration.md) | Dependency groups, CLI flags, and dry-run |
-| [Server execution and SSH](server-execution.md) | Set up the tunnel, check an allocated node, submit jobs, and interpret the UI |
+| [Alternative laptop hosting](server-execution.md) | Run MLflow on your laptop using a reverse tunnel, plus detailed job/UI guidance |
 | [Recovery uploads](recovery.md) | Upload stored results after an interrupted connection |
 | [Integration tests](integration-tests.md) | Verify HTTP tracking locally with fake adapters |
 

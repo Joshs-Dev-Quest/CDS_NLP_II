@@ -1,4 +1,9 @@
-# Server execution and SSH tunnelling
+# Alternative: laptop-hosted MLflow and reverse SSH tunnelling
+
+For MLflow running **on Palladium**, use the short
+[Palladium quick start](palladium-quickstart.md): `make mlflow` on the server,
+`ssh -L` on your laptop, then the Slurm check against port 5000. The workflow
+below instead hosts MLflow on your laptop and uses `ssh -R`.
 
 ## Start MLflow on your computer
 

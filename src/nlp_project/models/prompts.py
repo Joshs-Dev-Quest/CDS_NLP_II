@@ -1,8 +1,7 @@
 """Shared text prompt; adapters supply their native image/chat formatting."""
 
 PROMPT_VERSION = "map-vqa-v1"
-PROMPT_INSTRUCTION = (
-    """
+PROMPT_INSTRUCTION = """
 
 You are an AI Agent with specilaised knowledge in reading and understanding map data. Analyze the following map and using information from the steps and examples given below, answer the question.
 
@@ -52,7 +51,6 @@ Answer: South Dakota
 Now, Answer the Question below based on the information, instruction and examples above:
 
     """
-)
 
 
 def build_prompt(question: str) -> str:

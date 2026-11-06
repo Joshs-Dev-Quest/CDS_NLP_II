@@ -1,5 +1,10 @@
 # Local MLflow server
 
+The same startup command works in a server checkout. For the server-hosted
+setup and laptop UI forwarding, follow [Palladium quick start](palladium-quickstart.md).
+The instructions below describe starting it on your own computer; storage
+always belongs to the machine where `make mlflow` runs.
+
 Start MLflow directly on your computer from the repository root:
 
 ```bash

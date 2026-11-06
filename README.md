@@ -75,23 +75,28 @@ for exact pilot preparation, execution, reporting, and acceptance checks.
 
 ## Optional tracking
 
-On your computer:
+For the server-hosted setup, start MLflow on Palladium:
 
 ```bash
-make mlflow MLFLOW_PORT=5050
+make mlflow
 ```
 
-Open <http://127.0.0.1:5050>. SQLite records and artifact copies persist in the
-ignored `.mlflow/` directory. The [SSH/server guide](docs/components/mlflow/server-execution.md)
-explains how to establish a reachable endpoint from an allocated compute node:
+On your laptop, open the UI tunnel and leave it running after authentication:
 
 ```bash
-sbatch scripts/check_mlflow.sh
-sbatch scripts/run_experiment.sh
+ssh -N -L 5050:127.0.0.1:5000 karczmmichal@palladium.fhgr.ch
 ```
 
-The first logs a dummy metric and artifact without inference; the second defaults
-to a tracked pilot using both models. Local result files remain on the server.
+Open <http://127.0.0.1:5050>. No further SSH terminal output is expected with
+`-N`. Then, from a second server terminal:
+
+```bash
+sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:5000
+```
+
+Follow the [three-step Palladium guide](docs/components/mlflow/palladium-quickstart.md)
+for logs, UI checks and subsequent experiments. Tracking records and artifact
+copies persist on Palladium in `.mlflow/`; original result files also remain on the server.
 If connectivity is lost, [upload them later](docs/components/mlflow/recovery.md).
 
 To test this integration locally with a temporary MLflow server and fake adapters:
