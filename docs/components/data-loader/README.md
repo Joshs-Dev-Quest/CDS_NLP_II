@@ -1,7 +1,7 @@
 # Data Loader
 
 The Data Loader reads the prepared CSV files produced during data preparation,
-validates them against the [schemas](#concept-map), links every variant to its
+validates them against the [schemas](#concept-map-reading-order), links every variant to its
 original question, and resolves the image path of every original question. It
 is the first stage of the Python pipeline and the only module that reads
 `data/processed/*.csv`.
@@ -90,17 +90,18 @@ print(f"{len(dataset.questions)} originals, {variant_count} variants")
 For the low-level functions, the CSV format, and error semantics, see
 [Loading datasets](csv-loading.md).
 
-## Requirements coverage (CURRENTLY WORK IN PROCESS)
+## Requirements coverage
 
 The Data Loader **structurally supports** the requirements below. It does not
-**enforce** them — enforcement of sample size, annotation quality, and
-perturbation counts is the job of data preparation, validation scripts, and CI.
+**enforce** research completeness at load time. Main-mode pipeline preflight
+checks sample sizes and variant counts; annotation quality and human approval
+remain external data-preparation responsibilities.
 See the linked requirements pages for the full acceptance criteria.
 
 | Requirement | Structurally supported because… | Enforced at load time? |
 | --- | --- | --- |
-| [DAT-01](../../requirements/data.md) — 150 questions, 50/50/50 | The loader loads whatever the CSV contains, including 150 rows | No — data preparation |
-| [DAT-02](../../requirements/data.md) — reasoning classes | `reasoning_classes: frozenset[ReasoningClass]` on every original | Enum validity only; the "Other is excluded" rule is not checked |
+| [DAT-01](../../requirements/data.md) — 150 questions, 50/50/50 | The loader loads whatever the CSV contains, including 150 rows | No — checked by main-mode preflight |
+| [DAT-02](../../requirements/data.md) — reasoning classes | `reasoning_classes: frozenset[ReasoningClass]` on every original | Only Visual, Spatial and Comparative enum values are accepted; Other is rejected |
 | [DAT-03](../../requirements/data.md) — legend annotation | `requires_legend: bool`, required, no default | Boolean is required; annotation quality is not |
 | [DAT-04](../../requirements/data.md) — map and question IDs | `question_id`, `map_id`, both required non-empty | Uniqueness within one CSV only; traceability to MapVerse is not checked |
 | [PER-01](../../requirements/perturbations.md) — unchanged map | Variants have no `image_path`; they inherit the original's | Yes — a per-variant image cannot be expressed |
@@ -113,13 +114,13 @@ See the linked requirements pages for the full acceptance criteria.
 
 The Data Loader is intentionally small. It does **not**:
 
-- select questions from MapVerse — see [Question Selection](../selection.md);
-- generate paraphrases, noise, or inversions — see [Variant Generation](../variant-generation.md);
-- check whether variants have passed human review — see [Variant Validation](../variant-validation.md);
-- normalize or match answers — see [Scoring](../scoring.md);
-- run models — see [Model Inference](../inference.md);
+- select questions from MapVerse — see [Question Selection](../../requirements/data.md);
+- generate paraphrases, noise, or inversions — see [Variant Generation](../../requirements/perturbations.md);
+- check whether variants have passed human review — see [Variant Validation](../../requirements/perturbations.md);
+- normalize or match answers — see [Scoring](../../requirements/README);
+- run models — see [Model Inference](../models/README.md);
 - enforce experiment sizes or annotation quality — that is the job of data
-  preparation and CI.
+  preparation and main-mode preflight.
 
 ## Open decisions affecting this component
 
@@ -130,15 +131,14 @@ column, the schema pages must be updated first, then the loader.
 The open decisions that affect the *data* this loader consumes are listed in
 the requirements pages:
 
-- Handling of mixed `Other` labels — [Datenauswahl](../../requirements/data.md#offene-festlegungen)
-- Concrete positions for character noise — [Perturbationen](../../requirements/perturbations.md#offene-festlegungen)
+- Handling of mixed `Other` labels — [Datenauswahl](../../requirements/README.md#abnahme-und-offene-punkte)
+- Concrete positions for character noise — [Perturbationen](../../requirements/perturbations.md)
 - Storage layout for sample and variants — [Abnahme & offene Punkte](../../requirements/acceptance.md)
 
 ## Related components
 
-- **Upstream:** [Question Selection](../selection.md),
-  [Variant Generation](../variant-generation.md),
-  [Variant Validation](../variant-validation.md) — produce the CSV files the
-  loader reads.
-- **Downstream:** [Model Inference](../inference.md) — consumes the
+- **Upstream:** [Question Selection](../../requirements/data.md#datenauswahl),
+  [Variant Generation](../../requirements/perturbations.md),
+  [Variant Validation](../variant-validation/README.md) — produce the CSV files the loader reads.
+- **Downstream:** [Model Inference](../models/README.md) — consumes the
   `LoadedDataset`.

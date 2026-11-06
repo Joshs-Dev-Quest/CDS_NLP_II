@@ -1,14 +1,10 @@
 [project]
 site_name = "FHGR Modul NLP II"
 docs_dir = "docs"
-site_dir = "docs/site"
+site_dir = "site"
 repo_url = "https://github.com/Joshs-Dev-Quest/CDS_NLP_II"
 site_description = "Invarianz und Äquivarianz von Vision-Language-Modellen unter sprachlichen Perturbationen im Map VQA"
 edit_uri = '-/edit/main/docs/'
-extra_javascript = [
-  "https://unpkg.com/tablesort@5.3.0/dist/tablesort.min.js",
-  "javascripts/tablesort.js",
-]
 
 nav = [
     {"Überblick" = "index.md"},
@@ -21,13 +17,18 @@ nav = [
         {"Evaluationsmetriken" = "requirements/metrics.md"},
         {"Statistik" = "requirements/statistics.md"},
     ]},
+    {"Setup & Validation" = [
+      {"Setup & Validation" = "setup/README.md"},
+      {"Local Installation & Tests" = "setup/local-setup.md"},
+      {"GPU Server Validation" = "setup/server-validation.md"},
+      {"Legacy Containers" = "setup/legacy-containers.md"}
+    ]},
     {"Entscheidungen" = [
       {"Übersicht" = "decisions/README.md"},
       {"ADR-0001-Bildrechte" = "decisions/adr-0001-image-licensing.md"},
       {"ADR-0002-Data-Loader" = "decisions/adr-0002-data-loader.md"},
       {"ADR-0003-Review-Workflow" = "decisions/adr-0003-potato.md"},
     ]},
-    {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Komponenten" = [
       {"Übersicht" = "components/README.md"},
       {"Data Loader" = [
@@ -40,7 +41,30 @@ nav = [
             {"Übersicht" = "components/variant-validation/README.md"},
             {"Betrieb" = "components/variant-validation/operating.md"},
         ]},
+      {"Models" = [
+        {"Models" = "components/models/README.md"},
+        {"Configuration" = "components/models/configuration.md"},
+        {"Shared Interface" = "components/models/interface.md"},
+        {"Qwen Adapter" = "components/models/qwen.md"},
+        {"InternVL Adapter" = "components/models/internvl.md"}
+      ]},
+      {"Pipeline & Results" = [
+        {"Pipeline & Results" = "components/pipeline/README.md"},
+        {"CLI & Preflight" = "components/pipeline/cli.md"},
+        {"Runner & Output Format" = "components/pipeline/results.md"},
+        {"Calibration & Runtime Pilot" = "components/pipeline/pilot.md"}
+      ]},
+      {"MLflow" = [
+        {"MLflow" = "components/mlflow/README.md"},
+        {"Palladium Quick Start" = "components/mlflow/palladium-quickstart.md"},
+        {"Local Server" = "components/mlflow/local-server.md"},
+        {"Tracking Configuration" = "components/mlflow/configuration.md"},
+        {"Alternative: Laptop Hosting & SSH" = "components/mlflow/server-execution.md"},
+        {"Recovery Uploads" = "components/mlflow/recovery.md"},
+        {"Integration Tests" = "components/mlflow/integration-tests.md"}
+      ]}
     ]},
+    {"Abnahme & offene Punkte" = "requirements/acceptance.md"},
     {"Contribution" = "CONTRIBUTION.md"},
     {"Zensical" = "zensical.md"},
 ]

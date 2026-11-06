@@ -74,7 +74,7 @@ oder erzwungen wird.
 **Hinweis zu DAT-05:** Die Lizenzklärung ist keine Komponente, sondern ein
 blockierender Vorgang. Sie muss vor „Question Sampling" abgeschlossen sein,
 andernfalls ist die gesamte Stichprobe nicht verwendbar. Status und
-Konsequenzen sind in [Datenauswahl § Offene Festlegungen](data.md#offene-festlegungen)
+Konsequenzen sind in [Datenauswahl § Offene Festlegungen](data.md#offene-entscheidungen)
 und in [Abnahme & offene Punkte](acceptance.md) dokumentiert.
 
 ## Zwei Lesepfade
@@ -83,8 +83,8 @@ Die Dokumentation unterstützt zwei Blickwinkel auf dasselbe Projekt:
 
 **„Was muss gebaut werden?"** — ausgehend von einer Komponente:
 
-1. [Komponenten-Übersicht](../components.md) → Mapping-Tabelle
-2. Komponentenseite (z. B. [Model Inference](../components/inference.md))
+1. [Komponenten-Übersicht](../components/README.md) → Mapping-Tabelle
+2. Komponentenseite (z. B. [Model Inference](../components/data-loader/README.md))
 3. Verlinkte Anforderungsseite (z. B. [Modelle & Inferenz](inference.md))
 
 **„Was muss am Ende wahr sein?"** — ausgehend von einer Anforderung:
@@ -103,12 +103,12 @@ Wahrheit*; die Komponenten sind die *Umsetzung*.
   sowie der Index aller offenen Festlegungen (Abschnitt 9 der Vorlage) mit
   Status.
 - **Offene Festlegungen** — verteilt auf die Domänenseiten:
-  - [Datenauswahl](data.md#offene-festlegungen) — Stichprobenziehung, Bildlizenzen, Annotation
-  - [Perturbationen](perturbations.md#offene-festlegungen) — Zeichenrauschen, Inversions-Eignung
-  - [Modelle & Inferenz](inference.md#offene-festlegungen) — Revisionen, Prompt-Format, Ausgabelänge
-  - [Antwortverarbeitung](answer-processing.md#offene-festlegungen) — Normalisierung, Verblindung
-  - [Metriken](metrics.md#offene-festlegungen) — leere Gruppen
-  - [Statistik](statistics.md#offene-festlegungen) — Seeds, Implementierung
+  - [Datenauswahl](data.md#offene-entscheidungen) — Stichprobenziehung, Bildlizenzen, Annotation
+  - [Perturbationen](perturbations.md#offene-entscheidungen) — Zeichenrauschen, Inversions-Eignung
+  - [Modelle & Inferenz](inference.md#offene-entscheidungen) — Revisionen, Prompt-Format, Ausgabelänge
+  - [Antwortverarbeitung](answer-processing.md#offene-entscheidungen) — Normalisierung, Verblindung
+  - [Metriken](metrics.md#offene-entscheidungen) — leere Gruppen
+  - [Statistik](statistics.md#offene-entscheidungen) — Seeds, Implementierung
 
 ## Abgrenzung: was *keine* Anforderung ist
 

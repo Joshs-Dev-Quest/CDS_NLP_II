@@ -1,149 +1,125 @@
 # CDS NLP II
 
-NLP experiments with Hugging Face Transformers, MLflow and PostgreSQL.
-The main pipeline currently loads and validates prepared data. Model inference
-and evaluation are not implemented yet.
+Map VQA robustness experiments with Qwen2.5-VL-7B-Instruct and InternVL3-8B.
+The pipeline validates prepared datasets, runs pinned adapters with greedy
+inference, saves local JSONL/metadata, and optionally mirrors results to MLflow.
+Pilot tooling prepares representative and long-answer cases and reports saved
+measurements. Answer scoring and statistical analysis are separate stages.
+
+**Validation status:** local fake/mocked tests and real-MLflow integration tests
+are available. Successful real-GPU inference, final output-length calibration,
+and measured runtime still require server validation. The checked-in output
+limit is provisional.
+
+## Local quick start
+
+Use Python 3.12 and uv, from the repository root:
+
+```bash
+uv sync --locked
+uv run --locked pytest
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked zensical build
+```
+
+Ordinary tests skip server integration tests and need no model weights or GPU.
+The inference group is optional and is not installed by default. User datasets
+and annotations must be prepared separately; installation does not create them.
+See [local installation and tests](docs/setup/local-setup.md).
+
+With prepared files available, validate an execution plan without loading models:
+
+```bash
+uv run --locked python -m nlp_project \
+  --mode pilot --dry-run --config configs/models.toml \
+  --questions-csv data/processed/original_questions.csv \
+  --variants-csv data/processed/question_variants.csv \
+  --image-dir data/raw/images --models qwen internvl \
+  --output-dir runs/local-preflight
+```
+
+No arguments selects the original data-loading workflow. Inference is explicitly
+selected using smoke, pilot or main mode. Existing output directories are rejected.
 
 ## Documentation
-The documentation is presented with the tool [Zensical](https://zensical.org/).  
-To build these locally, an additional Python tool must be installed. 
 
-The documentation can then be built locally and displayed in the browser.
-
-```shell
-make setup
+```bash
 make doc
 ```
 
-Open the documentation pages on the website printed in the terminal output
+Open the address printed by Zensical. Each component has an overview page and
+subpages in its own directory, following the data loader structure:
 
-## Setup Environment
-Install dependencies and create `.venv` for developement:  
-```bash
-make setup
-```
+| Section | Start here |
+| --- | --- |
+| Setup and validation | [Installation, tests, and server acceptance](docs/setup/00-setup.md) |
+| Research requirements | [Map VQA requirements](docs/requirements/map-vqa-anforderungen.md) |
+| Data loader | [CSV fields, IDs, links, and image paths](docs/components/data-loader/00-data-loader.md) |
+| Models | [Configuration, interface, and adapters](docs/components/models/00-models.md) |
+| Pipeline and results | [CLI, output format, and calibration pilot](docs/components/pipeline/00-pipeline.md) |
+| MLflow | [Local server, SSH, tracking, recovery, and integration tests](docs/components/mlflow/00-mlflow.md) |
 
-Uses `uv` if available and `pip` as fallback.
+## Server execution
 
-## Setup Application Container
-
-To run the project, you need **Make** and **Docker with Compose**
-(for example, Docker Desktop). The app and database run inside Docker.
-
-1. Start Docker Desktop and open a terminal in this repository.
-2. Create your local settings:
-
-   ```bash
-   make env-setup
-   ```
-
-3. Open `.env` and replace `POSTGRES_PASSWORD` with your own local password.
-   If you have already started the database, keep its existing password.
-   `make env-setup` does not overwrite an existing `.env`.
-4. Start the services and, once the [prepared data](#data-loading) is available,
-   run the pipeline:
-   
-   ```bash
-   make up
-   make run
-   ```
-
-Open MLflow at **http://localhost:5000**. If port 5000 is busy, set
-`MLFLOW_PORT=5050` in `.env`, run `make up` again and use **http://localhost:5050**.
-
-## Everyday commands
+After preparing your checkout and data, submit from the server repository root:
 
 ```bash
-make          # Show all commands
-make status   # Check running services
-make logs     # Follow MLflow logs; Ctrl+C closes the log view
-make down     # Stop and remove containers, keeping stored data
+sbatch scripts/smoke_qwen.sh /path/to/map.png "Which location is north of the station?"
+sbatch scripts/smoke_internvl.sh /path/to/map.png "Which location is north of the station?"
 ```
 
-Database data, MLflow artifacts and downloaded models are kept in Docker volumes.
-They survive `make down`. Deleting the volumes removes their contents.
+These commands load real models and may download weights. Use a question that
+matches the supplied map. Follow the [server validation procedure](docs/setup/server-validation.md)
+for exact pilot preparation, execution, reporting, and acceptance checks.
 
-## Data loading
+## Optional tracking
 
-The Python entry point in `src/nlp_project/__main__.py` calls `run_pipeline`,
-which currently runs only the data loader and returns the loaded dataset.
-The script prints the number of original questions and variants. Missing or
-invalid input raises an error; no example data is created automatically.
-
-The default input paths are:
-
-- `data/processed/original_questions.csv`
-- `data/processed/question_variants.csv`
-- `data/raw/images/`
-
-`make run` uses these defaults. Docker mounts the local `data/` directory at
-`/app/data` read-only. A variants CSV containing only its header is sufficient
-when variants are not available yet.
-
-You can also run the pipeline locally with uv:
+For the server-hosted setup, start MLflow on Palladium:
 
 ```bash
-uv run --locked python -m nlp_project
+make mlflow
 ```
 
-On the GPU server, a batch/job script can start `python -m nlp_project` in the
-project's Python environment. Run it from the project directory: the paths in
-`__main__.py` are relative to the working directory. For other paths, edit that
-file or call `run_pipeline` with explicit paths from your own Python script.
-
-`nlp_project.data.loader.load_dataset` loads prepared question and variant CSV
-files, validates their fields and links, and checks image paths against a local
-image directory. See the [loading guide](docs/data/csv-loading.md#loading-a-prepared-dataset)
-for the input format, usage and returned data. Data preparation is separate;
-the loader does not generate annotations or run models.
-
-## Tests
-
-Install the test dependencies with `make setup`. Docker must be running for
-the integration tests.
+On your laptop, open the UI tunnel and leave it running after authentication:
 
 ```bash
-make test                  # Run pytest; skip Docker integration tests
-make test-integration      # Check MLflow integration; Docker must be running
-make test-infrastructure   # Also check Docker ports and data persistence
+ssh -N -L 5050:127.0.0.1:5000 karczmmichal@palladium.fhgr.ch
 ```
 
-`make test` runs schema, CSV conversion, grouping, image-path, complete-loader
-and pipeline tests using a small excerpt of real MapVerse records and
-temporary files, and skips Docker integration tests.
-Image-path resolution is described in
-[the loading guide](docs/data/csv-loading.md#image-paths). The fixture provenance
-and test-only metadata are described in
-[tests/fixtures/README.md](tests/fixtures/README.md).
-`make test-integration` also checks the app's connection to MLflow and the
-logging and retrieval of parameters, metrics and artifacts. It runs in CI.
+Open <http://127.0.0.1:5050>. No further SSH terminal output is expected with
+`-N`. Then, from a second server terminal:
 
-`make test-infrastructure` additionally checks that PostgreSQL has no published
-host port and MLflow is only exposed on loopback. It also removes and recreates
-the containers, keeping their volumes, and verifies that the logged data survives.
-Run it when changing the Docker setup; these additional checks do not run in
-regular CI.
+```bash
+sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:5000
+```
 
-Both integration commands use separate test resources and remove them after the test.
+Follow the [three-step Palladium guide](docs/components/mlflow/palladium-quickstart.md)
+for logs, UI checks and subsequent experiments. Tracking records and artifact
+copies persist on Palladium in `.mlflow/`; original result files also remain on the server.
+If connectivity is lost, [upload them later](docs/components/mlflow/recovery.md).
+
+To test this integration locally with a temporary MLflow server and fake adapters:
+
+```bash
+make test-mlflow-integration
+```
+
+No models or GPUs are used. [Legacy container commands](docs/setup/legacy-containers.md)
+are separate from this direct-server workflow.
 
 ## Repository structure
 
 ```text
-CDS_NLP_II/
-├── Makefile             # Setup, Docker and test commands
-├── compose.yaml         # App, MLflow and PostgreSQL services
-├── .env.example         # Template for local settings
-├── pyproject.toml       # Python package and dependencies
-├── uv.lock              # Locked dependency versions
-├── configs/             # Planned model and experiment settings
-├── data/                # Planned raw, processed and evaluation data
-├── experiments/         # Planned experiment definitions
-├── infra/docker/        # Dockerfiles and MLflow dependencies
-├── notebooks/           # Planned exploratory notebooks
-├── scripts/             # Standalone integration test runner
-├── src/nlp_project/     # Application code
-└── tests/integration/   # MLflow checks and pytest integration test
+configs/                  Pinned model configuration
+scripts/                  Smoke checks, Slurm jobs, pilot and connectivity tools
+src/nlp_project/          Data loading, adapters, pipeline, tracking and reporting
+tests/                    Local fake/mocked tests and opt-in server integrations
+docs/setup/               Installation and server validation
+docs/components/          Component overviews and reference guides
+zensical.toml             Documentation navigation
+pyproject.toml, uv.lock    Dependency groups and locked packages
 ```
 
-Empty planned directories may be missing after cloning. Your local `.env` and
-Python environment are not tracked by Git.
+See [contribution conventions](docs/CONTRIBUTION.md). Keep research inputs,
+generated environments, run outputs and server storage separate from source code.

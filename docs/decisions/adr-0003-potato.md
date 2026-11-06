@@ -116,7 +116,7 @@ Konkrete Festlegungen:
 ## Verwandt
 
 - Anforderungen: PER-07 (zwei unabhängige Reviews), PER-08 (Varianten sind keine eigenständigen Fragen)
-- Komponenten: [Variant Validation](../components/variant-validation.md)
+- Komponenten: [Variant Validation](../components/variant-validation/README.md)
 - Ersetzt: -
 - Ersetzt durch: -
 - Verwandte ADRs: -

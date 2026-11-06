@@ -69,4 +69,4 @@ Preparation of raw MapVerse records and answer parsing remain separate tasks.
 Perturbed questions use the separate [variant schema](question-variant-schema.md)
 and refer to their original through `original_question_id`.
 
-Requirements: [DAT-01 to DAT-04 and answer processing](../requirements/map-vqa-anforderungen.md).
+Requirements: [DAT-01 to DAT-04 and answer processing](../../requirements/README.md).

@@ -20,17 +20,17 @@ Diese Übersicht dient dem Projektstatus und dem Abgleich vor der Durchführung.
 
 | # | Thema | Domänenseite | Status |
 | --- | --- | --- | --- |
-| 1 | Stichprobenziehung | [Datenauswahl](data.md#offene-festlegungen) | offen |
-| 2 | Bildlizenzen | [Datenauswahl](data.md#offene-festlegungen) | offen, **blockierend** |
-| 3a | Annotation — Legendenbezug | [Datenauswahl](data.md#offene-festlegungen) | offen |
-| 3b | Annotation — Inversion / `n_inv` | [Perturbationen](perturbations.md#offene-festlegungen) | offen |
-| 4 | Zeichenrauschen | [Perturbationen](perturbations.md#offene-festlegungen) | offen |
-| 5 | Modellkonfiguration | [Modelle & Inferenz](inference.md#offene-festlegungen) | offen |
-| 6a | Normalisierung und Parsing | [Antwortverarbeitung](answer-processing.md#offene-festlegungen) | offen |
-| 6b | MapVerse-Metriken | [Metriken](metrics.md#offene-festlegungen) | offen |
-| 7 | Verblindete Prüfung | [Antwortverarbeitung](answer-processing.md#offene-festlegungen) | offen |
-| 8 | Leere Gruppen | [Metriken](metrics.md#offene-festlegungen) | offen |
-| 9 | Statistik | [Statistik](statistics.md#offene-festlegungen) | offen |
+| 1 | Stichprobenziehung | [Datenauswahl](data.md#offene-entscheidungen) | offen |
+| 2 | Bildlizenzen | [Datenauswahl](data.md#offene-entscheidungen) | offen, **blockierend** |
+| 3a | Annotation — Legendenbezug | [Datenauswahl](data.md#offene-entscheidungen) | offen |
+| 3b | Annotation — Inversion / `n_inv` | [Perturbationen](perturbations.md#offene-entscheidungen) | offen |
+| 4 | Zeichenrauschen | [Perturbationen](perturbations.md#offene-entscheidungen) | offen |
+| 5 | Modellkonfiguration | [Modelle & Inferenz](inference.md#offene-entscheidungen) | offen |
+| 6a | Normalisierung und Parsing | [Antwortverarbeitung](answer-processing.md#offene-entscheidungen) | offen |
+| 6b | MapVerse-Metriken | [Metriken](metrics.md#offene-entscheidungen) | offen |
+| 7 | Verblindete Prüfung | [Antwortverarbeitung](answer-processing.md#offene-entscheidungen) | offen |
+| 8 | Leere Gruppen | [Metriken](metrics.md#offene-entscheidungen) | offen |
+| 9 | Statistik | [Statistik](statistics.md#offene-entscheidungen) | offen |
 | 10 | Ablage | *(diese Seite — cross-cutting)* | offen |
 
 ## Ablage (cross-cutting)
