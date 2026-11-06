@@ -22,6 +22,7 @@ nav = [
       {"InternVL Adapter" = "components/internvl-adapter.md"},
       {"Inference Runner" = "components/model-runner.md"},
       {"Pipeline & CLI" = "components/pipeline-cli.md"},
+      {"Calibration & Runtime Pilot" = "components/pilot.md"},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/00-mlflow.md"},
         {"Local Server" = "components/mlflow/local-server.md"},

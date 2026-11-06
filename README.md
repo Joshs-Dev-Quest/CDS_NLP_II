@@ -7,6 +7,10 @@ Use `--dry-run` to validate an inference plan without loading models.
 See the [pipeline and CLI guide](docs/components/pipeline-cli.md) for model
 selection, paths, main-dataset checks, and result directories.
 
+Use the [calibration and runtime pilot](docs/components/pilot.md) to prepare
+representative inputs and long lists/rankings locally, then summarize later
+GPU measurements without rerunning inference.
+
 Model configuration and optional inference dependencies are prepared locally.
 See the [model configuration guide](docs/components/model-configuration.md)
 for pinned revisions, provisional settings, and validation still needed on the

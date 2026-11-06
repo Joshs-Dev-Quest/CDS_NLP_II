@@ -14,8 +14,9 @@ workflow. Inference is explicitly selected with `--mode`.
 | `main` | All final originals and variants | Complete sample, both models, calibrated token limit |
 
 Pilot mode executes the supplied inputs and records times/token counts. The
-calibration report and runtime extrapolation are separate work; running pilot
-mode alone does not prove the output limit is calibrated.
+calibration report and runtime extrapolation are provided by the
+[pilot script](pilot.md); running pilot mode alone does not prove the output
+limit is calibrated.
 
 ## Dry run
 
