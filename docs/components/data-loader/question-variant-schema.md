@@ -48,8 +48,9 @@ whitespace-only text and metadata belonging to another perturbation type raise
 `validate_unique_ids` checks variant ID uniqueness across prepared records.
 `group_variants_by_question` checks that each original question exists and
 groups its variants by ID (see [linking](csv-loading.md#linking-variants-to-originals)).
-Checking that paraphrase and noise reference answers match the original remains
-a separate task. Construction itself does not look up the original question.
+Main-mode pipeline preflight checks that paraphrase and noise reference answers
+match the original. Construction and ordinary loading do not perform that
+comparison; construction itself does not look up the original question.
 
 The full experiment requires three paraphrases and three noise variants per
 original (one per noise operation), plus one inversion per eligible original.
@@ -62,4 +63,4 @@ Variant generation, edit-position provenance, independent review records,
 cross-record validation and evaluation are separate tasks. The schema
 represents the prepared variants; it does not establish that they have passed review.
 
-Requirements: [PER-01 to PER-08](../requirements/map-vqa-anforderungen.md).
+Requirements: [PER-01 to PER-08](../../requirements/map-vqa-anforderungen.md).

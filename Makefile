@@ -1,4 +1,5 @@
 .DEFAULT_GOAL := help
+MLFLOW_PORT ?= 5000
 
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
@@ -13,7 +14,7 @@ else
   RUN_CMD = .venv/bin/python -m
 endif
 
-.PHONY: help setup env-setup sync export_req doc doctor up run status logs down lint format test test-integration test-infrastructure
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration
 
 help:
 	@printf '%s\n' \
@@ -25,6 +26,7 @@ help:
 		'  sync              Sync dependencies from the lockfile' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
+		'  mlflow            Start local MLflow server (MLFLOW_PORT=5000 by default)' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
 		'  run               Build and run the app once, starting required services' \
@@ -33,7 +35,8 @@ help:
 		'  down              Remove containers while keeping persistent volumes' \
 		'  lint              Check Python code with Ruff without changing files' \
 		'  format            Format Python code with Ruff' \
-		'  test              Run pytest, skipping Docker integration tests' \
+		'  test              Run pytest, skipping server integration tests' \
+		'  test-mlflow-integration  Test tracking with temporary local MLflow and fake adapters' \
 		'  test-integration  Run MLflow integration tests with isolated test resources' \
 		'  test-infrastructure  Also check Docker ports and data persistence' \
 		'  review-server     Start the potato review service-server. Default: http://localhost:8001'
@@ -66,6 +69,9 @@ export_req:
 	uv export --locked --no-default-groups --group docs --no-emit-project --format requirements-txt -o requirements-docs.txt
 	@printf '%s\n' 'Exported requirements.txt, requirements-dev.txt, requirements-docs.txt'
 
+mlflow:
+	MLFLOW_PORT="$(MLFLOW_PORT)" bash scripts/start_mlflow.sh
+
 doctor:
 	@sh scripts/doctor.sh
 
@@ -95,6 +101,9 @@ test:
 
 test-integration:
 	$(RUN_CMD) pytest --run-integration -s
+
+test-mlflow-integration:
+	UV_PROJECT_ENVIRONMENT=.venv-mlflow-test uv run --locked --group tracking-server pytest --run-mlflow-integration tests/integration/test_mlflow.py -v
 
 test-infrastructure:
 	$(RUN_CMD) pytest --run-infrastructure -s
