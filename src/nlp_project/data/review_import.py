@@ -51,6 +51,54 @@ def _indexed(records, key):
     return indexed
 
 
+def _load_variant_metadata(path):
+    """Allow omitted trailing annotations, never omitted lookup metadata.
+
+    Source exports can omit empty edit-position/reviewer cells at the end of
+    a row. Those cells are not used for inference. Keep the general dataset CSV
+    reader strict; this tolerance applies only to the source metadata lookup.
+    """
+    source = Path(path)
+    fields = (
+        "variant_id",
+        "original_question_id",
+        "perturbation_type",
+        "noise_operation",
+        "inverse_relation",
+    )
+    with source.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream, strict=True)
+        try:
+            columns = reader.fieldnames
+            if (
+                not columns
+                or any(not name.strip() for name in columns)
+                or len(columns) != len(set(columns))
+            ):
+                raise ValueError(f"{source}: invalid or duplicate CSV headers")
+            if not set(fields[:3]) <= set(columns):
+                raise ValueError(f"{source}: missing variant metadata columns")
+            records = []
+            for row in reader:
+                if None in row:
+                    raise ValueError(
+                        f"{source}: line {reader.line_num}: extra CSV cells"
+                    )
+                missing = [
+                    field for field in fields if field in columns and row[field] is None
+                ]
+                if missing:
+                    raise ValueError(
+                        f"{source}: line {reader.line_num}: missing metadata cells: {', '.join(missing)}"
+                    )
+                records.append({field: row.get(field, "") for field in fields})
+        except csv.Error as error:
+            raise ValueError(
+                f"{source}: line {reader.line_num}: invalid CSV: {error}"
+            ) from error
+    return records
+
+
 def import_reviews(
     *,
     resolved_csv,
@@ -62,7 +110,7 @@ def import_reviews(
     approved_only=False,
 ):
     originals = _indexed(load_csv_records(originals_csv), "question_id")
-    variants = _indexed(load_csv_records(variants_csv), "variant_id")
+    variants = _indexed(_load_variant_metadata(variants_csv), "variant_id")
     reviews = load_csv_records(resolved_csv)
     _indexed(reviews, "variant_id")
     excluded = set()

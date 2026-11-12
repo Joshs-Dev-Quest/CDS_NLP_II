@@ -35,6 +35,10 @@ from the source metadata files above; use `--originals-csv` and `--variants-csv`
 to select other paths. Legend values `0/1` are converted to `false/true`.
 Unknown source IDs, conflicting repeated original metadata, invalid field values
 and missing image paths are reported. Source files remain unchanged.
+The source variant-metadata CSV may omit unused trailing annotations such as
+`source_word_index`, `character_index`, and `original_word`. Required lookup
+metadata must still be present; extra cells and malformed headers are rejected.
+The reviewed input and generated pipeline CSVs retain strict CSV validation.
 
 The new directory contains `original_questions.csv`, `question_variants.csv`
 and `import-report.json`. Its `input_variant_count` and `variant_count` show

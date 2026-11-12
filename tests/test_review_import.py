@@ -222,3 +222,66 @@ def test_cli_conversion_creates_loader_compatible_files(exports, tmp_path):
         files["images"],
     )
     assert len(dataset.questions) == 2
+
+
+def test_source_variant_may_omit_unused_trailing_cells(exports, tmp_path):
+    files, _, _ = exports
+    variants = load_csv_records(files["variants"])
+    fields = [
+        "variant_id",
+        "original_question_id",
+        "question",
+        "reference_answer",
+        "perturbation_type",
+        "noise_operation",
+        "inverse_relation",
+    ]
+    import csv
+
+    with files["variants"].open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(
+            fields + ["source_word_index", "character_index", "original_word"]
+        )
+        for variant in variants:
+            # This reproduces the short final source row; metadata stays intact.
+            writer.writerow([variant.get(field, "") for field in fields])
+    original_bytes = files["variants"].read_bytes()
+    report = convert(exports, tmp_path)
+    assert report["variant_count"] == len(variants)
+    assert files["variants"].read_bytes() == original_bytes
+    assert len(load_csv_records(tmp_path / "out/question_variants.csv")) == len(
+        variants
+    )
+
+
+@pytest.mark.parametrize(
+    "problem", ["missing_metadata", "extra_cells", "duplicate_header"]
+)
+def test_source_metadata_corruption_is_still_rejected(exports, tmp_path, problem):
+    files, _, _ = exports
+    import csv
+
+    fields = [
+        "variant_id",
+        "original_question_id",
+        "perturbation_type",
+        "noise_operation",
+        "inverse_relation",
+    ]
+    with files["variants"].open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(
+            fields + (["variant_id"] if problem == "duplicate_header" else [])
+        )
+        row = ["example", "q1", "paraphrase", "", ""]
+        writer.writerow(
+            row[:-1]
+            if problem == "missing_metadata"
+            else row + ["extra"]
+            if problem == "extra_cells"
+            else row
+        )
+    with pytest.raises(ValueError):
+        convert(exports, tmp_path)
+    assert not (tmp_path / "out").exists()
