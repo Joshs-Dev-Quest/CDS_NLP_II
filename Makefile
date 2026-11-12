@@ -7,6 +7,8 @@ REVIEW_IMAGE_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/data/imgs
 REVIEW_OUTPUT_DIR ?= data/processed/prepared-test
 REVIEW_ORIGINALS_CSV ?= data/original_questions.csv
 REVIEW_VARIANTS_CSV ?= data/variant_questions.csv
+EXPERIMENT_NAME ?= map-vqa-test
+EXPERIMENT_TRACKING_URI ?= http://127.0.0.1:$(MLFLOW_PORT)
 
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
@@ -23,7 +25,7 @@ else
   PYTHON_CMD = .venv/bin/python
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment
 
 help:
 	@printf '%s\n' \
@@ -34,6 +36,7 @@ help:
 		'  env-setup         Create .env from .env.example if it does not exist' \
 		'  sync              Sync dependencies from the lockfile' \
 		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
+		'  sbatch-experiment Submit both models with converted data and MLflow tracking' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  mlflow            Start local MLflow server (MLFLOW_PORT=5000 by default)' \
@@ -79,6 +82,14 @@ convert-data:
 		--variants-csv "$(REVIEW_VARIANTS_CSV)" \
 		--image-dir "$(REVIEW_IMAGE_DIR)" \
 		--output-dir "$(REVIEW_OUTPUT_DIR)"
+
+sbatch-experiment:
+	sbatch scripts/run_experiment.sh \
+		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
+		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv" \
+		--image-dir "$(REVIEW_IMAGE_DIR)" \
+		--tracking-uri "$(EXPERIMENT_TRACKING_URI)" \
+		--experiment-name "$(EXPERIMENT_NAME)"
 
 export_req:
 	@command -v uv >/dev/null || (printf '%s\n' 'uv is required to export requirements files.'; exit 1)

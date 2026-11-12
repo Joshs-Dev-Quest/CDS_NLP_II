@@ -63,12 +63,15 @@ uv run --locked python -m nlp_project --mode pilot --dry-run \
 For the test, submit a tracked pilot:
 
 ```bash
-sbatch scripts/run_experiment.sh \
-  --questions-csv data/processed/prepared-test/original_questions.csv \
-  --variants-csv data/processed/prepared-test/question_variants.csv \
-  --image-dir ~/../../scratch/NLP-MapVerse/data/imgs \
-  --tracking-uri http://127.0.0.1:5000 --experiment-name map-vqa-reviewed
+make sbatch-experiment
 ```
+
+The target uses the same `REVIEW_OUTPUT_DIR` and `REVIEW_IMAGE_DIR` as conversion,
+both models, and the script's default pilot mode. `EXPERIMENT_NAME` defaults to
+`map-vqa-test`; `EXPERIMENT_TRACKING_URI` defaults to
+`http://127.0.0.1:$(MLFLOW_PORT)` (port 5000). These values are defined centrally
+in the Makefile. Output remains `runs/pilot-<job-id>/`. The target submits a job;
+it does not rerun conversion or start the tracking server.
 
 MLflow must be running and reachable from the allocated node. Pilot mode runs
 all supplied inputs; it does not automatically subsample or certify calibration.
