@@ -15,6 +15,7 @@ import pytest
 
 from test_dataset_loading import dataset_files as dataset_files
 from nlp_project.evaluation.original_accuracy import evaluate_original_accuracy
+from nlp_project.evaluation.metrics import evaluate_metrics
 from nlp_project.models.config import load_model_config
 from nlp_project.models.contracts import ModelOutput
 from nlp_project.pipeline import run_experiment
@@ -303,6 +304,30 @@ def test_pipeline_tracking_and_artifact_roundtrip(
             Path(downloaded).read_bytes()
             == (evaluation_path / "metrics.json").read_bytes()
         )
+    for _ in range(2):
+        metrics = evaluate_metrics(
+            run_dir=output,
+            questions_csv=dataset_files["questions"],
+            variants_csv=dataset_files["variants"],
+            log_mlflow=True,
+            tracking_uri=uri,
+        )
+        assert metrics["tracking"]["status"] == "complete", metrics
+    with network_policy(5):
+        for child_id in metadata["tracking"]["child_run_ids"].values():
+            child = client.get_run(child_id)
+            assert child.data.metrics["paraphrase_invariance_rate"] == 0
+            assert child.data.metrics["paraphrase_group_count"] == 2
+            assert child.data.metrics["inverse_pair_count"] == 0
+            assert child.data.metrics["exact_match_count"] == 4
+        evaluation_path = Path(metrics["output_dir"])
+        artifact = f"evaluation/metrics/{evaluation_path.name}/answers.jsonl"
+        downloaded = client.download_artifacts(parent_id, artifact, str(tmp_path))
+        assert (
+            Path(downloaded).read_bytes()
+            == (evaluation_path / "answers.jsonl").read_bytes()
+        )
+        assert len(client.search_runs([parent.info.experiment_id])) == 3
     assert calls == inference_calls
     assert (config.qwen.model_id, "close") in calls
     assert ((config.internvl.model_id, "close") in calls) == (scenario != "interrupted")

@@ -14,7 +14,7 @@
 | [Pipeline & Results](../components/pipeline/README.md) | MOD-03 – MOD-07, ANT-07 | CLI, Ablage und Pilot-Berichte implementiert; reale Kalibrierung ausstehend |
 | [MLflow](../components/mlflow/README.md) | technische Umsetzung | implementiert; mit Fake-Adaptern gegen lokalen Server getestet |
 | Manual Adjudication | ANT-06, ANT-07 | geplant |
-| [Evaluation / Scoring](evaluation/README.md) | ANT-01 – ANT-05, MET-01 – MET-04, MET-06 | Original Accuracy als normalisierter Exact Match implementiert; weitere Antwortverarbeitung und Metriken geplant |
+| [Evaluation / Scoring](evaluation/README.md) | ANT-01 – ANT-05, MET-01 – MET-04, MET-06 | Original Accuracy, Robustheit und Formatmetriken implementiert; manuelle Adjudikation und Untergruppenstatistik ausstehend |
 | Statistics | STA-01 – STA-05 | geplant |
 | Figures & Report | MET-05, Section 8 | geplant |
 

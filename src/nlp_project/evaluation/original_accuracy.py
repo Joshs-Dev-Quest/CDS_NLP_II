@@ -226,7 +226,15 @@ def evaluate_original_accuracy(
     return {"output_dir": str(output), "models": summaries, "tracking": tracking}
 
 
-def _log_evaluation(run_dir, output, report, tracking_uri):
+def _log_evaluation(
+    run_dir,
+    output,
+    report,
+    tracking_uri,
+    *,
+    namespace="original_accuracy",
+    artifacts=("metrics.json", "originals.jsonl"),
+):
     """Recover base IDs if necessary, then append metrics without rerunning models."""
     try:
         uploaded = upload_results(run_dir, tracking_uri=tracking_uri)
@@ -252,29 +260,31 @@ def _log_evaluation(run_dir, output, report, tracking_uri):
                 run_id = state["child_run_ids"][model["model_id"]]
                 client.set_tag(
                     run_id,
-                    "original_accuracy_comparison",
-                    COMPARISON_VERSION,
+                    f"{namespace}_comparison",
+                    report["comparison"],
                     synchronous=True,
                 )
                 client.set_tag(
                     run_id,
-                    "original_accuracy_evaluation_sha256",
+                    f"{namespace}_evaluation_sha256",
                     report["evaluation_sha256"],
                     synchronous=True,
                 )
-                for metric in METRICS:
+                for metric in (
+                    METRICS
+                    if namespace == "original_accuracy"
+                    else [key for key in model if key != "model_id"]
+                ):
                     client.log_metric(
                         run_id,
                         metric,
-                        model[metric],
+                        model[metric] if model[metric] is not None else float("nan"),
                         timestamp=timestamp,
                         step=0,
                         synchronous=True,
                     )
-            artifact_path = (
-                f"evaluation/original_accuracy/{report['evaluation_sha256']}"
-            )
-            for name in ("metrics.json", "originals.jsonl"):
+            artifact_path = f"evaluation/{namespace}/{report['evaluation_sha256']}"
+            for name in artifacts:
                 client.log_artifact(
                     state["parent_run_id"],
                     str(output / name),

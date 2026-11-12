@@ -1,5 +1,9 @@
 # Original Accuracy
 
+Für alle Metriken mit strukturierter Listen-/Rankingbewertung verwende
+[make evaluate](metrics.md). Diese Seite beschreibt die weiterhin verfügbare
+Einzelauswertung v1.
+
 `original_accuracy` ist der Anteil korrekter Originalantworten gegenüber der
 Referenz, separat pro Modell:
 

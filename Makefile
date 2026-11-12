@@ -40,6 +40,8 @@ help:
 		'  sync              Sync dependencies from the lockfile' \
 		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
 		'  sbatch-experiment Submit both models with converted data and MLflow tracking' \
+		'  evaluate          Evaluate all metrics and log to MLflow (RUN_DIR=...)' \
+		'  evaluate-local    Evaluate all metrics without MLflow (RUN_DIR=...)' \
 		'  original-accuracy Evaluate saved originals and log to MLflow (RUN_DIR=...)' \
 		'  original-accuracy-local Evaluate saved originals locally without MLflow (RUN_DIR=...)' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
@@ -160,3 +162,17 @@ doc:
 
 review-server:
 	@./tools/potato-review/start.sh
+
+.PHONY: evaluate evaluate-local
+evaluate:
+	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
+	$(TRACKING_PYTHON_CMD) scripts/evaluate_metrics.py --run-dir "$(RUN_DIR)" \
+		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
+		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv" \
+		--log-mlflow --tracking-uri "$(EXPERIMENT_TRACKING_URI)"
+
+evaluate-local:
+	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
+	$(PYTHON_CMD) scripts/evaluate_metrics.py --run-dir "$(RUN_DIR)" \
+		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
+		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv"
