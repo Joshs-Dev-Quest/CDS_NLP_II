@@ -1,4 +1,4 @@
-"""Import approved resolved-review rows; validate local files without models."""
+"""Convert an export into original/variant CSVs; keep all rows by default."""
 
 import argparse
 import json
@@ -17,6 +17,11 @@ def main(argv=None):
         "--variants-csv", type=Path, default=Path("data/variant_questions.csv")
     )
     parser.add_argument("--exclude-originals-csv", type=Path)
+    parser.add_argument(
+        "--approved-only",
+        action="store_true",
+        help="Optionally keep only pipeline_ready=true and final_label=true",
+    )
     parser.add_argument("--image-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)

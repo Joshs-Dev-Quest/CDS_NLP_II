@@ -1,4 +1,4 @@
-"""Convert resolved review exports into validated inference CSVs."""
+"""Convert export rows into inference CSVs without filtering unless requested."""
 
 import csv
 import json
@@ -59,6 +59,7 @@ def import_reviews(
     image_dir,
     output_dir,
     exclude_originals_csv=None,
+    approved_only=False,
 ):
     originals = _indexed(load_csv_records(originals_csv), "question_id")
     variants = _indexed(load_csv_records(variants_csv), "variant_id")
@@ -72,13 +73,15 @@ def import_reviews(
     selected_originals = {}
     selected_variants = []
     skipped_unapproved = skipped_excluded = 0
+    approved_count = 0
     for review in reviews:
-        ready = _boolean(review["pipeline_ready"], "pipeline_ready")
-        label = review["final_label"].strip()
-        accepted = _boolean(label, "final_label") if label else False
-        if not ready or not accepted:
-            skipped_unapproved += 1
-            continue
+        if approved_only:
+            ready = _boolean(review["pipeline_ready"], "pipeline_ready")
+            label = review["final_label"].strip()
+            accepted = _boolean(label, "final_label") if label else False
+            if not ready or not accepted:
+                skipped_unapproved += 1
+                continue
         original_id = review["original_question_id"]
         if original_id in excluded:
             skipped_excluded += 1
@@ -94,25 +97,28 @@ def import_reviews(
             or variant["perturbation_type"] != review["perturbation_type"]
         ):
             raise ValueError(f"review/source identity mismatch: {review['variant_id']}")
-        if (
-            review["original_question"] != original["question"]
-            or review["original_reference_answer"] != original["reference_answer"]
-        ):
-            raise ValueError(
-                f"review/source original text differs: {original_id}; reconcile before importing"
-            )
-        for field in ("map_id", "map_type", "image_path"):
-            if review[field] != original[field]:
-                raise ValueError(f"review/source {field} differs: {original_id}")
         row = {key: original[key] for key in ORIGINAL_FIELDS}
-        # Preserve reviewed annotations rather than reverting to older source values.
-        row["reasoning_classes"] = review["reasoning_classes"]
+        # The supplied export is authoritative for its texts and annotations.
+        row.update(
+            {
+                key: review[key]
+                for key in ("map_id", "map_type", "image_path", "reasoning_classes")
+            }
+        )
+        row["question"] = review["original_question"]
+        row["reference_answer"] = review["original_reference_answer"]
+        if review.get("answer_type", "").strip():
+            row["answer_type"] = review["answer_type"]
         row["requires_legend"] = str(
             _boolean(review["requires_legend"], "requires_legend")
         ).lower()
         if original_id in selected_originals and row != selected_originals[original_id]:
             raise ValueError(f"conflicting reviewed original metadata: {original_id}")
         selected_originals[original_id] = row
+        approved_count += int(
+            review.get("pipeline_ready", "").strip().lower() in {"true", "1"}
+            and review.get("final_label", "").strip().lower() in {"true", "1"}
+        )
         selected_variants.append(
             {
                 "variant_id": review["variant_id"],
@@ -125,7 +131,7 @@ def import_reviews(
             }
         )
     if not selected_variants:
-        raise ValueError("no approved variants remain after filtering")
+        raise ValueError("no variants remain for conversion")
     # Retain source original order; review order is retained within variant groups.
     original_rows = [
         selected_originals[key] for key in originals if key in selected_originals
@@ -135,16 +141,6 @@ def import_reviews(
     group_variants_by_question(parsed_originals, parsed_variants)
     for original in parsed_originals:
         resolve_image_path(original.image_path, image_dir)
-    by_id = {q.question_id: q for q in parsed_originals}
-    for variant in parsed_variants:
-        if (
-            variant.perturbation_type != "inverse_relation"
-            and variant.reference_answer
-            != by_id[variant.original_question_id].reference_answer
-        ):
-            raise ValueError(
-                f"non-inversion reference differs from original: {variant.variant_id}"
-            )
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=False)
     for name, rows, fields in (
@@ -157,7 +153,10 @@ def import_reviews(
             writer.writerows(rows)
     report = {
         "original_count": len(original_rows),
-        "approved_variant_count": len(selected_variants),
+        "input_variant_count": len(reviews),
+        "variant_count": len(selected_variants),
+        "approved_variant_count": approved_count,
+        "approved_only": approved_only,
         "skipped_unapproved": skipped_unapproved,
         "skipped_excluded_variants": skipped_excluded,
         "excluded_original_ids": sorted(excluded),
@@ -166,7 +165,7 @@ def import_reviews(
             "originals": str(Path(originals_csv).resolve()),
             "variants": str(Path(variants_csv).resolve()),
         },
-        "note": "Review flags are trusted export decisions. Main completeness and calibration are separate checks.",
+        "note": "All supplied rows are retained unless filtering/exclusions are explicitly requested. Metadata lookup and input-format validation do not certify research completeness.",
     }
     (output / "import-report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"

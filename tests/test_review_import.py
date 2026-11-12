@@ -1,6 +1,9 @@
 """Review export conversion never loads models or decodes images."""
 
 import json
+from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -75,7 +78,7 @@ def test_unapproved_rows_and_flagged_originals_are_excluded(exports, tmp_path):
     _, path, reviews = exports
     reviews[0]["pipeline_ready"] = "False"
     write_csv(path, reviews, reviews[0].keys())
-    report = convert(exports, tmp_path)
+    report = convert(exports, tmp_path, approved_only=True)
     assert report["original_count"] == 1
     assert report["skipped_unapproved"] == 1
     reviews[0]["pipeline_ready"] = "True"
@@ -105,16 +108,14 @@ def test_both_approval_flags_are_required(exports, tmp_path, field, value):
     _, path, reviews = exports
     reviews[0][field] = value
     write_csv(path, reviews, reviews[0].keys())
-    assert convert(exports, tmp_path)["approved_variant_count"] == 1
+    assert convert(exports, tmp_path, approved_only=True)["approved_variant_count"] == 1
 
 
 @pytest.mark.parametrize(
     "field,value",
     [
-        ("pipeline_ready", "maybe"),
         ("variant_id", "unknown"),
-        ("original_question", "Other text"),
-        ("map_id", "Other map"),
+        ("image_path", "missing.png"),
         ("perturbation_type", "character_noise"),
         ("requires_legend", "maybe"),
     ],
@@ -123,7 +124,7 @@ def test_invalid_exports_fail_before_writing(exports, tmp_path, field, value):
     _, path, reviews = exports
     reviews[0][field] = value
     write_csv(path, reviews, reviews[0].keys())
-    with pytest.raises((ValueError, KeyError)):
+    with pytest.raises((ValueError, KeyError, FileNotFoundError)):
         convert(exports, tmp_path)
     assert not (tmp_path / "out").exists()
 
@@ -148,3 +149,76 @@ def test_operation_metadata_is_restored_from_source(
     convert(exports, tmp_path)
     result = load_csv_records(tmp_path / "out/question_variants.csv")
     assert result[0][field] == value
+
+
+def test_default_keeps_all_rows_regardless_of_review_flags(exports, tmp_path):
+    _, path, reviews = exports
+    reviews[0]["pipeline_ready"] = "False"
+    reviews[0]["final_label"] = "false"
+    reviews[1]["pipeline_ready"] = ""
+    reviews[1]["final_label"] = ""
+    write_csv(path, reviews, reviews[0].keys())
+    report = convert(exports, tmp_path)
+    assert report["input_variant_count"] == report["variant_count"] == 2
+    assert report["approved_variant_count"] == 0
+    assert report["skipped_unapproved"] == 0
+    assert report["approved_only"] is False
+    result = load_csv_records(tmp_path / "out/question_variants.csv")
+    assert [row["variant_id"] for row in result] == [
+        row["variant_id"] for row in reviews
+    ]
+
+
+def test_export_original_text_and_references_are_preserved(exports, tmp_path):
+    _, path, reviews = exports
+    reviews[0]["original_question"] = "Corrected original question?"
+    reviews[0]["original_reference_answer"] = "Corrected original reference"
+    reviews[0]["reference_answer"] = "Variant reference as supplied"
+    write_csv(path, reviews, reviews[0].keys())
+    convert(exports, tmp_path)
+    original = load_csv_records(tmp_path / "out/original_questions.csv")[0]
+    variant = load_csv_records(tmp_path / "out/question_variants.csv")[0]
+    assert original["question"] == "Corrected original question?"
+    assert original["reference_answer"] == "Corrected original reference"
+    assert variant["reference_answer"] == "Variant reference as supplied"
+
+
+def test_invalid_approval_flag_is_checked_only_for_requested_filter(exports, tmp_path):
+    _, path, reviews = exports
+    reviews[0]["pipeline_ready"] = "maybe"
+    write_csv(path, reviews, reviews[0].keys())
+    with pytest.raises(ValueError, match="pipeline_ready"):
+        convert(exports, tmp_path, approved_only=True)
+
+
+def test_cli_conversion_creates_loader_compatible_files(exports, tmp_path):
+    files, path, reviews = exports
+    script = Path(__file__).resolve().parents[1] / "scripts/import_reviewed.py"
+    output = tmp_path / "cli-output"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--resolved-csv",
+            str(path),
+            "--originals-csv",
+            str(files["questions"]),
+            "--variants-csv",
+            str(files["variants"]),
+            "--image-dir",
+            str(files["images"]),
+            "--output-dir",
+            str(output),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["variant_count"] == len(reviews)
+    dataset = load_dataset(
+        output / "original_questions.csv",
+        output / "question_variants.csv",
+        files["images"],
+    )
+    assert len(dataset.questions) == 2
