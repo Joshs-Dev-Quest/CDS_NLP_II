@@ -34,6 +34,7 @@ nav = [
       {"Data Loader" = [
         {"Übersicht" = "components/data-loader/README.md"},
         {"CSV Loading" = "components/data-loader/csv-loading.md"},
+        {"Review Export Import" = "components/data-loader/review-import.md"},
         {"Original Question Schema" = "components/data-loader/original-question-schema.md"},
         {"Question Variations Schema" = "components/data-loader/question-variant-schema.md"}
       ]},
