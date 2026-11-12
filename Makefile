@@ -9,6 +9,7 @@ REVIEW_ORIGINALS_CSV ?= data/original_questions.csv
 REVIEW_VARIANTS_CSV ?= data/variant_questions.csv
 EXPERIMENT_NAME ?= map-vqa-test
 EXPERIMENT_TRACKING_URI ?= http://127.0.0.1:$(MLFLOW_PORT)
+RUN_DIR ?=
 
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
@@ -18,14 +19,16 @@ ifdef UV
   SYNC_CMD = uv sync --locked
   RUN_CMD = uv run --locked
   PYTHON_CMD = uv run --locked python
+  TRACKING_PYTHON_CMD = uv run --locked --group tracking python
 else
   UV_CMD =
   SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --group dev
   RUN_CMD = .venv/bin/python -m
   PYTHON_CMD = .venv/bin/python
+  TRACKING_PYTHON_CMD = .venv/bin/python
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local
 
 help:
 	@printf '%s\n' \
@@ -37,6 +40,8 @@ help:
 		'  sync              Sync dependencies from the lockfile' \
 		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
 		'  sbatch-experiment Submit both models with converted data and MLflow tracking' \
+		'  original-accuracy Evaluate saved originals and log to MLflow (RUN_DIR=...)' \
+		'  original-accuracy-local Evaluate saved originals locally without MLflow (RUN_DIR=...)' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  mlflow            Start local MLflow server (MLFLOW_PORT=5000 by default)' \
@@ -90,6 +95,19 @@ sbatch-experiment:
 		--image-dir "$(REVIEW_IMAGE_DIR)" \
 		--tracking-uri "$(EXPERIMENT_TRACKING_URI)" \
 		--experiment-name "$(EXPERIMENT_NAME)"
+
+original-accuracy:
+	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
+	$(TRACKING_PYTHON_CMD) scripts/evaluate_original_accuracy.py \
+		--run-dir "$(RUN_DIR)" \
+		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
+		--log-mlflow --tracking-uri "$(EXPERIMENT_TRACKING_URI)"
+
+original-accuracy-local:
+	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
+	$(PYTHON_CMD) scripts/evaluate_original_accuracy.py \
+		--run-dir "$(RUN_DIR)" \
+		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv"
 
 export_req:
 	@command -v uv >/dev/null || (printf '%s\n' 'uv is required to export requirements files.'; exit 1)

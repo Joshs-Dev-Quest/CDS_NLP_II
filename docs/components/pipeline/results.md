@@ -182,7 +182,9 @@ Missing answers remain rows with their raw text. A load exception creates an
 error row for every affected input. Fatal interruption can leave fewer rows;
 an absent row is not a successful answer. Map type, answer type, reasoning,
 legend annotation and references remain in prepared data, joined by IDs for
-evaluation. Results do not yet contain normalized answers or research scores.
+evaluation. Raw results do not contain normalized answers or research scores.
+[Original Accuracy](../evaluation/original-accuracy.md) can be calculated
+afterwards into separate evaluation files and logged to MLflow.
 
 ## Metadata and configuration reference
 

@@ -14,6 +14,7 @@ from urllib.request import ProxyHandler, build_opener
 import pytest
 
 from test_dataset_loading import dataset_files as dataset_files
+from nlp_project.evaluation.original_accuracy import evaluate_original_accuracy
 from nlp_project.models.config import load_model_config
 from nlp_project.models.contracts import ModelOutput
 from nlp_project.pipeline import run_experiment
@@ -274,5 +275,34 @@ def test_pipeline_tracking_and_artifact_roundtrip(
         assert upload_results(output)["status"] == "uploaded"
         assert upload_results(output)["status"] == "already_uploaded"
         assert len(client.search_runs([parent.info.experiment_id])) == 3
+    # Score saved outputs through actual HTTP calls, without another inference.
+    inference_calls = list(calls)
+    for _ in range(2):
+        evaluation = evaluate_original_accuracy(
+            run_dir=output,
+            questions_csv=dataset_files["questions"],
+            log_mlflow=True,
+            tracking_uri=uri,
+        )
+        assert evaluation["tracking"]["status"] == "complete", evaluation
+    with network_policy(5):
+        for child_id in metadata["tracking"]["child_run_ids"].values():
+            child = client.get_run(child_id)
+            assert child.data.metrics["original_accuracy"] == 0.0
+            assert child.data.metrics["original_count"] == 2
+            assert (
+                child.data.tags["original_accuracy_comparison"]
+                == "normalized-exact-match-v1"
+            )
+        assert client.get_run(parent_id).info.status == parent.info.status
+        assert len(client.search_runs([parent.info.experiment_id])) == 3
+        evaluation_path = Path(evaluation["output_dir"])
+        artifact = f"evaluation/original_accuracy/{evaluation_path.name}/metrics.json"
+        downloaded = client.download_artifacts(parent_id, artifact, str(tmp_path))
+        assert (
+            Path(downloaded).read_bytes()
+            == (evaluation_path / "metrics.json").read_bytes()
+        )
+    assert calls == inference_calls
     assert (config.qwen.model_id, "close") in calls
     assert ((config.internvl.model_id, "close") in calls) == (scenario != "interrupted")

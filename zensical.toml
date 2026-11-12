@@ -55,6 +55,10 @@ nav = [
         {"Runner & Output Format" = "components/pipeline/results.md"},
         {"Calibration & Runtime Pilot" = "components/pipeline/pilot.md"}
       ]},
+      {"Evaluation" = [
+        {"Übersicht" = "components/evaluation/README.md"},
+        {"Original Accuracy" = "components/evaluation/original-accuracy.md"}
+      ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/README.md"},
         {"Palladium Quick Start" = "components/mlflow/palladium-quickstart.md"},
