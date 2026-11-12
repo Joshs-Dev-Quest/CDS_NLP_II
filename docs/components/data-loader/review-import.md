@@ -8,11 +8,22 @@ joins stable IDs to `data/original_questions.csv` (answer type) and
 From the server repository root:
 
 ```bash
-uv run --locked python scripts/import_reviewed.py \
-  --resolved-csv ~/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv \
-  --image-dir ~/../../scratch/NLP-MapVerse/data/imgs \
-  --output-dir ~/../../scratch/NLP-MapVerse/transfer/prepared-test
+make convert-data
 ```
+
+The Makefile defines the defaults centrally:
+
+| Variable | Default |
+| --- | --- |
+| `REVIEW_CSV` | `$(HOME)/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv` |
+| `REVIEW_IMAGE_DIR` | `$(HOME)/../../scratch/NLP-MapVerse/data/imgs` |
+| `REVIEW_OUTPUT_DIR` | `$(HOME)/../../scratch/NLP-MapVerse/transfer/prepared-test` |
+| `REVIEW_ORIGINALS_CSV` | `data/original_questions.csv` |
+| `REVIEW_VARIANTS_CSV` | `data/variant_questions.csv` |
+
+Change these values in the Makefile if your paths change. They can also be
+overridden for a single invocation, for example
+`make convert-data REVIEW_OUTPUT_DIR=/path/to/new-output`.
 
 By default **all supplied rows are retained**, regardless of review flags.
 Original questions are deduplicated by `original_question_id`; every variant

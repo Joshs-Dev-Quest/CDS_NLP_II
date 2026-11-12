@@ -1,6 +1,13 @@
 .DEFAULT_GOAL := help
 MLFLOW_PORT ?= 5000
 
+# Review export conversion paths on Palladium.
+REVIEW_CSV ?= $(HOME)/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv
+REVIEW_IMAGE_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/data/imgs
+REVIEW_OUTPUT_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/transfer/prepared-test
+REVIEW_ORIGINALS_CSV ?= data/original_questions.csv
+REVIEW_VARIANTS_CSV ?= data/variant_questions.csv
+
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
 UV := $(shell command -v uv 2>/dev/null)
@@ -8,13 +15,15 @@ ifdef UV
   UV_CMD = uv
   SYNC_CMD = uv sync --locked
   RUN_CMD = uv run --locked
+  PYTHON_CMD = uv run --locked python
 else
   UV_CMD =
   SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --group dev
   RUN_CMD = .venv/bin/python -m
+  PYTHON_CMD = .venv/bin/python
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data
 
 help:
 	@printf '%s\n' \
@@ -24,6 +33,7 @@ help:
 		'  setup             Bootstrap the environment (uv or venv)' \
 		'  env-setup         Create .env from .env.example if it does not exist' \
 		'  sync              Sync dependencies from the lockfile' \
+		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  mlflow            Start local MLflow server (MLFLOW_PORT=5000 by default)' \
@@ -61,6 +71,14 @@ env-setup:
 
 sync:
 	${SYNC_CMD}
+
+convert-data:
+	$(PYTHON_CMD) scripts/import_reviewed.py \
+		--resolved-csv "$(REVIEW_CSV)" \
+		--originals-csv "$(REVIEW_ORIGINALS_CSV)" \
+		--variants-csv "$(REVIEW_VARIANTS_CSV)" \
+		--image-dir "$(REVIEW_IMAGE_DIR)" \
+		--output-dir "$(REVIEW_OUTPUT_DIR)"
 
 export_req:
 	@command -v uv >/dev/null || (printf '%s\n' 'uv is required to export requirements files.'; exit 1)
