@@ -11,13 +11,15 @@ From the server repository root:
 make convert-data
 ```
 
+Inputs stay in the shared Scratch directory. Output defaults to the repository
+so conversion does not require write permission in the shared transfer directory.
 The Makefile defines the defaults centrally:
 
 | Variable | Default |
 | --- | --- |
 | `REVIEW_CSV` | `$(HOME)/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv` |
 | `REVIEW_IMAGE_DIR` | `$(HOME)/../../scratch/NLP-MapVerse/data/imgs` |
-| `REVIEW_OUTPUT_DIR` | `$(HOME)/../../scratch/NLP-MapVerse/transfer/prepared-test` |
+| `REVIEW_OUTPUT_DIR` | `data/processed/prepared-test` |
 | `REVIEW_ORIGINALS_CSV` | `data/original_questions.csv` |
 | `REVIEW_VARIANTS_CSV` | `data/variant_questions.csv` |
 
@@ -53,8 +55,8 @@ Validate without loading weights:
 
 ```bash
 uv run --locked python -m nlp_project --mode pilot --dry-run \
-  --questions-csv ~/../../scratch/NLP-MapVerse/transfer/prepared-test/original_questions.csv \
-  --variants-csv ~/../../scratch/NLP-MapVerse/transfer/prepared-test/question_variants.csv \
+  --questions-csv data/processed/prepared-test/original_questions.csv \
+  --variants-csv data/processed/prepared-test/question_variants.csv \
   --image-dir ~/../../scratch/NLP-MapVerse/data/imgs
 ```
 
@@ -62,8 +64,8 @@ For the test, submit a tracked pilot:
 
 ```bash
 sbatch scripts/run_experiment.sh \
-  --questions-csv ~/../../scratch/NLP-MapVerse/transfer/prepared-test/original_questions.csv \
-  --variants-csv ~/../../scratch/NLP-MapVerse/transfer/prepared-test/question_variants.csv \
+  --questions-csv data/processed/prepared-test/original_questions.csv \
+  --variants-csv data/processed/prepared-test/question_variants.csv \
   --image-dir ~/../../scratch/NLP-MapVerse/data/imgs \
   --tracking-uri http://127.0.0.1:5000 --experiment-name map-vqa-reviewed
 ```

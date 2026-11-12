@@ -4,7 +4,7 @@ MLFLOW_PORT ?= 5000
 # Review export conversion paths on Palladium.
 REVIEW_CSV ?= $(HOME)/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv
 REVIEW_IMAGE_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/data/imgs
-REVIEW_OUTPUT_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/transfer/prepared-test
+REVIEW_OUTPUT_DIR ?= data/processed/prepared-test
 REVIEW_ORIGINALS_CSV ?= data/original_questions.csv
 REVIEW_VARIANTS_CSV ?= data/variant_questions.csv
 
