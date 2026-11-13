@@ -128,10 +128,13 @@ class InferenceConfig:
             raise ValueError("output limit is provisional; run the MOD-04 pilot first")
 
 
-def load_model_config(path: str | Path) -> InferenceConfig:
+def load_model_config(
+    path: str | Path, *, content: bytes | None = None
+) -> InferenceConfig:
     """Read strict TOML config locally; no network, weights, or GPU required."""
-    with Path(path).open("rb") as stream:
-        data = tomllib.load(stream)
+    if content is None:
+        content = Path(path).read_bytes()
+    data = tomllib.loads(content.decode("utf-8"))
     if set(data) != {"generation", "runtime", "qwen", "internvl"}:
         raise ValueError("expected generation, runtime, qwen, and internvl sections")
     try:

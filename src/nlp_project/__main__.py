@@ -180,6 +180,7 @@ def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
             output_dir=args.output_dir,
             dry_run=args.dry_run,
             tracking=tracking,
+            workflow_config=workflow,
         )
     except (OSError, ValueError, TypeError) as error:
         parser.error(str(error))

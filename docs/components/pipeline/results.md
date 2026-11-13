@@ -48,6 +48,32 @@ Each run directory contains:
   each input completes. For a dataset with `n` inputs, a finished run with both models has `2n`
   rows, including failed or missing answers.
 
+Runs started through `run_experiment` or the main CLI also contain:
+
+- `inputs/original_questions.csv` and `inputs/question_variants.csv`: exact bytes
+  used to construct inference inputs, including evaluation reference answers.
+- `inputs/models.toml`: the exact model settings read at run start.
+- `inputs/manifest.json`: `schema_version=1`, SHA-256 and byte length for each
+  source file, and SHA-256 of the effective `configuration.json`.
+
+Sources are read once into memory; parsing and snapshots use the same bytes.
+The snapshot and its metadata reference exist before the first model loads.
+`configuration.json` has `schema_version=1` and includes effective model/prompt
+settings and tracking options. Pipeline runs add `experiment` with resolved
+source/image/output paths, selected model names, workflow-config source path,
+and the configured evaluation switch. Explicit CLI/environment choices are
+reflected in these resolved values; the personal workflow file is not copied
+as if it were the effective experiment configuration.
+
+`metadata.evaluation_inputs` records snapshot version 1 and the manifest's
+SHA-256. These additions retain metadata schema version 2, so existing run IDs
+and recovery remain compatible. Snapshots and effective configuration are
+validated before evaluation/upload, and are never rewritten during retries.
+They are uploaded under the parent run, retaining the `inputs/` artifact path.
+Old runs and low-level `run_inference` callers that provide no source snapshot
+remain evaluable with explicitly supplied original CSVs; missing/corrupt files
+of a declared snapshot cause an error rather than falling back to current data.
+
 Each result row contains model ID and revision, original/map/variant IDs,
 perturbation type, image path, question and rendered prompt, prompt version,
 status, unnormalized raw answer, generated token count, token-limit flag and
@@ -204,11 +230,14 @@ afterwards into separate evaluation files and logged to MLflow.
 | `git_revision`, `git_dirty`, `slurm_job_id` | Execution provenance; null when unavailable |
 | `models` | Ordered model identities/revisions, preprocessing, statuses, per-model load/runtime/counters and optional `close_error` |
 | `tracking` | Enabled settings, independent tracking status, experiment/parent/child IDs and tracking errors; execution UUID is added when tracking starts |
+| `evaluation_inputs` | Optional snapshot version and SHA-256 of `inputs/manifest.json` |
 | `execution_error` | Present after a fatal exception or handled interruption |
 
 The input hash excludes image bytes and reference answers. The same content
 under a different absolute path can have another fingerprint. Keep the prepared
-dataset and unchanged images with the run records. `RunSummary.error_count`
+dataset and unchanged images with the run records. The separate source snapshots
+preserve reference answers and have their own byte-level checksums; image bytes
+are still not copied or hashed. `RunSummary.error_count`
 includes cleanup failures; metadata keeps row and cleanup errors separately.
 
 `configuration.json` snapshots selected model identity/revision/preprocessing,

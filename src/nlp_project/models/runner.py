@@ -16,6 +16,7 @@ from time import perf_counter
 from nlp_project.models.config import GenerationConfig, RuntimeConfig
 from nlp_project.models.contracts import InferenceInput, ModelAdapter
 from nlp_project.models.prompts import PROMPT_INSTRUCTION, PROMPT_VERSION, build_prompt
+from nlp_project.run_inputs import CapturedInputs
 from nlp_project.tracking import (
     TrackingConfig,
     create_tracking_client,
@@ -194,6 +195,8 @@ def run_inference(
     runtime: RuntimeConfig,
     execution_mode: str = "unspecified",
     tracking: TrackingConfig | None = None,
+    captured_inputs: CapturedInputs | None = None,
+    experiment_settings: dict | None = None,
 ) -> RunSummary:
     """Run Qwen and InternVL on the same inputs and create a new run directory.
 
@@ -299,6 +302,7 @@ def run_inference(
 
     save()
     configuration = {
+        "schema_version": 1,
         "generation": metadata["generation"],
         "runtime": metadata["runtime"],
         "models": [
@@ -318,7 +322,12 @@ def run_inference(
         "prompt_instruction": PROMPT_INSTRUCTION,
         "tracking": asdict(tracking),
     }
+    if experiment_settings is not None:
+        configuration["experiment"] = experiment_settings
     _write_metadata(destination / "configuration.json", configuration)
+    if captured_inputs is not None:
+        metadata["evaluation_inputs"] = captured_inputs.save(destination)
+        save()
     tracker = ExperimentTracker(client, metadata, save) if client is not None else None
     started = perf_counter()
     try:

@@ -22,6 +22,7 @@ from nlp_project.pipeline import run_experiment
 from nlp_project.tracking import TrackingConfig, network_policy
 from nlp_project.upload import upload_results
 from nlp_project.workflow_config import load_workflow_config
+from nlp_project.run_inputs import artifact_files
 
 pytestmark = pytest.mark.mlflow_integration
 ROOT = Path(__file__).resolve().parents[2]
@@ -333,7 +334,7 @@ def test_pipeline_tracking_and_artifact_roundtrip(
                     >= child.data.metrics["load_seconds"]
                     >= 0
                 )
-        for name in ("configuration.json", "results.jsonl", "metadata.json"):
+        for name in artifact_files(output):
             destination = tmp_path / "downloads" / name
             destination.mkdir(parents=True)
             downloaded = client.download_artifacts(parent_id, name, str(destination))
@@ -344,11 +345,12 @@ def test_pipeline_tracking_and_artifact_roundtrip(
         assert upload_results(output)["status"] == "already_uploaded"
         assert len(client.search_runs([parent.info.experiment_id])) == 3
     # Score saved outputs through actual HTTP calls, without another inference.
+    dataset_files["questions"].write_text("changed source questions")
+    dataset_files["variants"].write_text("changed source variants")
     inference_calls = list(calls)
     for _ in range(2):
         evaluation = evaluate_original_accuracy(
             run_dir=output,
-            questions_csv=dataset_files["questions"],
             log_mlflow=True,
             tracking_uri=uri,
         )
@@ -374,8 +376,6 @@ def test_pipeline_tracking_and_artifact_roundtrip(
     for _ in range(2):
         metrics = evaluate_metrics(
             run_dir=output,
-            questions_csv=dataset_files["questions"],
-            variants_csv=dataset_files["variants"],
             log_mlflow=True,
             tracking_uri=uri,
         )

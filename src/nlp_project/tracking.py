@@ -12,6 +12,7 @@ from pathlib import Path
 from threading import RLock
 from uuid import UUID, uuid4
 from urllib.parse import urlsplit
+from nlp_project.run_inputs import artifact_files
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -136,7 +137,7 @@ def mlflow_status(status: str) -> str:
 
 def artifact_digest(directory: Path) -> str:
     digest = hashlib.sha256()
-    for name in ("configuration.json", "results.jsonl", "metadata.json"):
+    for name in artifact_files(directory):
         digest.update(name.encode())
         with (directory / name).open("rb") as stream:
             for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -382,6 +383,19 @@ class ExperimentTracker:
         )
 
     def finish(self, output_dir: Path):
+        try:
+            files = artifact_files(output_dir, self.metadata)
+        except (OSError, ValueError) as error:
+            self.state["status"] = "error"
+            self.state["errors"].append(
+                {
+                    "operation": "validate_input_snapshot",
+                    "type": type(error).__name__,
+                    "message": str(error),
+                }
+            )
+            self.save()
+            return
         for model in self.metadata["models"]:
             run_id = self.state["child_run_ids"].get(model["model_id"])
             if run_id is not None:
@@ -395,13 +409,17 @@ class ExperimentTracker:
         self.state["status"] = "complete"
         self.save()
         # Metadata is uploaded last, after all local counts/statuses are final.
-        for name in ("configuration.json", "results.jsonl", "metadata.json"):
+        for name in files:
             path = output_dir / name
             if path.exists():
-                self._call("log_artifact", parent_id, str(path))
+                if name.startswith("inputs/"):
+                    self._call(
+                        "log_artifact", parent_id, str(path), artifact_path="inputs"
+                    )
+                else:
+                    self._call("log_artifact", parent_id, str(path))
         if self.state["status"] == "complete" and all(
-            (output_dir / name).exists()
-            for name in ("configuration.json", "results.jsonl", "metadata.json")
+            (output_dir / name).exists() for name in files
         ):
             # Receipt follows the acknowledged final upload, never precedes it.
             receipt = output_dir / ".mlflow-upload.json"

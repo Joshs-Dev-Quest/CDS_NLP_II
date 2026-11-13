@@ -35,15 +35,20 @@ Nur lokal auswerten, ohne Verbindung zu MLflow:
 make original-accuracy-local RUN_DIR=runs/pilot-4089
 ```
 
-Standardmäßig stammen die Referenzen aus
-`data/processed/prepared-test/original_questions.csv`, also dem Ergebnis von
-`make convert-data`. Verwende genau die vorbereiteten Originalfragen des Runs.
-Die Datei enthält die Original-Referenzen; `resolved_questions.csv` ist hier
-nicht das Eingabeformat. Abweichende Pfade lassen sich zentral über
-`paths.prepared_data` und `mlflow.tracking_uri` in der zentralen `config.toml`
-setzen. `CONFIG=...` wählt eine andere Datei. Die bisherigen Variablen
-`REVIEW_OUTPUT_DIR` und `EXPERIMENT_TRACKING_URI` bleiben Überschreibungen beim
-Make-Aufruf; explizite CLI-Parameter haben Vorrang.
+Neue Runs verwenden `RUN_DIR/inputs/original_questions.csv` nach erfolgreicher
+Snapshot-Prüfung. Änderungen der Quelldatei beeinflussen die Auswertung nicht.
+Für ältere Runs ohne Snapshot ist der Referenzpfad ausdrücklich anzugeben:
+
+```bash
+make original-accuracy RUN_DIR=runs/alter-run \
+  QUESTIONS_CSV=/pfad/original_questions.csv
+```
+
+Direkte Python-Aufrufe verwenden `--questions-csv`. Verwende die ursprünglichen
+vorbereiteten Originalfragen; `resolved_questions.csv` ist nicht dieses Format.
+Bei vorhandenem Snapshot muss ein expliziter CSV-Pfad dessen Prüfsumme entsprechen.
+Beschädigte Snapshots werden nicht durch aktuelle Quelldateien ersetzt.
+`CONFIG=...` und `EXPERIMENT_TRACKING_URI` wählen weiterhin die MLflow-Verbindung.
 
 ## Vergleichsregel
 

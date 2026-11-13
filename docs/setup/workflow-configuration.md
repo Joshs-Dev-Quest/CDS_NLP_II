@@ -40,7 +40,7 @@ workflow commands. The existing Docker Compose setup continues using `.env`.
 | `REVIEW_ORIGINALS_CSV` | `paths.originals_csv`, conversion source metadata |
 | `REVIEW_VARIANTS_CSV` | `paths.variants_csv`, conversion source metadata |
 | `REVIEW_IMAGE_DIR` | `paths.images`, conversion/inference images |
-| `REVIEW_OUTPUT_DIR` | `paths.prepared_data`, conversion output and inference/evaluation CSV directory |
+| `REVIEW_OUTPUT_DIR` | `paths.prepared_data`, conversion output and inference CSV directory |
 | `EXPERIMENT_MODE` | `experiment.mode`, inference mode |
 | `EXPERIMENT_NAME` | `mlflow.experiment`, new inference experiment |
 | `EXPERIMENT_TRACKING_URI` | Tracking URL; takes precedence over `MLFLOW_TRACKING_URI` |
@@ -60,9 +60,22 @@ recovery. An explicit `--experiment-name` can select an experiment before MLflow
 run IDs have been assigned; changing the experiment of an existing MLflow run
 remains an error. Tracking URL overrides still apply to recovery.
 
-Inference and evaluation expect `original_questions.csv` and
+Inference expects `original_questions.csv` and
 `question_variants.csv` inside `paths.prepared_data`. Conversion reads the
 separate source metadata CSVs from `paths.originals_csv` and `paths.variants_csv`.
+At run start these files and the model TOML are captured and saved in the run.
+Evaluation uses this snapshot instead of current config/environment data paths.
+For legacy runs without a snapshot, pass the original CSVs explicitly:
+
+```bash
+make evaluate RUN_DIR=/path/to/legacy-run \
+  QUESTIONS_CSV=/path/to/original_questions.csv \
+  VARIANTS_CSV=/path/to/question_variants.csv
+```
+
+The `original-accuracy` targets need only `QUESTIONS_CSV`. Direct Python commands
+use `--questions-csv`/`--variants-csv`. A declared but incomplete or corrupted
+snapshot is an error; there is no implicit fallback to current prepared data.
 
 ## Run commands
 
@@ -136,11 +149,14 @@ The legacy Docker and Potato commands continue using their own configurations.
 make config-check                              # schema only, no path requirements
 make config-check CHECK=convert                 # export, metadata, images, writable output
 make config-check CHECK=experiment              # prepared CSVs, model TOML, images, writable run root
-make config-check CHECK=evaluation RUN_DIR=...  # reference CSVs, saved results, writable local run
+make config-check CHECK=evaluation RUN_DIR=...  # snapshot integrity, saved results, writable local run
 make config-check CHECK=server                 # writable database, artifacts and server log
 ```
 
 Checks inspect permissions without creating directories. Evaluation checks
-neither Scratch, image files, nor model files. These are local preflight checks;
+neither Scratch nor image files. It validates the saved model TOML checksum as
+part of snapshot integrity, without importing models or requiring original
+model configuration files. Legacy evaluation checks require the same explicit
+`QUESTIONS_CSV`/`VARIANTS_CSV` overrides as evaluation commands. These are local preflight checks;
 they do not establish MLflow connectivity or GPU compatibility. Use the existing
 Slurm connectivity check for the actual network route from a compute node.

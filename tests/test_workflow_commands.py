@@ -337,13 +337,31 @@ def test_evaluation_needs_only_saved_outputs_and_references(
                 "evaluation",
                 "--run-dir",
                 str(saved[0]),
+                "--questions-csv",
+                str(dataset_files["questions"]),
+                "--variants-csv",
+                str(dataset_files["variants"]),
             ]
         )
         == 0
     )
     capsys.readouterr()
     assert (
-        script(name).main(["--workflow-config", str(path), "--run-dir", str(saved[0])])
+        script(name).main(
+            [
+                "--workflow-config",
+                str(path),
+                "--run-dir",
+                str(saved[0]),
+                "--questions-csv",
+                str(dataset_files["questions"]),
+                *(
+                    ["--variants-csv", str(dataset_files["variants"])]
+                    if name == "evaluate_metrics"
+                    else []
+                ),
+            ]
+        )
         == 0
     )
     result = json.loads(capsys.readouterr().out)
@@ -373,10 +391,8 @@ def test_evaluation_tracking_and_reference_overrides(
     ]
     assert module.main(args) == 0
     assert evaluate.call_args.kwargs["tracking_uri"] == "http://localhost:6000"
-    assert (
-        evaluate.call_args.kwargs["questions_csv"]
-        == tmp_path / "env-data/original_questions.csv"
-    )
+    # Current workflow/environment data must not replace a run's frozen inputs.
+    assert evaluate.call_args.kwargs["questions_csv"] is None
     assert (
         module.main(
             args
@@ -472,7 +488,12 @@ def test_make_conversion_from_other_directory(exports, tmp_path):
 def test_make_local_evaluation_from_other_directory(saved, dataset_files, tmp_path):
     path = config_file(tmp_path, dataset_files)
     result = run_make(
-        tmp_path, "evaluate-local", f"CONFIG={path}", f"RUN_DIR={saved[0]}"
+        tmp_path,
+        "evaluate-local",
+        f"CONFIG={path}",
+        f"RUN_DIR={saved[0]}",
+        f"QUESTIONS_CSV={dataset_files['questions']}",
+        f"VARIANTS_CSV={dataset_files['variants']}",
     )
     assert result.returncode == 0, result.stderr
 

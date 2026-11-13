@@ -17,6 +17,7 @@ from nlp_project.tracking import (
     resolve_tracking_config,
 )
 from nlp_project.upload import upload_results
+from nlp_project.run_inputs import evaluation_paths
 
 COMPARISON_VERSION = "normalized-exact-match-v1"
 METRICS = (
@@ -72,9 +73,10 @@ def _save(path, value):
 
 
 def evaluate_original_accuracy(
-    *, run_dir, questions_csv, log_mlflow=False, tracking_uri=None
+    *, run_dir, questions_csv=None, log_mlflow=False, tracking_uri=None
 ):
     run_dir = Path(run_dir)
+    (questions_csv,) = evaluation_paths(run_dir, questions_csv, require_variants=False)
     metadata_path = run_dir / "metadata.json"
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     if metadata.get("schema_version") != 2 or metadata.get("status") not in {

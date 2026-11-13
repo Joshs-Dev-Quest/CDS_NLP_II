@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+from nlp_project.run_inputs import validate_snapshot
 
 from nlp_project.tracking import (
     ExperimentTracker,
@@ -17,6 +18,7 @@ from nlp_project.tracking import (
 
 def _read_results(directory):
     metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
+    validate_snapshot(directory, metadata)
     configuration = json.loads(
         (directory / "configuration.json").read_text(encoding="utf-8")
     )

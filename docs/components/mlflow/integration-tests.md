@@ -38,7 +38,8 @@ actual dataset-to-pipeline-to-runner-to-MLflow path over HTTP. It verifies:
 - Result counts, missing/error counts, model runtime, and terminal states for
   successful, partially failed, and interrupted execution.
 - Byte-for-byte downloads of metadata, JSONL results, and configuration through
-  the proxied artifact endpoint.
+  the proxied artifact endpoint, including the frozen CSV/model sources and manifest.
+- Evaluation after overwriting original CSV sources, using only the saved snapshots.
 - Re-upload using saved IDs after removing the success receipt, followed by an
   unchanged-file no-op; the remote hierarchy still contains exactly three runs.
 - The connectivity CLI logging a dummy metric and uploading/downloading its

@@ -14,6 +14,7 @@ from nlp_project.data.loader import (
 )
 from .formats import parse_answer, score_answer, equivariant
 from .original_accuracy import evaluate_original_accuracy, _sha, _save, _log_evaluation
+from nlp_project.run_inputs import evaluation_paths
 
 VERSION = "structured-comparison-v2"
 
@@ -23,9 +24,17 @@ def mean(values):
 
 
 def evaluate_metrics(
-    *, run_dir, questions_csv, variants_csv, log_mlflow=False, tracking_uri=None
+    *,
+    run_dir,
+    questions_csv=None,
+    variants_csv=None,
+    log_mlflow=False,
+    tracking_uri=None,
 ):
     directory = Path(run_dir)
+    questions_csv, variants_csv = evaluation_paths(
+        directory, questions_csv, variants_csv
+    )
     questions = [
         parse_original_question(row) for row in load_csv_records(questions_csv)
     ]

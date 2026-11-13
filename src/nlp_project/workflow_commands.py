@@ -35,6 +35,8 @@ def main(argv=None):
         default="syntax",
     )
     check.add_argument("--run-dir", type=Path)
+    check.add_argument("--questions-csv", type=Path)
+    check.add_argument("--variants-csv", type=Path)
     submit = sub.add_parser(
         "submit", help="Submit an experiment with an absolute configuration path"
     )
@@ -91,7 +93,9 @@ def main(argv=None):
                 "Select --workflow-config or CONFIG (first run: make config-init)"
             )
         if args.command == "config-check":
-            check_config(workflow, args.use, args.run_dir)
+            check_config(
+                workflow, args.use, args.run_dir, args.questions_csv, args.variants_csv
+            )
             print(f"Configuration OK ({args.use}): {workflow.source}")
             return 0
         if args.command == "submit":

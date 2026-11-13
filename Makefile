@@ -7,6 +7,10 @@ export REVIEW_CSV REVIEW_IMAGE_DIR REVIEW_OUTPUT_DIR REVIEW_ORIGINALS_CSV REVIEW
 export EXPERIMENT_NAME EXPERIMENT_TRACKING_URI EXPERIMENT_MODE MLFLOW_TRACKING_URI MLFLOW_PORT
 RUN_DIR ?=
 CHECK ?= syntax
+QUESTIONS_CSV ?=
+VARIANTS_CSV ?=
+EVALUATION_CSV_ARGS = $(if $(QUESTIONS_CSV),--questions-csv "$(QUESTIONS_CSV)")
+EVALUATION_VARIANT_ARGS = $(if $(VARIANTS_CSV),--variants-csv "$(VARIANTS_CSV)")
 
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
@@ -92,7 +96,7 @@ config-init:
 
 config-check:
 	$(PYTHON_CMD) -m nlp_project.workflow_commands config-check $(WORKFLOW_CONFIG_ARG) \
-		--use "$(CHECK)" $(if $(RUN_DIR),--run-dir "$(RUN_DIR)")
+		--use "$(CHECK)" $(if $(RUN_DIR),--run-dir "$(RUN_DIR)") $(EVALUATION_CSV_ARGS) $(EVALUATION_VARIANT_ARGS)
 
 sbatch-experiment:
 	$(PYTHON_CMD) -m nlp_project.workflow_commands submit $(WORKFLOW_CONFIG_ARG)
@@ -100,13 +104,13 @@ sbatch-experiment:
 original-accuracy:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
 	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_original_accuracy.py" $(WORKFLOW_CONFIG_ARG) \
-		--run-dir "$(RUN_DIR)" \
+		--run-dir "$(RUN_DIR)" $(EVALUATION_CSV_ARGS) \
 		--log-mlflow
 
 original-accuracy-local:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
 	$(PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_original_accuracy.py" $(WORKFLOW_CONFIG_ARG) \
-		--run-dir "$(RUN_DIR)"
+		--run-dir "$(RUN_DIR)" $(EVALUATION_CSV_ARGS)
 
 export_req:
 	@command -v uv >/dev/null || (printf '%s\n' 'uv is required to export requirements files.'; exit 1)
@@ -170,9 +174,9 @@ review-server:
 evaluate:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
 	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_metrics.py" $(WORKFLOW_CONFIG_ARG) \
-		--run-dir "$(RUN_DIR)" --log-mlflow
+		--run-dir "$(RUN_DIR)" --log-mlflow $(EVALUATION_CSV_ARGS) $(EVALUATION_VARIANT_ARGS)
 
 evaluate-local:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
 	$(PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_metrics.py" $(WORKFLOW_CONFIG_ARG) \
-		--run-dir "$(RUN_DIR)"
+		--run-dir "$(RUN_DIR)" $(EVALUATION_CSV_ARGS) $(EVALUATION_VARIANT_ARGS)

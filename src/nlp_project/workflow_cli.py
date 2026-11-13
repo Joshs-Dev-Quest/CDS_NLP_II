@@ -105,17 +105,22 @@ def conversion_options(args, workflow):
 
 
 def evaluation_options(args, workflow, *, variants=True):
-    questions, variant_path = prepared_paths(args, workflow)
     options = {
         "run_dir": args.run_dir.expanduser().resolve(),
-        "questions_csv": questions,
+        "questions_csv": path_setting(args.questions_csv, (), args.questions_csv)
+        if args.questions_csv is not None
+        else None,
         "log_mlflow": args.log_mlflow,
         "tracking_uri": tracking_uri(args.tracking_uri, workflow)
         if args.log_mlflow
         else None,
     }
     if variants:
-        options["variants_csv"] = variant_path
+        options["variants_csv"] = (
+            path_setting(args.variants_csv, (), args.variants_csv)
+            if args.variants_csv is not None
+            else None
+        )
     return options
 
 
@@ -136,7 +141,9 @@ def writable_destination(path):
         raise ValueError(f"Destination is not writable: {path} (check {ancestor})")
 
 
-def check_config(workflow, use="syntax", run_dir=None):
+def check_config(
+    workflow, use="syntax", run_dir=None, questions_csv=None, variants_csv=None
+):
     """Check only resources used by the selected operation."""
     config = workflow
     if use == "syntax":
@@ -145,6 +152,18 @@ def check_config(workflow, use="syntax", run_dir=None):
         from nlp_project.mlflow_hosting import check_server_paths, server_settings
 
         check_server_paths(server_settings(config, argparse.Namespace()))
+        return
+    if use == "evaluation":
+        from nlp_project.run_inputs import evaluation_paths
+
+        if run_dir is None:
+            raise ValueError("Evaluation checks require --run-dir (make: RUN_DIR=...)")
+        run_dir = Path(run_dir).expanduser().resolve()
+        for path in evaluation_paths(run_dir, questions_csv, variants_csv):
+            readable(path)
+        for name in ("metadata.json", "results.jsonl"):
+            readable(run_dir / name)
+        writable_destination(run_dir)
         return
     if use == "convert":
         args = argparse.Namespace(
@@ -171,10 +190,3 @@ def check_config(workflow, use="syntax", run_dir=None):
         load_model_config(config.experiment.models_config)
         readable(image_path(None, config), directory=True)
         writable_destination(config.paths.runs)
-    elif use == "evaluation":
-        if run_dir is None:
-            raise ValueError("Evaluation checks require --run-dir (make: RUN_DIR=...)")
-        run_dir = Path(run_dir).expanduser().resolve()
-        for name in ("metadata.json", "results.jsonl"):
-            readable(run_dir / name)
-        writable_destination(run_dir)

@@ -76,13 +76,17 @@ Directories from the preceding schema-version-2 implementation can reuse their
 known IDs using input fingerprint and local run-ID checks.
 
 After an acknowledged final artifact upload, a local `.mlflow-upload.json`
-receipt records a checksum of the three uploaded files. Repeating the command
+receipt records a checksum of all uploaded files, including the new runs' source
+CSVs, model TOML and input manifest. Snapshot format and hashes are checked even
+when a receipt exists. Legacy runs without snapshots retain the original
+three-file receipt behavior. Repeating the command
 with unchanged files and destination returns `already_uploaded` without
 creating a client or making remote calls. Missing receipts or partial uploads
 are retried using the same run IDs. Metrics are resent at the original saved
 finish timestamp and step zero; terminal times use the original finish time.
 
-Uploads retain `results.jsonl` and `configuration.json` byte-for-byte. Only
+Uploads retain `results.jsonl`, `configuration.json` and any input snapshot
+byte-for-byte. Original source paths are not opened during recovery. Only
 tracking fields in `metadata.json`, the receipt, and `.upload.lock` are updated.
 The original configuration snapshot still describes how inference ran, even
 when tracking was enabled only afterward. Previous tracking errors remain in

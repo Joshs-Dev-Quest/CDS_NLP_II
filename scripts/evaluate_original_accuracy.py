@@ -18,7 +18,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     add_workflow_argument(parser)
     parser.add_argument("--run-dir", type=Path, required=True)
-    parser.add_argument("--questions-csv", type=Path)
+    parser.add_argument(
+        "--questions-csv",
+        type=Path,
+        help="Explicit legacy fallback; new runs use the saved CSV",
+    )
     parser.add_argument("--log-mlflow", action="store_true")
     parser.add_argument("--tracking-uri")
     args = parser.parse_args(argv)

@@ -11,11 +11,26 @@ make evaluate RUN_DIR=runs/pilot-4090
 Dieser Befehl wertet alle Metriken einschließlich `original_accuracy` aus und
 loggt sie in die bestehenden MLflow-Child-Runs. MLflow muss erreichbar sein.
 `make evaluate-local RUN_DIR=runs/pilot-4090` speichert nur lokal.
-Referenzen und Varianten kommen aus `paths.prepared_data` der zentralen
-`config.toml` (Standard: `data/processed/prepared-test`). `CONFIG=...` wählt eine
-andere Datei; `REVIEW_OUTPUT_DIR` bleibt als Überschreibung unterstützt.
-Verwende die CSVs des ausgewerteten Runs.
+Referenzen und Varianten kommen bei neuen Runs aus den gesicherten Dateien unter
+`RUN_DIR/inputs/`. Prüfsummen und Formatversion werden vor der Auswertung geprüft.
+Änderungen an den ursprünglichen Quelldateien oder `paths.prepared_data` ändern
+diese Evaluationsgrundlagen nicht. `CONFIG=...` wählt weiterhin die Verbindung
+zu MLflow, ohne Referenzen aus dem aktuellen Datenverzeichnis zu übernehmen.
 Bilder, Modellgewichte und GPU werden nicht benötigt.
+
+Ältere Runs ohne Snapshot benötigen die ursprünglich verwendeten CSVs explizit:
+
+```bash
+make evaluate RUN_DIR=runs/alter-run \
+  QUESTIONS_CSV=/pfad/original_questions.csv \
+  VARIANTS_CSV=/pfad/question_variants.csv
+```
+
+Die Python-Flags heißen `--questions-csv` und `--variants-csv`. Bei Runs mit
+Snapshot müssen explizit übergebene CSVs dessen Prüfsummen entsprechen; die
+Auswertung verwendet weiterhin die gesicherten Dateien. Fehlende oder beschädigte
+Snapshot-Dateien führen zu einem Fehler. Ohne Snapshot muss die ausführende
+Person sicherstellen, dass die angegebenen CSVs tatsächlich zum Run gehören.
 
 ## Definitionen und Nenner
 

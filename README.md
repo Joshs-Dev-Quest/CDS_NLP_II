@@ -73,8 +73,12 @@ make sbatch-experiment
 make evaluate-local RUN_DIR=/path/to/completed-run
 ```
 
-Evaluation needs saved results and reference CSVs, without access to Scratch,
-images, or GPU models. The MLflow server uses configurable database, artifact,
+Each new CLI/pipeline run saves its CSVs, model TOML, effective configuration,
+and SHA-256 manifest before model loading. Evaluation uses these frozen inputs;
+later changes to the original data/config files do not affect it. Legacy runs
+without snapshots require explicit `QUESTIONS_CSV=... VARIANTS_CSV=...` on Make
+evaluation targets. Evaluation needs no images or GPU models.
+The MLflow server uses configurable database, artifact,
 and log paths. `make mlflow-tunnel` opens the configured SSH forwarding;
 `make mlflow-check` verifies the client endpoint and artifact access. Automatic
 post-run evaluation is connected in a subsequent implementation step.
