@@ -14,7 +14,7 @@ For Make commands, use a local checkout with Python 3.12 and uv:
 make config-init
 ```
 
-Edit the following sections in `config.toml` (do not add duplicate TOML tables):
+Edit the following sections in `configs/workflow.toml` (do not add duplicate TOML tables):
 
 ```toml
 [paths]

@@ -204,8 +204,11 @@ def test_missing_and_malformed_files_have_context(tmp_path):
 
 
 def test_example_references_existing_unchanged_model_configuration():
-    config = load_workflow_config(ROOT / "config.example.toml")
+    config = load_workflow_config(ROOT / "configs/workflow.example.toml")
     assert config.experiment.models_config == ROOT / "configs/models.toml"
+    assert config.paths.prepared_data == ROOT / "data/processed/prepared-test"
+    assert config.paths.evaluation_cache == ROOT / ".cache/evaluation"
+    assert config.mlflow.database == ROOT / ".mlflow/mlflow.db"
     assert load_model_config(config.experiment.models_config) == load_model_config(
         ROOT / "configs/models.toml"
     )

@@ -84,7 +84,7 @@ def test_config_init_refuses_overwrite_and_dangling_symlink(tmp_path, capsys):
     destination = tmp_path / "personal.toml"
     assert main(["config-init", "--workflow-config", str(destination)]) == 0
     original = destination.read_bytes()
-    assert original == (ROOT / "config.example.toml").read_bytes()
+    assert original == (ROOT / "configs/workflow.example.toml").read_bytes()
     with pytest.raises(SystemExit):
         main(["config-init", "--workflow-config", str(destination)])
     assert destination.read_bytes() == original

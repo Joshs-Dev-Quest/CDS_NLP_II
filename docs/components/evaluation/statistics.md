@@ -43,7 +43,7 @@ gilt pro Einstellung:
 
 ```bash
 uv run --locked --group tracking python scripts/evaluate_metrics.py \
-  --workflow-config config.toml --run-id <run-id> --log-mlflow \
+  --workflow-config configs/workflow.toml --run-id <run-id> --log-mlflow \
   --statistics --statistics-seed 73
 ```
 

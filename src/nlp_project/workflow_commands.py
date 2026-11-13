@@ -77,14 +77,16 @@ def main(argv=None):
             destination = (
                 Path(
                     choose(
-                        args.workflow_config, ("CONFIG",), PROJECT_ROOT / "config.toml"
+                        args.workflow_config,
+                        ("CONFIG",),
+                        PROJECT_ROOT / "configs/workflow.toml",
                     )
                 )
                 .expanduser()
                 .absolute()
             )
             # Exclusive creation also protects against concurrent initialization.
-            contents = (PROJECT_ROOT / "config.example.toml").read_bytes()
+            contents = (PROJECT_ROOT / "configs/workflow.example.toml").read_bytes()
             with destination.open("xb") as stream:
                 stream.write(contents)
             print(

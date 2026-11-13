@@ -20,8 +20,8 @@ After you are finished create a pull request. If this is fine I will merge it.
 - `main` is protected: direct pushes are rejected, the pipeline must be
   green, and every PR is reviewed in its description (what changed
   and why, plus a checklist for CI, tests, and documentation).
-- The current CI workflow runs Ruff lint/format checks and the legacy Docker
-  integration target for pushes to `develop` and PRs targeting `develop`. There
+- The current CI workflow runs Ruff lint/format checks, the legacy Docker
+  integration target, the shared MLflow integration suite and the documentation build for pushes to `develop` and PRs targeting `develop`. There
   is no implemented coverage gate. Tests never load real models or require GPUs;
   see [local checks](setup/local-setup.md#ordinary-checks).
 

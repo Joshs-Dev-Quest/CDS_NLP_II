@@ -178,7 +178,7 @@ sbatch scripts/run_experiment.sh \
   --variants-csv pilots/calibration-001/variants.csv \
   --config pilots/calibration-001/models.toml \
   --image-dir /persistent/maps/images \
-  --workflow-config "$PWD/config.toml" \
+  --workflow-config "$PWD/configs/workflow.toml" \
   --output-dir runs/calibration-001
 ```
 

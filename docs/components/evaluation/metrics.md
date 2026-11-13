@@ -4,7 +4,7 @@
 
 `make sbatch-experiment` berechnet diese Metriken standardmäßig nach der Inferenz
 lokal und veröffentlicht sie anschließend in MLflow. Dies verwendet dieselbe
-Funktion `evaluate_metrics` wie die separate Auswertung. In `config.toml` kann
+Funktion `evaluate_metrics` wie die separate Auswertung. In `configs/workflow.toml` kann
 der automatische Schritt mit `[evaluation] enabled = false` deaktiviert werden.
 
 Zur separaten Auswertung nach abgeschlossener Inferenz auf dem Server:
@@ -26,7 +26,7 @@ Bilder, Modellgewichte und GPU werden nicht benötigt.
 Zur Neuberechnung auf dem eigenen Rechner genügt die MLflow-Run-ID:
 
 ```bash
-make evaluate RUN_ID=<parent-oder-modell-run-id> CONFIG=config.toml
+make evaluate RUN_ID=<parent-oder-modell-run-id> CONFIG=configs/workflow.toml
 ```
 
 `mlflow.tracking_uri` zeigt dabei auf den Server beziehungsweise SSH-Tunnel.

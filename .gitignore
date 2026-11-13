@@ -266,3 +266,6 @@ docker-compose.local.yml
 docker-compose.local.yaml
 compose.local.yml
 compose.local.yaml
+
+# Personal workflow settings (legacy root config remains ignored above).
+/configs/workflow.toml

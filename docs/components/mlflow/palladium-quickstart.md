@@ -10,7 +10,7 @@ People who only need results follow [View results](server-execution.md).
 make config-init
 ```
 
-Edit `config.toml`. Set the data paths, `experiment.models_config`,
+Edit `configs/workflow.toml`. Set the data paths, `experiment.models_config`,
 `mlflow.database`, `mlflow.artifacts`, and `mlflow.log_file`. Choose a database
 filesystem suitable for SQLite locking; Scratch is not assumed to provide it.
 Artifacts and original runs can remain on Scratch. Relative paths resolve from
@@ -45,7 +45,7 @@ session so MLflow survives SSH disconnects.
 From another server terminal, submit the existing connection test:
 
 ```bash
-sbatch scripts/check_mlflow.sh --workflow-config "$PWD/config.toml"
+sbatch scripts/check_mlflow.sh --workflow-config "$PWD/configs/workflow.toml"
 ```
 
 For another config, pass its absolute path. Read

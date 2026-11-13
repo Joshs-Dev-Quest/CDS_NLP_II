@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 PROJECT_ROOT := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-CONFIG ?= $(PROJECT_ROOT)/config.toml
+CONFIG ?= $(PROJECT_ROOT)/configs/workflow.toml
 WORKFLOW_CONFIG_ARG = --workflow-config "$(CONFIG)"
 # Existing make NAME=value and shell overrides are resolved in Python.
 export REVIEW_CSV REVIEW_IMAGE_DIR REVIEW_OUTPUT_DIR REVIEW_ORIGINALS_CSV REVIEW_VARIANTS_CSV
@@ -38,7 +38,7 @@ help:
 		'Workflow commands accept CONFIG=/path/to/config.toml' \
 		'' \
 		'  help              Show available commands (default)' \
-		'  config-init       Create personal config.toml without overwriting an existing file' \
+		'  config-init       Create configs/workflow.toml without overwriting an existing file' \
 		'  config-check      Validate config (CHECK=syntax|convert|experiment|evaluation|server)' \
 		'  setup             Bootstrap the environment (uv or venv)' \
 		'  env-setup         Create .env from .env.example if it does not exist' \

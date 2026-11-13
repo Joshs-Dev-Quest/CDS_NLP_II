@@ -7,8 +7,8 @@ make config-init
 make config-check
 ```
 
-`config-init` copies `config.example.toml` and refuses to overwrite an existing
-file. `config.toml` is Git-ignored. An alternative file is selected consistently
+`config-init` copies `configs/workflow.example.toml` and refuses to overwrite an existing
+file. `configs/workflow.toml` is Git-ignored. An alternative file is selected consistently
 with `CONFIG=/path/to/settings.toml` on workflow Make targets, or with
 `--workflow-config /path/to/settings.toml` on Python entry points. `--config`
 on the inference CLI still selects the separate model TOML.
@@ -17,7 +17,7 @@ selected file is an error, never silently replaced with defaults.
 
 The shared loader validates keys and types without starting services, importing
 model adapters, contacting MLflow, or creating directories. All keys are
-optional; see `config.example.toml` for defaults. Changes in a TOML file apply
+optional; see `configs/workflow.example.toml` for defaults. Changes in a TOML file apply
 when the command/job reads it; this step does not yet freeze configuration at
 Slurm submission time.
 
@@ -116,9 +116,9 @@ or GPU is required. Concurrent resumes of the same directory are rejected.
 Direct Python commands remain supported, with or without a workflow file:
 
 ```bash
-uv run --locked python -m nlp_project --workflow-config config.toml --dry-run
-uv run --locked python scripts/import_reviewed.py --workflow-config config.toml
-uv run --locked python scripts/evaluate_metrics.py --workflow-config config.toml \
+uv run --locked python -m nlp_project --workflow-config configs/workflow.toml --dry-run
+uv run --locked python scripts/import_reviewed.py --workflow-config configs/workflow.toml
+uv run --locked python scripts/evaluate_metrics.py --workflow-config configs/workflow.toml \
   --run-dir /path/to/completed-run --log-mlflow
 ```
 
@@ -200,3 +200,7 @@ There are no additional environment variables. Disabling only statistics keeps
 all other metrics; `evaluation.enabled` controls automatic evaluation as a whole.
 Changed statistical settings create a new evaluation report identity. See
 [hypothesis tests and MLflow fields](../components/evaluation/statistics.md).
+
+The default personal file now lives at `configs/workflow.toml`. Existing root
+files remain usable via `CONFIG=config.toml`. When migrating, adjust relative
+paths for the new directory; see the repository’s `configs/README.md`.

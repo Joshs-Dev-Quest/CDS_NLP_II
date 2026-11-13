@@ -12,7 +12,7 @@ Python 3.12 and uv are required. From the checkout:
 
 ```bash
 make config-init
-# Edit config.toml: paths, database, artifacts and reachable tracking endpoints.
+# Edit configs/workflow.toml: paths, database, artifacts and reachable tracking endpoints.
 make config-check CHECK=server
 make mlflow
 ```
@@ -20,7 +20,7 @@ make mlflow
 Keep the server running in a persistent session. In another server terminal:
 
 ```bash
-sbatch scripts/check_mlflow.sh --workflow-config "$PWD/config.toml"
+sbatch scripts/check_mlflow.sh --workflow-config "$PWD/configs/workflow.toml"
 # Wait for "Connectivity exit code: 0" in the Slurm log before submitting experiments.
 make convert-data
 make config-check CHECK=experiment
@@ -57,7 +57,7 @@ Python 3.12 and uv. Scratch access, images, model weights and a GPU are unnecess
 
 ```bash
 make config-init
-# Edit the client settings below in config.toml, then:
+# Edit the client settings below in configs/workflow.toml, then:
 make mlflow-tunnel
 ```
 
@@ -91,7 +91,7 @@ the MLflow API, not write access to Scratch. `RUN_DIR=/path/to/run` remains
 available for local directories; `make evaluate-local RUN_DIR=...` stays offline.
 See [viewing and reevaluation](docs/components/mlflow/server-execution.md).
 
-Both workflows accept `CONFIG=/path/to/config.toml`. The personal `config.toml`
+Both workflows accept `CONFIG=/path/to/config.toml`. The personal `configs/workflow.toml`
 is Git-ignored; relative paths are relative to that file and `~` is expanded.
 Explicit CLI flags override supported environment/Make variables, which override
 TOML. `--config` still selects model parameters; `--workflow-config` selects the

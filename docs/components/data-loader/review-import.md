@@ -25,7 +25,7 @@ The central workflow TOML defines paths; existing Make variables remain override
 
 Run `make config-init`, then edit `paths.review_csv`, `paths.images`,
 `paths.prepared_data`, `paths.originals_csv`, and `paths.variants_csv` in
-`config.toml`. Use `CONFIG=...` to choose another file. Paths can also be
+`configs/workflow.toml`. Use `CONFIG=...` to choose another file. Paths can also be
 overridden for a single invocation, for example
 `make convert-data REVIEW_OUTPUT_DIR=/path/to/new-output`.
 

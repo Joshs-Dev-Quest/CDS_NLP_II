@@ -26,8 +26,12 @@ def selected_config(args, *, project_default=False):
     path = args.workflow_config
     if path is None:
         path = os.environ.get("CONFIG") or None
-    if path is None and project_default and (PROJECT_ROOT / "config.toml").is_file():
-        path = PROJECT_ROOT / "config.toml"
+    if (
+        path is None
+        and project_default
+        and (PROJECT_ROOT / "configs/workflow.toml").is_file()
+    ):
+        path = PROJECT_ROOT / "configs/workflow.toml"
     return load_workflow_config(path) if path is not None else None
 
 

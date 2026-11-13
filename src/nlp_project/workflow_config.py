@@ -156,7 +156,7 @@ def _uri(value, name):
     return value
 
 
-def load_workflow_config(path: str | Path = "config.toml") -> WorkflowConfig:
+def load_workflow_config(path: str | Path = "configs/workflow.toml") -> WorkflowConfig:
     """Load strict settings; omitted sections/keys use the documented defaults.
 
     Model settings remain in the separately referenced models_config file.

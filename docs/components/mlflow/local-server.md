@@ -6,7 +6,7 @@ the database or artifacts. See [hosting and experiments](palladium-quickstart.md
 and [viewing results](server-execution.md) for the two operating workflows.
 
 ```bash
-make config-init  # once, then edit config.toml
+make config-init  # once, then edit configs/workflow.toml
 make config-check CHECK=server
 make mlflow
 ```
@@ -117,7 +117,7 @@ changing the environment variable does not rewrite URLs stored in the config.
 Direct launcher CLI flags override TOML and the port environment variable:
 
 ```bash
-bash scripts/start_mlflow.sh --workflow-config config.toml \
+bash scripts/start_mlflow.sh --workflow-config configs/workflow.toml \
   --port 5050 --database /path/to/state/mlflow.db \
   --artifacts /path/to/artifacts --log-file /path/to/logs/server.log
 ```
