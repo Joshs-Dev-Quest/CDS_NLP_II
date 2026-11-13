@@ -267,3 +267,66 @@ def test_mlflow_logs_all_metrics_existing_children_and_survives_failure(
     result = evaluate_metrics(**experiment, log_mlflow=True)
     assert result["tracking"]["status"] == "error"
     assert (Path(result["output_dir"]) / "metrics.json").exists()
+
+
+def test_statistics_reports_share_evaluation_identity_and_preserve_other_analyses(
+    experiment,
+):
+    first = evaluate_metrics(**experiment, statistics_seed=19)
+    folder = Path(first["output_dir"])
+    saved = (folder / "statistics.json").read_bytes()
+    statistics = json.loads(saved)
+    assert statistics["status"] == "complete"
+    assert statistics["bootstrap_seed"] == 19
+    assert statistics["analysis_role"] == "exploratory"
+    assert statistics["evaluation_sha256"] == folder.name
+    assert statistics["inputs"]["results_sha256"]
+    assert all(model["stats_p_value"] is not None for model in first["models"])
+    assert (
+        "Paired invariance hypothesis tests" in (folder / "statistics.html").read_text()
+    )
+    assert evaluate_metrics(**experiment, statistics_seed=19) == first
+    assert (folder / "statistics.json").read_bytes() == saved
+    changed = evaluate_metrics(**experiment, statistics_seed=73)
+    assert changed["output_dir"] != first["output_dir"]
+    assert (folder / "statistics.json").read_bytes() == saved
+
+
+def test_disabled_statistics_skip_calculation_and_clear_numeric_values(
+    experiment, monkeypatch
+):
+    monkeypatch.setattr(
+        "nlp_project.evaluation.statistics_report.evaluate_hypotheses",
+        Mock(side_effect=AssertionError("disabled")),
+    )
+    result = evaluate_metrics(**experiment, statistics_enabled=False)
+    assert result["statistics"]["status"] == "disabled"
+    for model in result["models"]:
+        assert model["exact_match"] is not None
+        assert model["stats_p_value"] is None
+        assert model["stats_significant"] is None
+    report = json.loads((Path(result["output_dir"]) / "statistics.json").read_text())
+    assert report["status"] == "disabled"
+
+
+def test_statistical_calculation_failure_is_not_silently_dropped(
+    experiment, monkeypatch
+):
+    before = (experiment["run_dir"] / "results.jsonl").read_bytes()
+    monkeypatch.setattr(
+        "nlp_project.evaluation.statistics_report.evaluate_hypotheses",
+        Mock(side_effect=ValueError("statistics failed")),
+    )
+    with pytest.raises(ValueError, match="statistics failed"):
+        evaluate_metrics(**experiment)
+    assert (experiment["run_dir"] / "results.jsonl").read_bytes() == before
+
+
+def test_html_statistics_escape_model_names(experiment):
+    from nlp_project.evaluation.statistics_report import render_statistics
+
+    result = evaluate_metrics(**experiment)
+    result["statistics"]["models"][0]["model_id"] = '<script>alert("x")</script>'
+    html = render_statistics(result["statistics"])
+    assert "<script>" not in html
+    assert "&lt;script&gt;" in html

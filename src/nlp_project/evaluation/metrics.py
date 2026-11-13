@@ -15,8 +15,21 @@ from nlp_project.data.loader import (
 from .formats import parse_answer, score_answer, equivariant
 from .original_accuracy import evaluate_original_accuracy, _sha, _save, _log_evaluation
 from nlp_project.run_inputs import evaluation_paths
+from .statistics_report import (
+    settings_for_run,
+    calculate_statistics,
+    add_statistics_metrics,
+    render_statistics,
+)
 
 VERSION = "structured-comparison-v2"
+ARTIFACTS = (
+    "metrics.json",
+    "answers.jsonl",
+    "groups.jsonl",
+    "statistics.json",
+    "statistics.html",
+)
 
 
 def publish_metrics(run_dir, evaluation, *, tracking_uri=None):
@@ -29,7 +42,7 @@ def publish_metrics(run_dir, evaluation, *, tracking_uri=None):
         report,
         tracking_uri,
         namespace="metrics",
-        artifacts=("metrics.json", "answers.jsonl", "groups.jsonl"),
+        artifacts=ARTIFACTS if "statistics" in report else ARTIFACTS[:3],
         upload_base=False,
     )
     _save(output / "tracking.json", result)
@@ -47,6 +60,8 @@ def evaluate_metrics(
     variants_csv=None,
     log_mlflow=False,
     tracking_uri=None,
+    statistics_enabled=None,
+    statistics_seed=None,
 ):
     directory = Path(run_dir)
     questions_csv, variants_csv = evaluation_paths(
@@ -57,6 +72,7 @@ def evaluate_metrics(
     ]
     variants = [parse_question_variant(row) for row in load_csv_records(variants_csv)]
     groups = group_variants_by_question(questions, variants)
+    settings = settings_for_run(directory, statistics_enabled, statistics_seed)
     metadata = json.loads((directory / "metadata.json").read_text())
     smoke = metadata["execution_mode"] == "smoke"
     if smoke:
@@ -228,7 +244,12 @@ def evaluate_metrics(
             model[metric] = mean(formats[metric])
             model[f"{metric}_count"] = len(formats[metric])
         summaries.append(model)
+    statistics = calculate_statistics(
+        settings, group_details, questions, metadata, VERSION
+    )
+    add_statistics_metrics(summaries, statistics)
     identity = dict(
+        statistics=statistics,
         comparison=VERSION,
         questions_sha256=_sha(questions_csv),
         variants_sha256=_sha(variants_csv),
@@ -246,6 +267,18 @@ def evaluate_metrics(
         identity, models=summaries, evaluation_sha256=digest, evaluated_at=stamp
     )
     _save(output / "metrics.json", report)
+    statistical_report = {
+        **statistics,
+        "evaluation_sha256": digest,
+        "inputs": {
+            key: identity[key]
+            for key in ("questions_sha256", "variants_sha256", "results_sha256")
+        },
+    }
+    _save(output / "statistics.json", statistical_report)
+    temporary = output / "statistics.html.tmp"
+    temporary.write_text(render_statistics(statistical_report), encoding="utf-8")
+    temporary.replace(output / "statistics.html")
     for name, records in (("answers.jsonl", details), ("groups.jsonl", group_details)):
         temp = output / (name + ".tmp")
         temp.write_text(
@@ -261,7 +294,12 @@ def evaluate_metrics(
             report,
             tracking_uri,
             namespace="metrics",
-            artifacts=("metrics.json", "answers.jsonl", "groups.jsonl"),
+            artifacts=ARTIFACTS if "statistics" in report else ARTIFACTS[:3],
         )
         _save(output / "tracking.json", tracking)
-    return dict(output_dir=str(output), models=summaries, tracking=tracking)
+    return dict(
+        output_dir=str(output),
+        models=summaries,
+        statistics={key: value for key, value in statistics.items() if key != "pairs"},
+        tracking=tracking,
+    )

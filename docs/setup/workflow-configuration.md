@@ -183,3 +183,20 @@ model configuration files. Legacy evaluation checks require the same explicit
 `QUESTIONS_CSV`/`VARIANTS_CSV` overrides as evaluation commands. These are local preflight checks;
 they do not establish MLflow connectivity or GPU compatibility. Use the existing
 Slurm connectivity check for the actual network route from a compute node.
+
+
+## Hypothesis tests
+
+`[evaluation.statistics]` supports `enabled = true` and `seed = 42` by default.
+Bootstrap and permutation each use 10,000 resamples; permutation uses `seed + 1`.
+New runs save these settings in their checksummed configuration. Automatic
+postprocessing and `resume-workflow` retain the saved settings. Old runs without
+these fields use the defaults.
+
+Manual evaluation uses explicit `--statistics` / `--no-statistics` and
+`--statistics-seed` flags first, then the selected workflow config (including
+its defaults), then saved settings if no config/flag was selected.
+There are no additional environment variables. Disabling only statistics keeps
+all other metrics; `evaluation.enabled` controls automatic evaluation as a whole.
+Changed statistical settings create a new evaluation report identity. See
+[hypothesis tests and MLflow fields](../components/evaluation/statistics.md).

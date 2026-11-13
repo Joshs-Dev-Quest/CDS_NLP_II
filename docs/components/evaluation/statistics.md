@@ -4,8 +4,54 @@
 [Statistikanforderungen STA-01–05](../../requirements/statistics.md) als reine
 Python-Berechnung ohne zusätzliche Abhängigkeiten. Die Funktion startet keine
 Modelle, benötigt keine GPU und greift nicht auf Dateien oder MLflow zu.
-**Die Einbindung in `make evaluate`, die automatische Evaluation, die zentrale
-Config und die MLflow-Veröffentlichung folgt im zweiten Implementierungsschritt.**
+Die vorhandene Metrikauswertung bindet diese Funktion automatisch ein. Sie läuft
+nach der Inferenz, beim Nachholen und bei `make evaluate RUN_ID=...` oder
+`RUN_DIR=...`; `make evaluate-local` berechnet die gleichen Berichte offline.
+
+## Konfiguration und Aufruf
+
+```toml
+[evaluation]
+enabled = true
+
+[evaluation.statistics]
+enabled = true
+seed = 42
+```
+
+Die Statistik ist standardmäßig aktiviert. Beide Verfahren verwenden weiterhin
+fest 10.000 Wiederholungen. `enabled = false` unter `evaluation.statistics`
+deaktiviert nur die Hypothesentests; die übrigen Metriken werden berechnet.
+`evaluation.enabled = false` deaktiviert die gesamte **automatische** Evaluation.
+Ein expliziter manueller Evaluationsaufruf führt die Auswertung trotzdem aus.
+
+```bash
+make evaluate RUN_ID=<run-id> CONFIG=/path/to/config.toml
+make evaluate-local RUN_DIR=/path/to/run CONFIG=/path/to/config.toml
+```
+
+Bei neuen Runs werden Statistikaktivierung und Seed vor der Inferenz in der
+checksummengeschützten `configuration.json` gesichert. Automatische Evaluation
+und `make resume-workflow` verwenden diese gespeicherten Werte auch dann, wenn
+die aktuelle TOML inzwischen geändert wurde. Für die **manuelle Neuauswertung**
+gilt pro Einstellung:
+
+1. Explizites Python-CLI-Argument `--statistics` / `--no-statistics` bzw. `--statistics-seed`.
+2. Die gewählte Workflow-Config einschließlich ihrer Standardwerte.
+3. Gespeicherte Einstellungen des Runs, wenn keine Config/kein Override gewählt wurde.
+4. Für alte Runs ohne Statistiksettings: aktiviert, Seed 42.
+
+```bash
+uv run --locked --group tracking python scripts/evaluate_metrics.py \
+  --workflow-config config.toml --run-id <run-id> --log-mlflow \
+  --statistics --statistics-seed 73
+```
+
+Make verwendet die mit `CONFIG` gewählte Datei. Es gibt keine zusätzlichen
+Statistik-Umgebungsvariablen. Bei `RUN_ID` werden weiterhin nur die archivierten
+Daten heruntergeladen; ein anderer Seed benötigt weder neue Inferenz noch
+Scratch-Zugriff. Unbekannte Statistikschlüssel, nichtboolesche Schalter und
+negative/nichtganzzahlige Seeds werden mit einem Konfigurationsfehler abgelehnt.
 
 ## Eingaben und Paarung
 
@@ -142,3 +188,59 @@ innerhalb einer Karte, Richtungstausch, Gleichstände, Bonferroni und die
 +1-Korrektur. Weitere Fälle prüfen Reihenfolge/Modellauswahl, Seeds, unveränderte
 Eingaben, JSON-Format, unvollständige Designs und die Kompatibilität mit den
 Ausgabedaten der tatsächlichen Metrikauswertung. Alle Modelle dabei sind Fakes.
+
+
+## Berichte und MLflow
+
+Die lokale Auswertung schreibt unter `evaluation/metrics/<evaluation-sha256>/`
+zusätzlich `statistics.json` und einen eigenständigen `statistics.html`-Bericht.
+Beide werden zusammen mit den bisherigen Metrikdateien als **Parent-Artefakte**
+veröffentlicht. JSON enthält die vollständigen Paare, Verfahren, Gründe,
+Einstellungen und Prüfsummen der verwendeten CSVs/Ergebnisse. HTML bietet eine
+Tabelle mit Effekt, Intervall, p-Werten, Entscheidung, Fallzahlen und Status.
+
+Die Evaluationsidentität berücksichtigt auch die Statistiksettings,
+Methodenversion und normalisierten statistischen Eingaben. Andere Seeds oder
+deaktivierte Statistik erhalten eigene Verzeichnisse; vorhandene Berichte werden
+nicht durch eine andere Einstellung ersetzt. Identische Einstellungen und Daten
+liefern identische Statistikberichte. Der separate `statistics_sha256` bezeichnet
+die statistischen Eingaben, der `evaluation_sha256` zusätzlich die konkrete
+Metrikauswertung und deren Quelldateien.
+
+An den **bestehenden Modell-Child-Runs** stehen:
+
+| MLflow-Metrik | Bedeutung |
+| --- | --- |
+| `stats_invariance_difference` | Paraphrase minus Zeichenrauschen |
+| `stats_ci95_lower`, `stats_ci95_upper` | Unkorrigiertes 95%-Cluster-Bootstrap-Intervall |
+| `stats_p_value`, `stats_p_value_bonferroni` | Roher und für zwei Modelle korrigierter p-Wert |
+| `stats_significant` | 1 bei `p < 0,025`, sonst 0; undefiniert bei nicht auswertbaren/deaktivierten Tests |
+| `stats_question_count`, `stats_paired_question_count`, `stats_map_count` | Datengrundlage |
+| `stats_unpaired_question_count`, `stats_incomplete_question_count` | Fehlende Paarungen bzw. unvollständiges Variantendesign |
+
+Tags `metrics_statistics_status`, `metrics_statistics_reasons`,
+`metrics_statistics_method`, `metrics_statistics_analysis_role`,
+`metrics_statistics_seed` und `metrics_statistics_sha256` identifizieren die
+zuletzt veröffentlichte Analyse. Das bisherige `metrics_evaluation_sha256`
+verweist auf ihren vollständigen Berichtspfad. Keine dieser Angaben wird als
+unveränderlicher Inferenzparameter geschrieben.
+
+Nicht definierte Zahlen erscheinen lokal als `null`, in MLflow als `NaN`.
+So bleiben bei einer später deaktivierten oder ungeeigneten Auswertung keine
+alten p-Werte als aktuelle Werte stehen. Die `stats_*`-Metriken erhalten den
+**Veröffentlichungszeitpunkt**, auch wenn eine ältere gecachte Analyse erneut
+gewählt wird; ihre historischen Werte bleiben in MLflow erhalten. Die Berichte
+selbst bleiben reproduzierbar. Für Status und Gründe immer auch die Tags lesen.
+
+`not_applicable` ist ein dokumentiertes Ergebnis, kein Berechnungsfehler; die
+übrige Evaluation darf damit erfolgreich abschließen. Eine Exception während
+der Berechnung lässt die Evaluation fehlschlagen. Ein Uploadfehler lässt die
+Veröffentlichung fehlschlagen; lokale Berichte und Inferenzdaten bleiben erhalten.
+`resume-workflow` holt den automatischen Ablauf nach. Bei Run-ID-Neuauswertung
+wird derselbe Evaluationsbefehl wiederholt. Basisartefakte und ursprünglicher
+Workflow-/Inferenzstatus werden durch Run-ID-Auswertungen nicht verändert.
+
+Der lokale MLflow-Integrationstest prüft automatische Veröffentlichung,
+Neuauswertung ohne Quelldateien, Seed-Wechsel, Deaktivierung und Rückkehr zu einer
+älteren Analyse einschließlich JSON-/HTML-Download und unveränderter Basis-Runs.
+Es werden Fake-Modelle und ein temporärer lokaler Server verwendet.

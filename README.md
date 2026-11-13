@@ -33,7 +33,9 @@ different machine from the MLflow host. Keep `mlflow.database` on storage
 suitable for SQLite locking, separately from the Scratch artifact directory.
 The server serves artifacts over HTTP.
 
-Evaluation runs automatically unless `[evaluation] enabled = false`.
+Evaluation, including the paired hypothesis tests, runs automatically unless
+`[evaluation] enabled = false`. `[evaluation.statistics]` controls the statistical
+tests (`enabled = true`, `seed = 42` by default).
 Each run saves the actual CSVs, model configuration and checksums. A later
 source change therefore does not change its evaluation inputs. Independent
 inference, evaluation and upload states are saved in `workflow.json`; failures
@@ -74,7 +76,8 @@ remote_host = "127.0.0.1"
 
 Keep the tunnel open and visit <http://127.0.0.1:5050>. Select the configured
 experiment (default `map-vqa`) and expand a parent run to compare model metrics.
-Reports are under the parent run's `evaluation/metrics/` artifacts.
+Reports are under the parent run's `evaluation/metrics/` artifacts, including
+`statistics.json` and `statistics.html`; model metrics use the `stats_` prefix.
 To recalculate metrics, copy a parent or model Run ID from the UI:
 
 ```bash

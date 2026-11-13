@@ -38,6 +38,10 @@ models_config = "configs/models.toml"
 [evaluation]
 enabled = true
 
+[evaluation.statistics]
+enabled = true # Hypothesis tests within evaluation; unavailable data get explicit reasons.
+seed = 42 # Bootstrap seed; permutation uses seed + 1. Both use 10,000 resamples.
+
 [ssh]
 server = "palladium.fhgr.ch"
 # Omit user to use the SSH client's default username/configuration.

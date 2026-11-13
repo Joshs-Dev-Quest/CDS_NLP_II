@@ -22,5 +22,6 @@ ist `make evaluate RUN_DIR=...`.
 Vergleichsregeln und Nenner sind versioniert dokumentiert. Semantische Bewertung,
 verblindete Adjudikation und Fehlerverteilungen nach Untergruppen sind weitere
 Arbeitsschritte. [Gepaarte Hypothesentests und Konfidenzintervalle](statistics.md)
-sind als separate Berechnungsfunktion implementiert; ihre Anbindung an die
-Make-/MLflow-Auswertung folgt im nächsten Schritt.
+laufen standardmäßig in derselben Auswertung und veröffentlichen Kennzahlen
+sowie JSON-/HTML-Berichte in MLflow. `[evaluation.statistics]` steuert
+Aktivierung und Seed.

@@ -60,6 +60,12 @@ Transformers are set to offline mode and visible CUDA devices are cleared. The
 tests never download weights, load a model, decode input images, or require a
 GPU. Only the MLflow server is real.
 
+The hypothesis-test integration case also verifies automatic statistical
+publication with a saved seed, then `make evaluate RUN_ID=...` after removing
+source CSVs. It downloads JSON/HTML reports, switches seeds, disables testing,
+and reselects an older cached analysis. Current MLflow statistics must reflect
+that selection, with no stale p-values or changes to inference artifacts/IDs.
+
 ## Scope of the shared-access test
 
 `test_shared_workflow_survives_server_restart` starts two successive server

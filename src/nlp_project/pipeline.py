@@ -101,10 +101,13 @@ def run_experiment(
         "output_limit_provisional": config.generation.output_limit_provisional,
         "tracking": asdict(tracking),
     }
+    from nlp_project.workflow_config import EvaluationConfig
+
+    evaluation_settings = asdict(
+        workflow_config.evaluation if workflow_config else EvaluationConfig()
+    )
     if postprocess:
-        plan["evaluation"] = {
-            "enabled": workflow_config.evaluation.enabled if workflow_config else True
-        }
+        plan["evaluation"] = evaluation_settings
     if dry_run:
         return plan
     from nlp_project.models.qwen import QwenAdapter
@@ -133,11 +136,7 @@ def run_experiment(
             "output_dir": str(output_dir.resolve()),
             "selected_models": list(models),
             "workflow_config": str(workflow_config.source) if workflow_config else None,
-            "evaluation": {
-                "enabled": workflow_config.evaluation.enabled
-                if workflow_config
-                else True
-            },
+            "evaluation": evaluation_settings,
             "automatic_workflow": postprocess,
         },
     )

@@ -121,7 +121,20 @@ def evaluation_options(args, workflow, *, variants=True):
             if args.variants_csv is not None
             else None
         )
+        options.update(statistics_options(args, workflow))
     return options
+
+
+def statistics_options(args, workflow):
+    config = workflow.evaluation.statistics if workflow else None
+    return {
+        "statistics_enabled": choose(
+            getattr(args, "statistics", None), (), config.enabled if config else None
+        ),
+        "statistics_seed": choose(
+            getattr(args, "statistics_seed", None), (), config.seed if config else None
+        ),
+    }
 
 
 def readable(path, *, directory=False):

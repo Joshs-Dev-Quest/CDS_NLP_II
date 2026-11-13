@@ -60,7 +60,9 @@ the parent failed during evaluation or publication.
 
 Parent artifacts include `results.jsonl`, `configuration.json`, `metadata.json`,
 `inputs/` snapshots and `evaluation/metrics/<evaluation-id>/` reports:
-`metrics.json`, `answers.jsonl`, and `groups.jsonl`. Download them through the UI.
+`metrics.json`, `answers.jsonl`, `groups.jsonl`, plus `statistics.json` and
+`statistics.html` for the paired hypothesis tests. Statistical metrics use the
+`stats_` prefix; `metrics_statistics_status` explains disabled or unavailable tests. Download them through the UI.
 See [metric definitions and limitations](../evaluation/metrics.md) when interpreting
 scores. Copy the **Run ID**, not the experiment ID, for optional reevaluation.
 

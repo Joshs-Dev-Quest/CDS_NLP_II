@@ -14,6 +14,7 @@ from nlp_project.workflow_cli import (
     evaluation_options,
     tracking_uri,
     defaults,
+    statistics_options,
 )
 
 
@@ -35,6 +36,15 @@ def main(argv=None):
     )
     parser.add_argument("--log-mlflow", action="store_true")
     parser.add_argument("--tracking-uri")
+    parser.add_argument(
+        "--statistics",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Enable/disable hypothesis tests; overrides workflow config",
+    )
+    parser.add_argument(
+        "--statistics-seed", type=int, help="Bootstrap seed; permutation uses seed + 1"
+    )
     args = parser.parse_args(argv)
     try:
         # MLflow can print recovery messages; keep the JSON result parseable.
@@ -48,6 +58,7 @@ def main(argv=None):
                     questions_csv=args.questions_csv,
                     variants_csv=args.variants_csv,
                     log_mlflow=args.log_mlflow,
+                    **statistics_options(args, workflow),
                 )
             else:
                 result = evaluate_metrics(**evaluation_options(args, workflow))

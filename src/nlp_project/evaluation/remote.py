@@ -23,6 +23,8 @@ def evaluate_run(
     questions_csv=None,
     variants_csv=None,
     log_mlflow=True,
+    statistics_enabled=None,
+    statistics_seed=None,
 ):
     config = resolve_tracking_config(enabled=True, tracking_uri=tracking_uri)
     try:
@@ -87,6 +89,8 @@ def evaluate_run(
             questions_csv=questions_csv,
             variants_csv=variants_csv,
             log_mlflow=False,
+            statistics_enabled=statistics_enabled,
+            statistics_seed=statistics_seed,
         )
         if log_mlflow:
             # This publisher never calls upload_results or creates base runs.

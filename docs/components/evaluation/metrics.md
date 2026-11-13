@@ -91,6 +91,11 @@ Zu jeder Rate werden Fallzahlen gespeichert (`paraphrase_group_count`,
 `unstable_original_count`, `*_count` bei Formatmetriken). Leere Gruppen erhalten
 lokal `null` und in MLflow `NaN`, keine irreführende Null-Accuracy.
 
+Die [Hypothesentests](statistics.md) vergleichen die beiden Invarianzraten
+standardmäßig mit Bootstrap und Permutation auf Kartenebene. Aktivierung und
+Seed werden über `[evaluation.statistics]` konfiguriert. Unvollständige Designs
+oder Smoke-Runs werden ausdrücklich als nicht auswertbar berichtet.
+
 ## Vergleichsversion und Antwortformate
 
 `structured-comparison-v2` verwendet die lexikalische Normalisierung der
@@ -135,9 +140,10 @@ Unter `RUN_DIR/evaluation/metrics/<sha256>/` liegen:
 - `answers.jsonl`: alle erwarteten Antworten, Rohtext, normalisierte Antwort,
   Referenz, Einzelwerte und Prüfkennzeichnung.
 - `groups.jsonl`: Stabilitätsgruppen und Inversionspaare mit Einzelergebnissen.
+- `statistics.json` und `statistics.html`: Hypothesentests, Konfidenzintervalle, Status und nachvollziehbare Datengrundlage.
 - `tracking.json`: Upload-Status, wenn MLflow aktiviert wurde.
 
-Die drei Auswertungsdateien werden am Parent-Run als Artefakte gespeichert.
+Die fünf Auswertungsdateien werden am Parent-Run als Artefakte gespeichert.
 Alle numerischen Metriken stehen an den Modell-Child-Runs. Die Tags
 `metrics_comparison` und `metrics_evaluation_sha256` identifizieren die
 Auswertung. Die Run-Hierarchie und Inferenzstatus bleiben erhalten.

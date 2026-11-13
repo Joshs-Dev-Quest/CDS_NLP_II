@@ -777,3 +777,177 @@ job_tracking_uri = "http://127.0.0.1:1"
     assert list(blocked_scratch.iterdir()) == []
     assert calls == inference_calls
     assert (tmp_path / "server.log").read_bytes().startswith(previous_log)
+
+
+def test_hypothesis_tests_publish_and_reevaluate_without_base_changes(
+    mlflow_server, dataset_files, tmp_path, monkeypatch, forbid_real_inference
+):
+    import csv
+    import math
+
+    from nlp_project.evaluation.remote import evaluate_run
+
+    uri, client = mlflow_server
+    # Complete paired designs on the two fixture maps, unlike the short pilot fixture.
+    with dataset_files["questions"].open() as stream:
+        questions = list(csv.DictReader(stream))
+    variants = []
+    for q in questions:
+        for kind in ("paraphrase", "character_noise"):
+            for i, operation in enumerate(("deletion", "duplication", "transposition")):
+                variants.append(
+                    {
+                        "variant_id": f"{q['question_id']}-{kind}-{i}",
+                        "original_question_id": q["question_id"],
+                        "question": q["question"],
+                        "reference_answer": q["reference_answer"],
+                        "perturbation_type": kind,
+                        "noise_operation": operation
+                        if kind == "character_noise"
+                        else "",
+                        "inverse_relation": "",
+                    }
+                )
+    with dataset_files["variants"].open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(variants[0]))
+        writer.writeheader()
+        writer.writerows(variants)
+    calls = []
+
+    class Fake:
+        def __init__(self, config, generation, runtime):
+            self.config = config
+
+        def load(self):
+            pass
+
+        def generate(self, item):
+            calls.append(item)
+            return ModelOutput(
+                raw_answer="5" if item.perturbation_type == "character_noise" else "4"
+            )
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("nlp_project.models.qwen.QwenAdapter", Fake)
+    monkeypatch.setattr("nlp_project.models.internvl.InternVLAdapter", Fake)
+    config_file = tmp_path / "host.toml"
+    config_file.write_text(
+        f'[mlflow]\ntracking_uri = "{uri}"\n[evaluation.statistics]\nseed = 19\n'
+    )
+    summary = run_experiment(
+        questions_csv=dataset_files["questions"],
+        variants_csv=dataset_files["variants"],
+        image_dir=dataset_files["images"],
+        config_path=ROOT / "configs/models.toml",
+        output_dir=tmp_path / "statistical-run",
+        mode="pilot",
+        postprocess=True,
+        workflow_config=load_workflow_config(config_file),
+        tracking=TrackingConfig(
+            enabled=True, tracking_uri=uri, experiment_name="statistical-workflow"
+        ),
+    )
+    assert summary.workflow_status == "complete"
+    metadata = json.loads(summary.metadata_path.read_text())
+    parent_id = metadata["tracking"]["parent_run_id"]
+    children = metadata["tracking"]["child_run_ids"].values()
+    state = load_workflow(summary.output_dir)
+    initial_dir = summary.output_dir / state["evaluation"]["output_dir"]
+    initial_statistics = (initial_dir / "statistics.json").read_bytes()
+    assert json.loads(initial_statistics)["status"] == "complete"
+    base = {
+        name: (summary.output_dir / name).read_bytes()
+        for name in (*artifact_files(summary.output_dir), "workflow.json")
+    }
+    with network_policy(5):
+        parent = client.get_run(parent_id)
+        for child_id in children:
+            child = client.get_run(child_id)
+            assert child.data.metrics["stats_invariance_difference"] == 1
+            assert child.data.metrics["stats_map_count"] == 2
+            assert 0.45 < child.data.metrics["stats_p_value"] < 0.55
+            assert child.data.tags["metrics_statistics_status"] == "complete"
+            assert child.data.tags["metrics_statistics_seed"] == "19"
+            assert child.data.tags["metrics_statistics_analysis_role"] == "exploratory"
+        downloaded = client.download_artifacts(
+            parent_id,
+            f"evaluation/metrics/{initial_dir.name}/statistics.json",
+            str(tmp_path / "initial"),
+        )
+        assert Path(downloaded).read_bytes() == initial_statistics
+    inference_calls = len(calls)
+    dataset_files["questions"].unlink()
+    dataset_files["variants"].unlink()
+    reader = tmp_path / "reader"
+    reader.mkdir()
+    reader_config = reader / "config.toml"
+    reader_config.write_text(
+        f'[paths]\nscratch = "unavailable"\nevaluation_cache = "cache"\n[mlflow]\ntracking_uri = "{uri}"\n[evaluation.statistics]\nseed = 19\n'
+    )
+    reevaluated = subprocess.run(
+        [
+            "make",
+            "--no-print-directory",
+            "-f",
+            str(ROOT / "Makefile"),
+            "evaluate",
+            f"CONFIG={reader_config}",
+            f"RUN_ID={parent_id}",
+            f"TRACKING_PYTHON_CMD={sys.executable}",
+        ],
+        cwd=reader,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={**os.environ, "MLFLOW_TRACKING_URI": "", "EXPERIMENT_TRACKING_URI": ""},
+    )
+    assert reevaluated.returncode == 0, reevaluated.stdout + reevaluated.stderr
+    evaluation = json.loads(reevaluated.stdout[reevaluated.stdout.index("{\n") :])
+    first_dir = Path(evaluation["output_dir"])
+    assert (first_dir / "statistics.json").read_bytes() == initial_statistics
+    assert not (reader / "unavailable").exists()
+    # A changed seed has a new artifact identity. Disabling and then reselecting
+    # an older cached analysis must not leave its MLflow metrics at stale NaN.
+    for enabled, seed in ((True, 73), (False, 19), (True, 19), (True, 19)):
+        result = evaluate_run(
+            run_id=parent_id,
+            tracking_uri=uri,
+            cache_dir=reader / "cache",
+            statistics_enabled=enabled,
+            statistics_seed=seed,
+        )
+        assert result["tracking"]["status"] == "complete"
+        report_dir = Path(result["output_dir"])
+        assert (report_dir == first_dir) == (enabled and seed == 19)
+        with network_policy(5):
+            for child_id in children:
+                run = client.get_run(child_id)
+                assert run.data.tags["metrics_statistics_status"] == (
+                    "complete" if enabled else "disabled"
+                )
+                assert run.data.tags["metrics_statistics_seed"] == str(seed)
+                if enabled:
+                    assert 0.45 < run.data.metrics["stats_p_value"] < 0.55
+                else:
+                    assert math.isnan(run.data.metrics["stats_p_value"])
+                    assert math.isnan(run.data.metrics["stats_significant"])
+            for name in ("statistics.json", "statistics.html"):
+                downloaded = client.download_artifacts(
+                    parent_id,
+                    f"evaluation/metrics/{report_dir.name}/{name}",
+                    str(reader / "reports"),
+                )
+                assert Path(downloaded).read_bytes() == (report_dir / name).read_bytes()
+    assert (first_dir / "statistics.json").read_bytes() == initial_statistics
+    assert len(calls) == inference_calls
+    with network_policy(5):
+        assert client.get_run(parent_id).info.end_time == parent.info.end_time
+        assert client.get_run(parent_id).info.status == "FINISHED"
+        assert len(client.search_runs([parent.info.experiment_id])) == 3
+        for name, content in base.items():
+            downloaded = client.download_artifacts(
+                parent_id, name, str(reader / "base")
+            )
+            assert Path(downloaded).read_bytes() == content

@@ -16,5 +16,5 @@ Die [Methodendokumentation](../components/evaluation/statistics.md) beschreibt
 `paired-map-invariance-v1`: fragegewichtete Differenz, gepaarter
 Perzentil-Cluster-Bootstrap, zweiseitiger Karten-Permutationstest mit
 Betragsvergleich und +1-Korrektur, Seeds 42/43 sowie Behandlung ungeeigneter Daten.
-Die reine Statistikberechnung ist implementiert; die Anbindung an Workflow,
-zentrale Config und MLflow folgt separat.
+Statistikberechnung, zentrale Konfiguration und Anbindung an automatische,
+lokale sowie Run-ID-Evaluation mit MLflow-Berichten sind implementiert.

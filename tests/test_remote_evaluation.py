@@ -91,7 +91,7 @@ def test_remote_evaluation_uses_only_cached_inputs_and_repeats_without_base_writ
     assert result["tracking"]["status"] == "complete"
     assert Path(result["output_dir"]).is_relative_to(cache)
     report = (Path(result["output_dir"]) / "metrics.json").read_bytes()
-    assert len(published) == 3
+    assert len(published) == 5
     assert all(name.startswith("evaluation/metrics/") for name in published)
     assert all(uri == "http://localhost:5050" for uri in uris)
     repeated = evaluate_run(
@@ -179,3 +179,65 @@ def test_run_id_cli_uses_configured_local_cache_and_exclusive_source(
     with pytest.raises(SystemExit) as error:
         module.main([*args, "--run-dir", str(tmp_path)])
     assert error.value.code == 2
+
+
+def test_run_id_statistics_overrides_and_inapplicable_report(remote_run, tmp_path):
+    _, before, client, published, _ = remote_run
+    original = before.copy()
+    result = evaluate_run(
+        run_id="parent",
+        tracking_uri="http://localhost:5050",
+        cache_dir=tmp_path / "cache",
+        statistics_seed=19,
+    )
+    assert result["statistics"]["status"] == "not_applicable"
+    assert result["statistics"]["bootstrap_seed"] == 19
+    assert "incomplete_variant_groups" in result["statistics"]["models"][0]["reasons"]
+    assert any(name.endswith("/statistics.html") for name in published)
+    assert any(
+        call.args[1:3] == ("metrics_statistics_status", "not_applicable")
+        for call in client.set_tag.call_args_list
+    )
+    disabled = evaluate_run(
+        run_id="parent",
+        tracking_uri="http://localhost:5050",
+        cache_dir=tmp_path / "cache",
+        statistics_enabled=False,
+    )
+    assert disabled["statistics"]["status"] == "disabled"
+    assert disabled["output_dir"] != result["output_dir"]
+    assert before == original
+    client.create_run.assert_not_called()
+    client.set_terminated.assert_not_called()
+
+
+def test_statistics_cli_flags_override_central_settings(tmp_path, monkeypatch):
+    config = tmp_path / "config.toml"
+    config.write_text("[evaluation.statistics]\nenabled = false\nseed = 73\n")
+    module = script("evaluate_metrics")
+    evaluate = Mock(return_value={"tracking": {"status": "complete"}})
+    monkeypatch.setattr(module, "evaluate_run", evaluate)
+    args = ["--workflow-config", str(config), "--run-id", "parent"]
+    assert module.main(args) == 0
+    assert evaluate.call_args.kwargs["statistics_enabled"] is False
+    assert evaluate.call_args.kwargs["statistics_seed"] == 73
+    assert module.main([*args, "--statistics", "--statistics-seed", "19"]) == 0
+    assert evaluate.call_args.kwargs["statistics_enabled"] is True
+    assert evaluate.call_args.kwargs["statistics_seed"] == 19
+    monkeypatch.setattr(module, "evaluate_metrics", evaluate)
+    assert (
+        module.main(
+            [
+                "--workflow-config",
+                str(config),
+                "--run-dir",
+                str(tmp_path),
+                "--statistics",
+                "--statistics-seed",
+                "19",
+            ]
+        )
+        == 0
+    )
+    assert evaluate.call_args.kwargs["statistics_enabled"] is True
+    assert evaluate.call_args.kwargs["statistics_seed"] == 19

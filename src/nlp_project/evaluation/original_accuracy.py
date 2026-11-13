@@ -264,6 +264,7 @@ def _log_evaluation(
         timestamp = int(
             datetime.fromisoformat(report["evaluated_at"]).timestamp() * 1000
         )
+        publication_timestamp = int(datetime.now(UTC).timestamp() * 1000)
         with network_policy(config.timeout_seconds):
             for model in report["models"]:
                 run_id = state["child_run_ids"][model["model_id"]]
@@ -279,6 +280,24 @@ def _log_evaluation(
                     report["evaluation_sha256"],
                     synchronous=True,
                 )
+                if namespace == "metrics" and "statistics" in report:
+                    statistics = report["statistics"]
+                    model_statistics = next(
+                        item
+                        for item in statistics["models"]
+                        if item["model_id"] == model["model_id"]
+                    )
+                    for key, value in {
+                        "status": model_statistics["status"],
+                        "reasons": json.dumps(model_statistics["reasons"]),
+                        "method": statistics["method_version"],
+                        "analysis_role": statistics["analysis_role"],
+                        "seed": str(statistics["bootstrap_seed"]),
+                        "sha256": statistics.get("statistics_sha256") or "none",
+                    }.items():
+                        client.set_tag(
+                            run_id, f"metrics_statistics_{key}", value, synchronous=True
+                        )
                 for metric in (
                     METRICS
                     if namespace == "original_accuracy"
@@ -288,7 +307,11 @@ def _log_evaluation(
                         run_id,
                         metric,
                         model[metric] if model[metric] is not None else float("nan"),
-                        timestamp=timestamp,
+                        # A previously cached statistical analysis can be selected
+                        # again after a newer disabled/different-seed evaluation.
+                        timestamp=publication_timestamp
+                        if metric.startswith("stats_")
+                        else timestamp,
                         step=0,
                         synchronous=True,
                     )

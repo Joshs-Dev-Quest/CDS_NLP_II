@@ -4,12 +4,14 @@ Paths (including defaults) are relative to the configuration file, not the
 working directory. Loading does not require any configured data path to exist.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from ipaddress import ip_address
 from pathlib import Path
 import re
 import tomllib
 from urllib.parse import urlsplit
+
+from nlp_project.evaluation.statistics import DEFAULT_SEED
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -43,8 +45,29 @@ class ExperimentConfig:
 
 
 @dataclass(frozen=True, kw_only=True)
+class StatisticsConfig:
+    enabled: bool = True
+    seed: int = DEFAULT_SEED
+
+    def __post_init__(self):
+        if type(self.enabled) is not bool:
+            raise ValueError("evaluation.statistics.enabled must be a boolean")
+        if type(self.seed) is not int or self.seed < 0:
+            raise ValueError(
+                "evaluation.statistics.seed must be a non-negative integer"
+            )
+
+
+@dataclass(frozen=True, kw_only=True)
 class EvaluationConfig:
-    enabled: bool
+    enabled: bool = True
+    statistics: StatisticsConfig = field(default_factory=StatisticsConfig)
+
+
+def statistics_config(value):
+    return StatisticsConfig(
+        **_table(value, "evaluation.statistics", {"enabled", "seed"})
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -182,7 +205,7 @@ def _load(data, source):
             "job_tracking_uri",
         },
         "experiment": {"mode", "models_config"},
-        "evaluation": {"enabled"},
+        "evaluation": {"enabled", "statistics"},
         "ssh": {"server", "user", "local_port", "remote_host"},
     }
     _table(data, "workflow", sections.keys())
@@ -281,7 +304,10 @@ def _load(data, source):
         paths=resolved_paths,
         mlflow=resolved_mlflow,
         experiment=resolved_experiment,
-        evaluation=EvaluationConfig(enabled=enabled),
+        evaluation=EvaluationConfig(
+            enabled=enabled,
+            statistics=statistics_config(tables["evaluation"].get("statistics", {})),
+        ),
         ssh=SSHConfig(
             server=_host(ssh.get("server", "palladium.fhgr.ch"), "ssh.server"),
             user=user,

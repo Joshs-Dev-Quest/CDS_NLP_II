@@ -209,3 +209,30 @@ def test_example_references_existing_unchanged_model_configuration():
     assert load_model_config(config.experiment.models_config) == load_model_config(
         ROOT / "configs/models.toml"
     )
+
+
+def test_statistics_configuration_defaults_and_overrides(tmp_path):
+    default = load_workflow_config(write_config(tmp_path)).evaluation.statistics
+    assert default.enabled is True and default.seed == 42
+    config = load_workflow_config(
+        write_config(tmp_path, "[evaluation.statistics]\nenabled = false\nseed = 73\n")
+    )
+    assert config.evaluation.enabled is True
+    assert config.evaluation.statistics.enabled is False
+    assert config.evaluation.statistics.seed == 73
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("[evaluation]\nstatistics = false", "evaluation.statistics"),
+        ("[evaluation.statistics]\nseed = true", "evaluation.statistics.seed"),
+        ("[evaluation.statistics]\nseed = -1", "evaluation.statistics.seed"),
+        ("[evaluation.statistics]\nseed = 1.5", "evaluation.statistics.seed"),
+        ('[evaluation.statistics]\nenabled = "true"', "evaluation.statistics.enabled"),
+        ("[evaluation.statistics]\nseeds = 42", "evaluation.statistics.seeds"),
+    ],
+)
+def test_invalid_statistics_configuration_is_rejected(tmp_path, text, message):
+    with pytest.raises(ValueError, match=message):
+        load_workflow_config(write_config(tmp_path, text))

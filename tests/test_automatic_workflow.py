@@ -125,6 +125,8 @@ def test_success_runs_inference_evaluation_then_upload_and_finishes_parent_last(
         "metrics.json",
         "answers.jsonl",
         "groups.jsonl",
+        "statistics.json",
+        "statistics.html",
     }
 
 
@@ -400,3 +402,72 @@ def test_resume_command_uses_saved_files_without_inference(workflow, tmp_path):
     completed = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
     assert json.loads(completed.stdout)["upload"]["status"] == "disabled"
+
+
+def test_statistics_settings_are_frozen_and_recovery_uses_saved_seed(workflow, remote):
+    args, calls, _ = workflow
+    config = args["workflow_config"]
+    config = replace(
+        config,
+        evaluation=replace(
+            config.evaluation, statistics=replace(config.evaluation.statistics, seed=19)
+        ),
+    )
+    args["workflow_config"] = config
+    result = run_experiment(**args)
+    saved = json.loads((result.output_dir / "configuration.json").read_text())
+    assert saved["experiment"]["evaluation"]["statistics"] == {
+        "enabled": True,
+        "seed": 19,
+    }
+    state = load_workflow(result.output_dir)
+    report_path = (
+        result.output_dir / state["evaluation"]["output_dir"] / "statistics.json"
+    )
+    original = report_path.read_bytes()
+    assert json.loads(original)["bootstrap_seed"] == 19
+    # The current file is not the source of recovery's statistical settings.
+    config.source.write_text("[evaluation.statistics]\nenabled = false\nseed = 73\n")
+    generated = calls.count("generate")
+    assert complete_workflow(result.output_dir)["status"] == "complete"
+    assert calls.count("generate") == generated
+    assert report_path.read_bytes() == original
+
+
+@pytest.mark.parametrize("failure", ["calculation", "upload"])
+def test_statistics_failure_is_recoverable_without_inference(
+    workflow, remote, monkeypatch, failure
+):
+    args, calls, _ = workflow
+    import nlp_project.evaluation.statistics_report as reports
+
+    calculate = reports.evaluate_hypotheses
+    upload = remote[0].log_artifact.side_effect
+    if failure == "calculation":
+        monkeypatch.setattr(
+            reports,
+            "evaluate_hypotheses",
+            Mock(side_effect=ValueError("statistical failure")),
+        )
+    else:
+
+        def fail_html(run_id, path, artifact_path=None):
+            if Path(path).name == "statistics.html":
+                raise ConnectionError("statistical report upload failed")
+            return upload(run_id, path, artifact_path=artifact_path)
+
+        remote[0].log_artifact.side_effect = fail_html
+    result = run_experiment(**args)
+    assert result.workflow_status == "failed"
+    state = load_workflow(result.output_dir)
+    assert (
+        state["evaluation" if failure == "calculation" else "upload"]["status"]
+        == "error"
+    )
+    before = (result.output_dir / "results.jsonl").read_bytes()
+    generated = calls.count("generate")
+    monkeypatch.setattr(reports, "evaluate_hypotheses", calculate)
+    remote[0].log_artifact.side_effect = upload
+    assert complete_workflow(result.output_dir)["status"] == "complete"
+    assert calls.count("generate") == generated
+    assert (result.output_dir / "results.jsonl").read_bytes() == before
