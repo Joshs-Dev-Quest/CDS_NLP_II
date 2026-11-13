@@ -42,6 +42,29 @@ uv run --locked python -m nlp_project \
 No arguments selects the original data-loading workflow. Inference is explicitly
 selected using smoke, pilot or main mode. Existing output directories are rejected.
 
+## Central workflow configuration
+
+Copy `config.example.toml` to `config.toml` and adjust the paths and endpoints.
+The personal `config.toml` is Git-ignored. All settings are optional; the example
+documents their defaults. Paths are resolved relative to the configuration file,
+and `~` expands to your home directory. Environment variables are not interpolated.
+Omitting `paths.images`, `paths.runs`, or `mlflow.artifacts` derives them from
+`paths.scratch`. Tracking URLs default to the configured server host and port;
+set separate client/tunnel and Slurm endpoints when needed.
+
+The shared loader `nlp_project.workflow_config.load_workflow_config` validates
+all five sections without creating directories, contacting services, or loading
+models. It does not require Scratch access. Model parameters remain in
+`configs/models.toml`, referenced by `experiment.models_config`.
+
+Currently, passing `--workflow-config config.toml` to `python -m nlp_project`
+validates the workflow file and uses its model configuration reference.
+An explicit `--config other-models.toml` takes precedence; `--config` continues
+to refer to model parameters. Without `--workflow-config`, the existing CLI
+defaults apply and no personal configuration is loaded automatically.
+Connecting the remaining workflow settings to commands, Makefile targets,
+server hosting, and automatic evaluation is planned in subsequent steps.
+
 ## Documentation
 
 ```bash

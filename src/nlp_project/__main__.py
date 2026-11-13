@@ -13,7 +13,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--mode", choices=("load", "smoke", "pilot", "main"), default="load"
     )
-    parser.add_argument("--config", type=Path, default=Path("configs/models.toml"))
+    parser.add_argument(
+        "--config",
+        type=Path,
+        help="Model configuration; overrides experiment.models_config (default: configs/models.toml)",
+    )
+    parser.add_argument(
+        "--workflow-config",
+        type=Path,
+        help="Central workflow TOML; currently validates settings and supplies the model config path",
+    )
     parser.add_argument(
         "--questions-csv",
         type=Path,
@@ -54,6 +63,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Validate inference inputs/config without loading weights or writing results",
     )
     args = parser.parse_args(argv)
+    if args.workflow_config is not None:
+        from nlp_project.workflow_config import load_workflow_config
+
+        try:
+            workflow = load_workflow_config(args.workflow_config)
+        except (OSError, ValueError, RuntimeError) as error:
+            parser.error(str(error))
+        if args.config is None:
+            args.config = workflow.experiment.models_config
+    if args.config is None:
+        args.config = Path("configs/models.toml")
     if args.upload_results is not None:
         if args.mode != "load" or args.output_dir is not None or args.tracking:
             parser.error(
