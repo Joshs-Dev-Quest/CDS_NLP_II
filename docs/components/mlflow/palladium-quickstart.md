@@ -18,8 +18,11 @@ Wait for `Uvicorn running on http://127.0.0.1:5000` and
 `StarletteDeprecationWarning` shown during startup is nonfatal when application
 startup completes successfully.
 
-MLflow stores its database and artifacts in the server checkout's `.mlflow/`
-directory. No separate database service is needed. To keep the process alive
+Set `mlflow.database`, `mlflow.artifacts`, and `mlflow.log_file` in the server's
+config before starting. The database path is independent of Scratch; choose
+storage suitable for SQLite locking. Artifacts can live on Scratch. Output is
+shown in the terminal and appended to the configured log file. No separate
+database service is needed. To keep the process alive
 after closing its SSH session, run it in a persistent session such as `tmux`.
 
 ## 2. Open the tunnel on your laptop
@@ -27,8 +30,27 @@ after closing its SSH session, run it in a persistent session such as `tmux`.
 In a separate terminal **on your laptop**:
 
 ```bash
-ssh -N -L localport:127.0.0.1:palladiumport username@palladium.fhgr.ch
+make config-init  # once in the laptop checkout
+# Edit config.toml as shown below, then:
+make mlflow-tunnel
 ```
+
+The laptop config uses the same format but its own paths and endpoints:
+
+```toml
+[mlflow]
+port = 5000 # actual MLflow port on Palladium
+tracking_uri = "http://127.0.0.1:5050"
+[ssh]
+server = "palladium.fhgr.ch"
+user = "your-username" # omit to use ~/.ssh/config or the default username
+local_port = 5050
+remote_host = "127.0.0.1" # resolved from Palladium
+```
+
+The command forwards `127.0.0.1:5050` to `127.0.0.1:5000` from the SSH server.
+Use `CONFIG=...` on both `mlflow-tunnel` and `mlflow-check` for an alternative
+config. The laptop needs no Scratch access or permission on server storage.
 
 Enter your SSH password or key passphrase if requested. After successful
 authentication, **no shell prompt or further output is expected**: `-N` keeps
@@ -41,10 +63,16 @@ Open **<http://127.0.0.1:5050>** in your laptop's browser.
 | Laptop `127.0.0.1:5050` | Your browser, forwarded through SSH |
 | Palladium `127.0.0.1:5000` | MLflow and experiments running on Palladium |
 
-The ports can differ. If laptop port 5050 is occupied, choose another local
-port in the SSH command and browser URL; keep the destination port 5000.
+The ports can differ. If laptop port 5050 is occupied, change `ssh.local_port`
+and `mlflow.tracking_uri` together; keep `mlflow.port` at the server's actual port.
 If the page does not load, check that MLflow is still running and inspect SSH
 errors. Silence after authentication is normal; an explicit error is not.
+SSH uses `ExitOnForwardFailure=yes`, so a local port conflict returns an error
+instead of leaving an unusable forwarding session open.
+
+From another laptop terminal, run `make mlflow-check`. It uses the configured
+client endpoint and verifies a dummy metric and an artifact upload/download
+round trip. This writes a small diagnostic run through the server API.
 
 ## 3. Submit the connectivity test on the server
 

@@ -7,7 +7,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
-from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -423,14 +422,13 @@ def test_server_port_comes_from_shared_resolution(
 ):
     path = config_file(tmp_path, dataset_files)
     monkeypatch.setattr("nlp_project.workflow_commands.PROJECT_ROOT", tmp_path)
-    run = Mock(return_value=SimpleNamespace(returncode=0))
-    monkeypatch.setattr("nlp_project.workflow_commands.subprocess.run", run)
+    run = Mock(return_value=0)
+    monkeypatch.setattr("nlp_project.workflow_commands.start_server", run)
     if env_port is not None:
         monkeypatch.setenv("MLFLOW_PORT", env_port)
     flags = ["--port", cli_port] if cli_port is not None else []
     assert main(["mlflow", "--workflow-config", str(path), *flags]) == 0
-    argv = run.call_args.args[0]
-    assert argv[argv.index("--port") + 1] == expected
+    assert run.call_args.args[0].port == int(expected)
 
 
 def run_make(tmp_path, target, *variables, env=None):

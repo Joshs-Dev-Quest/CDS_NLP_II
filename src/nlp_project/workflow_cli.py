@@ -141,6 +141,11 @@ def check_config(workflow, use="syntax", run_dir=None):
     config = workflow
     if use == "syntax":
         return
+    if use == "server":
+        from nlp_project.mlflow_hosting import check_server_paths, server_settings
+
+        check_server_paths(server_settings(config, argparse.Namespace()))
+        return
     if use == "convert":
         args = argparse.Namespace(
             resolved_csv=None,

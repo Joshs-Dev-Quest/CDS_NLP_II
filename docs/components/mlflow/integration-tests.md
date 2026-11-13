@@ -21,8 +21,9 @@ uv run --locked --group tracking-server pytest \
 
 ## What is verified
 
-The fixture launches `python -m mlflow server` directly on a dynamically chosen
-loopback port with one worker. SQLite records, artifacts, server logs, prepared
+The fixture launches the project's configured `workflow_commands mlflow`
+launcher on a dynamically chosen loopback port with one worker. Database,
+artifact and log paths come from a temporary TOML file. SQLite records, artifacts, server logs, prepared
 CSV fixtures, and results all live under pytest's temporary directories.
 Readiness is checked with bounded HTTP requests and a startup deadline. The
 server process group is terminated during fixture cleanup, including failures.
@@ -41,7 +42,8 @@ actual dataset-to-pipeline-to-runner-to-MLflow path over HTTP. It verifies:
 - Re-upload using saved IDs after removing the success receipt, followed by an
   unchanged-file no-op; the remote hierarchy still contains exactly three runs.
 - The connectivity CLI logging a dummy metric and uploading/downloading its
-  artifact without constructing adapters.
+  artifact using the configured job endpoint without constructing adapters.
+- Separate database and artifact locations, plus append-only server logs.
 
 Real inference backend imports are guarded to fail the test. Hugging Face and
 Transformers are set to offline mode and visible CUDA devices are cleared. The

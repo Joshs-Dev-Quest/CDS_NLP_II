@@ -37,6 +37,7 @@ def test_defaults_are_relative_to_config_and_do_not_create_directories(tmp_path)
     assert config.paths.evaluation_cache == tmp_path / ".cache/evaluation"
     assert config.mlflow.artifacts == config.paths.scratch / "mlflow/artifacts"
     assert config.mlflow.database == tmp_path / ".mlflow/mlflow.db"
+    assert config.mlflow.log_file == tmp_path / ".mlflow/server.log"
     assert config.mlflow.experiment == "map-vqa"
     assert config.mlflow.host == "127.0.0.1"
     assert config.mlflow.port == 5000
@@ -48,6 +49,7 @@ def test_defaults_are_relative_to_config_and_do_not_create_directories(tmp_path)
     assert config.ssh.server == "palladium.fhgr.ch"
     assert config.ssh.user is None
     assert config.ssh.local_port == 5050
+    assert config.ssh.remote_host == "127.0.0.1"
     assert list(tmp_path.iterdir()) == [path]
 
 
@@ -155,6 +157,8 @@ tracking_uri = "http://localhost:5050"
         ("[paths]\nimages = 42", "paths.images"),
         ('[paths]\nruns = "\\u0000"', "paths.runs"),
         ("[mlflow]\nport = true", "mlflow.port"),
+        ("[mlflow]\nlog_file = false", "mlflow.log_file"),
+        ('[ssh]\nremote_host = "http://localhost"', "ssh.remote_host"),
         ("[mlflow]\nport = 0", "mlflow.port"),
         ("[mlflow]\nport = 65536", "mlflow.port"),
         ('[mlflow]\nport = "5000"', "mlflow.port"),

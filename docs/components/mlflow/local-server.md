@@ -1,66 +1,91 @@
-# Local MLflow server
+# MLflow server and persistent storage
 
-The same startup command works in a server checkout. For the server-hosted
-setup and laptop UI forwarding, follow [Palladium quick start](palladium-quickstart.md).
-The instructions below describe starting it on your own computer; storage
-always belongs to the machine where `make mlflow` runs.
-
-Start MLflow directly on your computer from the repository root:
+Use the same command on your computer or the central server. Paths belong to
+the machine running MLflow; clients use HTTP and need no filesystem access to
+the database or artifacts. See [Palladium quick start](palladium-quickstart.md)
+for the hosting and reviewer workflow.
 
 ```bash
+make config-init  # once, then edit config.toml
+make config-check CHECK=server
 make mlflow
 ```
 
-The Make target runs `scripts/start_mlflow.sh`, which installs the locked
-`tracking-server` dependency group with uv and
-starts MLflow at <http://127.0.0.1:5000>. Python 3.12 and uv are required.
-It uses a separate `.venv-mlflow` environment so server dependencies do not
-replace your development environment.
-This group does not install the inference dependencies or load model weights.
-Stop the server with **Ctrl+C**. Run the same command to start it again.
+Python 3.12 and uv are required. The Make target runs `scripts/start_mlflow.sh`
+and installs the locked `tracking-server` group in `.venv-mlflow`, separately
+from your development environment. No inference dependencies or weights are
+loaded. `CONFIG=/path/to/settings.toml` selects another file.
 
-If port 5000 is occupied:
+## Storage configuration
 
-```bash
-make mlflow MLFLOW_PORT=5050
+```toml
+[mlflow]
+database = "/path/to/sqlite-compatible-storage/mlflow.db"
+artifacts = "/scratch/NLP-MapVerse/mlflow/artifacts"
+log_file = "/path/to/logs/mlflow.log"
+host = "127.0.0.1"
+port = 5000
+tracking_uri = "http://127.0.0.1:5000"
+job_tracking_uri = "http://127.0.0.1:5000"
 ```
 
-Open <http://127.0.0.1:5050> in that case. The script resolves storage relative to
-the repository, regardless of the directory from which it was launched.
+Choose actual paths for your server. The SQLite database is independent of
+`paths.scratch`: its default is `.mlflow/mlflow.db` relative to the config file.
+Keep it on a filesystem known to support SQLite locking; the launcher cannot
+certify a cluster filesystem's suitability. Do not move it onto shared Scratch
+just because artifacts are stored there. If the checkout itself is on shared
+storage, set a suitable absolute database path separately.
 
-## Persistent storage
+Artifacts default to `<paths.scratch>/mlflow/artifacts`; for local-only use set
+`artifacts = ".mlflow/artifacts"`. Logs default to `.mlflow/server.log`.
+Relative paths resolve against the configuration file, not the launch directory.
+The launcher checks permissions before starting MLflow and creates missing
+directories only on actual server start. Errors identify the setting and path.
+Only the hosting account needs write access to these server paths.
 
-All server data is stored in the Git-ignored `.mlflow/` directory:
+Server output appears in the terminal and is appended to `mlflow.log_file`.
+Stop with **Ctrl+C**, then run the same Make command to restart. SIGTERM also
+stops the MLflow worker processes. To keep the service alive after disconnecting
+SSH, run it in `tmux` or a cluster-approved persistent session.
 
-| Path | Contents |
-| --- | --- |
-| `.mlflow/mlflow.db` | SQLite database containing experiments, runs, parameters, metrics, and tags |
-| `.mlflow/artifacts/` | Uploaded files, such as result JSONL files and reports |
+To back up, stop the server and copy the database and artifact directory
+together; retain the config so their locations are recorded. Logs can be
+archived separately. When moving an existing proxied artifact store, copy its
+contents to the new destination while MLflow is stopped. Merely changing the
+path does not migrate old files. Existing experiments with filesystem artifact
+URIs are not automatically converted to proxied URIs.
 
-SQLite is a local database file, not a separate database service. It requires
-no PostgreSQL installation or database account. Both the database and artifacts
-survive stopping and restarting MLflow. To back them up, stop the server and copy
-the whole `.mlflow/` directory together.
+## Endpoints and overrides
 
-## Artifact uploads and remote experiments
+`mlflow.host` and `mlflow.port` select the listener. `mlflow.tracking_uri` is the
+client endpoint, while `mlflow.job_tracking_uri` must be reachable from Slurm
+compute nodes. A node's `localhost` refers to that node. Use a cluster-supported
+route or tunnel when server and inference run on different machines.
+The launcher allows localhost Host headers and the hostname configured in the
+job endpoint. For direct compute-node access, configure both the appropriate
+listener and job endpoint. Loopback remains the default for SSH forwarding.
 
-The server explicitly enables `--serve-artifacts` and creates experiments with
-the `mlflow-artifacts:/` artifact root. Clients upload and download artifacts
-over HTTP; only the MLflow server accesses `.mlflow/artifacts/` on your computer.
-The GPU server therefore needs no shared filesystem or database service.
+`MLFLOW_PORT` (including `make mlflow MLFLOW_PORT=5050`) overrides the listener
+port. Client, job, and tunnel destinations must match the actual server port;
+changing the environment variable does not rewrite URLs stored in the config.
+Direct launcher CLI flags override TOML and the port environment variable:
 
-MLflow listens on your computer's loopback interface. Remote experiments will
-need a connection such as an SSH tunnel to reach it. Your computer and MLflow
-must remain running for uploads. Enable the runner's optional client with
-`--tracking` and supply the reachable endpoint using `--tracking-uri` or
-`MLFLOW_TRACKING_URI`. Starting this server alone does not enable tracking.
-See [tracking configuration](configuration.md) and
-[runner tracking](../pipeline/results.md#optional-mlflow-tracking).
+```bash
+bash scripts/start_mlflow.sh --workflow-config config.toml \
+  --port 5050 --database /path/to/state/mlflow.db \
+  --artifacts /path/to/artifacts --log-file /path/to/logs/server.log
+```
 
-When creating experiments, let the server choose their artifact location.
-Existing experiments retain the artifact location recorded when they were
-created; restarting the server does not convert an old filesystem artifact URI
-into a proxied URI.
+## Proxied artifact access
 
-See the [MLflow tracking server documentation](https://mlflow.org/docs/latest/self-hosting/architecture/tracking-server/)
-for SQLite storage and proxied artifact access.
+The server explicitly enables `--serve-artifacts`, uses the configured
+`--artifacts-destination`, and creates experiments with `mlflow-artifacts:/`.
+Uploads, downloads, and artifact listings go through MLflow HTTP endpoints.
+Clients need neither a Scratch mount nor permission to open the database.
+Let the server select new experiments' artifact locations.
+
+`make mlflow-check CONFIG=...` runs the existing connectivity checker against
+the client endpoint. On Slurm use `scripts/check_mlflow.sh`, which selects the
+job endpoint. Both checks log a dummy metric and upload/download an artifact.
+They therefore require permission to write through MLflow, even when the client
+has no write permission on the server filesystem.

@@ -2,8 +2,9 @@
 
 The experiment runner saves results on the GPU server. In the
 [Palladium setup](palladium-quickstart.md), MLflow also runs on Palladium and
-stores tracking records/artifact copies in that checkout's `.mlflow/` directory.
-Your laptop accesses its UI through `ssh -L`. The browser tunnel is independent
+stores tracking records and artifact copies at the separately configured
+`mlflow.database` and `mlflow.artifacts` paths. Your laptop accesses its UI
+through `make mlflow-tunnel`. The browser tunnel is independent
 of server-side experiment logging.
 
 ```mermaid

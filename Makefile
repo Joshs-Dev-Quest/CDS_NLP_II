@@ -25,7 +25,7 @@ else
   TRACKING_PYTHON_CMD = $(PYTHON_CMD)
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local config-init config-check
+.PHONY: help setup env-setup sync export_req doc mlflow mlflow-tunnel mlflow-check doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local config-init config-check
 
 help:
 	@printf '%s\n' \
@@ -34,7 +34,7 @@ help:
 		'' \
 		'  help              Show available commands (default)' \
 		'  config-init       Create personal config.toml without overwriting an existing file' \
-		'  config-check      Validate config (CHECK=syntax|convert|experiment|evaluation)' \
+		'  config-check      Validate config (CHECK=syntax|convert|experiment|evaluation|server)' \
 		'  setup             Bootstrap the environment (uv or venv)' \
 		'  env-setup         Create .env from .env.example if it does not exist' \
 		'  sync              Sync dependencies from the lockfile' \
@@ -47,6 +47,8 @@ help:
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
 		'  mlflow            Start local MLflow server with the configured port' \
+		'  mlflow-tunnel     Open the configured SSH tunnel to MLflow' \
+		'  mlflow-check      Check client HTTP tracking and artifact upload/download' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
 		'  run               Build and run the app once, starting required services' \
@@ -115,6 +117,12 @@ export_req:
 
 mlflow:
 	bash "$(PROJECT_ROOT)/scripts/start_mlflow.sh" $(WORKFLOW_CONFIG_ARG)
+
+mlflow-tunnel:
+	$(PYTHON_CMD) -m nlp_project.workflow_commands mlflow-tunnel $(WORKFLOW_CONFIG_ARG)
+
+mlflow-check:
+	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/check_mlflow.py" $(WORKFLOW_CONFIG_ARG)
 
 doctor:
 	@sh scripts/doctor.sh

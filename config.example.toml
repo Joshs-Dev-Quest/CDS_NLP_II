@@ -22,6 +22,7 @@ experiment = "map-vqa"
 # artifacts = "/scratch/NLP-MapVerse/mlflow/artifacts"
 # Keep the database on storage suitable for SQLite, separately from artifacts.
 database = ".mlflow/mlflow.db"
+log_file = ".mlflow/server.log" # Append server output here and show it in the terminal.
 host = "127.0.0.1"
 port = 5000
 # Both URLs default to http://<host>:<port> when omitted.
@@ -42,3 +43,5 @@ server = "palladium.fhgr.ch"
 # Omit user to use the SSH client's default username/configuration.
 # user = "your-username"
 local_port = 5050
+# Target as reached FROM the SSH server; the remote port is mlflow.port.
+remote_host = "127.0.0.1"

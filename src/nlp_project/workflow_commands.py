@@ -14,7 +14,7 @@ from nlp_project.workflow_cli import (
     choose,
     defaults,
 )
-from nlp_project.workflow_config import _port
+from nlp_project.mlflow_hosting import server_settings, start_server, start_tunnel
 
 
 def main(argv=None):
@@ -31,7 +31,7 @@ def main(argv=None):
     add_workflow_argument(check)
     check.add_argument(
         "--use",
-        choices=("syntax", "convert", "experiment", "evaluation"),
+        choices=("syntax", "convert", "experiment", "evaluation", "server"),
         default="syntax",
     )
     check.add_argument("--run-dir", type=Path)
@@ -42,6 +42,18 @@ def main(argv=None):
     server = sub.add_parser("mlflow", help="Start the tracking server")
     add_workflow_argument(server)
     server.add_argument("--port", type=int)
+    server.add_argument("--host")
+    server.add_argument("--database", type=Path)
+    server.add_argument("--artifacts", type=Path)
+    server.add_argument("--log-file", type=Path)
+    tunnel = sub.add_parser(
+        "mlflow-tunnel",
+        help="Forward a local port to the hosted MLflow server over SSH",
+    )
+    add_workflow_argument(tunnel)
+    tunnel.add_argument("--local-port", type=int)
+    tunnel.add_argument("--remote-port", type=int)
+    tunnel.add_argument("--remote-host")
     sub.add_parser("experiment", help="Run an experiment inside a Slurm job")
     # The experiment CLI owns its arguments and validation.
     raw = list(sys.argv[1:] if argv is None else argv)
@@ -102,38 +114,9 @@ def main(argv=None):
                 env=environment,
                 check=False,
             ).returncode
-        # Storage stays in the checkout until the hosting step. Central port
-        # selection is wired now so shell scripts no longer own a port default.
-        port = choose(args.port, ("MLFLOW_PORT",), workflow.mlflow.port)
-        try:
-            port = int(port) if isinstance(port, str) else port
-        except ValueError as error:
-            raise ValueError(
-                "MLFLOW_PORT must be an integer from 1 to 65535"
-            ) from error
-        _port(port, "MLFLOW_PORT")
-        storage = PROJECT_ROOT / ".mlflow"
-        (storage / "artifacts").mkdir(parents=True, exist_ok=True)
-        return subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "mlflow",
-                "server",
-                "--host",
-                "127.0.0.1",
-                "--port",
-                str(port),
-                "--backend-store-uri",
-                f"sqlite:///{storage}/mlflow.db",
-                "--serve-artifacts",
-                "--artifacts-destination",
-                str(storage / "artifacts"),
-                "--default-artifact-root",
-                "mlflow-artifacts:/",
-            ],
-            check=False,
-        ).returncode
+        if args.command == "mlflow-tunnel":
+            return start_tunnel(workflow, args)
+        return start_server(server_settings(workflow, args))
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
 

@@ -74,9 +74,10 @@ make evaluate-local RUN_DIR=/path/to/completed-run
 ```
 
 Evaluation needs saved results and reference CSVs, without access to Scratch,
-images, or GPU models. Automatic post-run evaluation and server storage settings
-are connected in subsequent implementation steps. The server launcher currently
-reads the configured port; its host and storage remain the existing local setup.
+images, or GPU models. The MLflow server uses configurable database, artifact,
+and log paths. `make mlflow-tunnel` opens the configured SSH forwarding;
+`make mlflow-check` verifies the client endpoint and artifact access. Automatic
+post-run evaluation is connected in a subsequent implementation step.
 
 ## Documentation
 
@@ -120,11 +121,13 @@ make mlflow
 On your laptop, open the UI tunnel and leave it running after authentication:
 
 ```bash
-ssh -N -L 5050:127.0.0.1:5000 karczmmichal@palladium.fhgr.ch
+make mlflow-tunnel
 ```
 
-Open <http://127.0.0.1:5050>. No further SSH terminal output is expected with
-`-N`. Then, from a second server terminal:
+Set `ssh.server`/`ssh.user` and `mlflow.tracking_uri = "http://127.0.0.1:5050"`
+in the laptop's config first. Open <http://127.0.0.1:5050>; keep the tunnel
+terminal open. From another laptop terminal, run `make mlflow-check` to verify
+the HTTP/artifact round trip. Then, from a second server terminal:
 
 ```bash
 sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:5000
@@ -132,7 +135,8 @@ sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:5000
 
 Follow the [three-step Palladium guide](docs/components/mlflow/palladium-quickstart.md)
 for logs, UI checks and subsequent experiments. Tracking records and artifact
-copies persist on Palladium in `.mlflow/`; original result files also remain on the server.
+copies persist in the configured database and artifact paths on Palladium;
+original result files also remain on the server.
 If connectivity is lost, [upload them later](docs/components/mlflow/recovery.md).
 
 To test this integration locally with a temporary MLflow server and fake adapters:

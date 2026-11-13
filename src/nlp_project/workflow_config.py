@@ -29,6 +29,7 @@ class MLflowConfig:
     experiment: str
     artifacts: Path
     database: Path
+    log_file: Path
     host: str
     port: int
     tracking_uri: str
@@ -51,6 +52,7 @@ class SSHConfig:
     server: str
     user: str | None
     local_port: int
+    remote_host: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -173,6 +175,7 @@ def _load(data, source):
             "experiment",
             "artifacts",
             "database",
+            "log_file",
             "host",
             "port",
             "tracking_uri",
@@ -180,7 +183,7 @@ def _load(data, source):
         },
         "experiment": {"mode", "models_config"},
         "evaluation": {"enabled"},
-        "ssh": {"server", "user", "local_port"},
+        "ssh": {"server", "user", "local_port", "remote_host"},
     }
     _table(data, "workflow", sections.keys())
     tables = {
@@ -240,6 +243,9 @@ def _load(data, source):
         database=_path(
             mlflow.get("database", ".mlflow/mlflow.db"), "mlflow.database", base
         ),
+        log_file=_path(
+            mlflow.get("log_file", ".mlflow/server.log"), "mlflow.log_file", base
+        ),
         host=host,
         port=port,
         tracking_uri=_uri(
@@ -280,5 +286,6 @@ def _load(data, source):
             server=_host(ssh.get("server", "palladium.fhgr.ch"), "ssh.server"),
             user=user,
             local_port=_port(ssh.get("local_port", 5050), "ssh.local_port"),
+            remote_host=_host(ssh.get("remote_host", "127.0.0.1"), "ssh.remote_host"),
         ),
     )

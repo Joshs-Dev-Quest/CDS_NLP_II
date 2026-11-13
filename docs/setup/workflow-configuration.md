@@ -112,10 +112,22 @@ make -f /path/to/checkout/Makefile config-check CONFIG=./settings.toml
 make -f /path/to/checkout/Makefile sbatch-experiment CONFIG=./settings.toml
 ```
 
-`make mlflow CONFIG=...` now reads `mlflow.port` (or `MLFLOW_PORT`). Host and
-storage remain the existing loopback/check-out setup until the hosting step.
-SSH settings, automatic evaluation, and evaluation by remote run ID are prepared
-in the schema and will be connected in their subsequent implementation steps.
+`make mlflow CONFIG=...` reads `mlflow.host`, `mlflow.port` (or `MLFLOW_PORT`),
+`mlflow.database`, `mlflow.artifacts`, and `mlflow.log_file`. The database path
+is independent of Scratch and must use storage suitable for SQLite locking.
+Logs are appended and also displayed in the terminal. See [server storage](../components/mlflow/local-server.md).
+
+`make mlflow-tunnel CONFIG=...` uses `ssh.server`, optional `ssh.user`,
+`ssh.local_port`, and `ssh.remote_host` (default `127.0.0.1`), forwarding to the
+remote `mlflow.port`. It binds only to laptop loopback and exits if forwarding
+cannot be established. `ssh.remote_host` is resolved on the SSH server.
+Set the laptop's `mlflow.tracking_uri` to `http://127.0.0.1:<ssh.local_port>`.
+`make mlflow-check CONFIG=...` uses this client URI for the existing dummy
+metric and artifact round trip; `scripts/check_mlflow.sh` uses the job URI.
+Server, tunnel, and client checks do not require any dataset or model files.
+The server needs write access to its three storage paths; the tunnel needs none.
+
+Automatic evaluation and evaluation by remote run ID will be connected in their subsequent implementation steps.
 The legacy Docker and Potato commands continue using their own configurations.
 
 ## Operation-specific checks
@@ -125,6 +137,7 @@ make config-check                              # schema only, no path requiremen
 make config-check CHECK=convert                 # export, metadata, images, writable output
 make config-check CHECK=experiment              # prepared CSVs, model TOML, images, writable run root
 make config-check CHECK=evaluation RUN_DIR=...  # reference CSVs, saved results, writable local run
+make config-check CHECK=server                 # writable database, artifacts and server log
 ```
 
 Checks inspect permissions without creating directories. Evaluation checks

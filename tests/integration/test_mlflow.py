@@ -21,15 +21,22 @@ from nlp_project.models.contracts import ModelOutput
 from nlp_project.pipeline import run_experiment
 from nlp_project.tracking import TrackingConfig, network_policy
 from nlp_project.upload import upload_results
+from nlp_project.workflow_config import load_workflow_config
 
 pytestmark = pytest.mark.mlflow_integration
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_connectivity_script_roundtrip(mlflow_server):
+def test_connectivity_script_roundtrip(mlflow_server, hosted_server_config):
     uri, client = mlflow_server
     result = subprocess.run(
-        [sys.executable, "scripts/check_mlflow.py", "--tracking-uri", uri],
+        [
+            sys.executable,
+            "scripts/check_mlflow.py",
+            "--workflow-config",
+            str(hosted_server_config),
+            "--job",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -38,11 +45,14 @@ def test_connectivity_script_roundtrip(mlflow_server):
             **os.environ,
             "MLFLOW_DISABLE_AGENT_HINT": "1",
             "SLURM_JOB_ID": "connectivity-test",
+            "EXPERIMENT_TRACKING_URI": "",
+            "MLFLOW_TRACKING_URI": "",
         },
     )
     assert result.returncode == 0, result.stdout + result.stderr
     output = json.loads(result.stdout)
     assert output["slurm_job_id"] == "connectivity-test"
+    assert output["tracking_uri"] == uri
     with network_policy(5):
         run = client.get_run(output["run_id"])
         assert run.info.status == "FINISHED"
@@ -51,7 +61,31 @@ def test_connectivity_script_roundtrip(mlflow_server):
 
 
 @pytest.fixture(scope="module")
-def mlflow_server(tmp_path_factory):
+def hosted_server_config(tmp_path_factory):
+    directory = tmp_path_factory.mktemp("hosted-mlflow")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    path = directory / "config.toml"
+    path.write_text(f"""
+[paths]
+scratch = "shared scratch"
+[mlflow]
+database = "database/mlflow.db"
+artifacts = "shared scratch/artifacts"
+log_file = "logs/server.log"
+port = {port}
+tracking_uri = "http://127.0.0.1:1"
+job_tracking_uri = "http://127.0.0.1:{port}"
+""")
+    log = directory / "logs/server.log"
+    log.parent.mkdir()
+    log.write_text("previous server log\n")
+    return path
+
+
+@pytest.fixture(scope="module")
+def mlflow_server(hosted_server_config):
     # Import only after pytest has applied the explicit opt-in marker.
     try:
         from mlflow.tracking import MlflowClient
@@ -59,11 +93,9 @@ def mlflow_server(tmp_path_factory):
         pytest.fail(
             "Install the tracking-server group or use make test-mlflow-integration"
         )
-    directory = tmp_path_factory.mktemp("mlflow-server")
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
-    uri = f"http://127.0.0.1:{port}"
+    config = load_workflow_config(hosted_server_config)
+    directory = config.source.parent
+    uri = config.mlflow.job_tracking_uri
     environment = {
         key: value for key, value in os.environ.items() if not key.startswith("MLFLOW_")
     }
@@ -80,23 +112,12 @@ def mlflow_server(tmp_path_factory):
     command = [
         sys.executable,
         "-m",
+        "nlp_project.workflow_commands",
         "mlflow",
-        "server",
-        "--host",
-        "127.0.0.1",
-        "--port",
-        str(port),
-        "--workers",
-        "1",
-        "--backend-store-uri",
-        f"sqlite:///{directory / 'mlflow.db'}",
-        "--serve-artifacts",
-        "--artifacts-destination",
-        str(directory / "artifacts"),
-        "--default-artifact-root",
-        "mlflow-artifacts:/",
+        "--workflow-config",
+        str(hosted_server_config),
     ]
-    log_path = directory / "server.log"
+    log_path = directory / "launcher.log"
     with log_path.open("w") as log:
         process = subprocess.Popen(
             command,
@@ -133,10 +154,56 @@ def mlflow_server(tmp_path_factory):
             except ProcessLookupError:
                 pass
             try:
-                process.wait(timeout=10)
+                process.wait(timeout=20)
             except subprocess.TimeoutExpired:
                 os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=5)
+
+
+def test_hosted_storage_and_logs_are_configured(mlflow_server, hosted_server_config):
+    config = load_workflow_config(hosted_server_config)
+    assert config.mlflow.database.is_file()
+    assert config.mlflow.artifacts.is_dir()
+    contents = config.mlflow.log_file.read_text()
+    assert contents.startswith("previous server log\n")
+    assert "Application startup complete" in contents
+    assert config.mlflow.database.parent != config.paths.scratch
+    assert config.mlflow.artifacts.is_relative_to(config.paths.scratch)
+
+
+def test_make_client_check_uses_http_without_server_storage_access(
+    mlflow_server, tmp_path
+):
+    uri, client = mlflow_server
+    config = tmp_path / "client.toml"
+    config.write_text(f'''[paths]
+scratch = "unavailable-scratch"
+[mlflow]
+tracking_uri = "{uri}"
+job_tracking_uri = "http://127.0.0.1:1"
+''')
+    result = subprocess.run(
+        [
+            "make",
+            "--no-print-directory",
+            "-f",
+            str(ROOT / "Makefile"),
+            "mlflow-check",
+            f"CONFIG={config}",
+            f"TRACKING_PYTHON_CMD={sys.executable}",
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        env={**os.environ, "EXPERIMENT_TRACKING_URI": "", "MLFLOW_TRACKING_URI": ""},
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    output = json.loads(result.stdout[result.stdout.index("{\n") :])
+    assert output["tracking_uri"] == uri
+    with network_policy(5):
+        assert client.get_run(output["run_id"]).data.metrics["connectivity_ok"] == 1.0
+    assert not (tmp_path / "unavailable-scratch").exists()
 
 
 @pytest.fixture
