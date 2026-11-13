@@ -1,100 +1,193 @@
-# Hosting and experiments
+# MLflow Setup
 
-Use the Palladium account with write access to the source data, run directory
-and MLflow storage. Run commands from the checkout with Python 3.12 and uv.
-People who only need results follow [View results](server-execution.md).
+Run commands on Palladium from the repository directory, except for the laptop
+connection in step 7. Requires Python 3.12, `uv`, `tmux`, Slurm access and writable
+server storage. Replace example paths and job IDs with your own values.
 
-## Configure once
+## 1. Open the project and create the config
 
 ```bash
+cd /path/to/CDS_NLP_II
+uv sync --locked
 make config-init
+nano configs/workflow.toml
 ```
 
-Edit `configs/workflow.toml`. Set the data paths, `experiment.models_config`,
-`mlflow.database`, `mlflow.artifacts`, and `mlflow.log_file`. Choose a database
-filesystem suitable for SQLite locking; Scratch is not assumed to provide it.
-Artifacts and original runs can remain on Scratch. Relative paths resolve from
-the config file. Keep `[evaluation] enabled = true` for automatic scoring.
+Run `config-init` only once. It refuses to overwrite an existing file.
 
-Configure the two endpoints according to the actual cluster route:
+## 2. Set paths and endpoints
 
-| Setting | Purpose |
+Edit the existing entries in `configs/workflow.toml`; do not add duplicate tables:
+
+```toml
+[paths]
+scratch = "/ABSOLUTE/PATH/TO/NLP-MapVerse"
+originals_csv = "../data/original_questions.csv"
+variants_csv = "../data/variant_questions.csv"
+prepared_data = "../data/processed/prepared-test"
+
+[mlflow]
+database = "/SQLITE-COMPATIBLE/PATH/mlflow.db"
+log_file = "../.mlflow/server.log"
+experiment = "map-vqa"
+host = "127.0.0.1"
+port = 5000
+tracking_uri = "http://127.0.0.1:5000"
+job_tracking_uri = "http://127.0.0.1:5000"
+
+[experiment]
+mode = "pilot"
+models_config = "models.toml"
+
+[evaluation]
+enabled = true
+
+[evaluation.statistics]
+enabled = true
+seed = 42
+```
+
+Unless overridden, these locations are relative to `scratch`:
+
+| Content | Path |
 | --- | --- |
-| `mlflow.host`, `mlflow.port` | Listener on the hosting machine; loopback is the default |
-| `mlflow.tracking_uri` | Endpoint used by checks and recovery on this machine |
-| `mlflow.job_tracking_uri` | Endpoint reachable from the allocated Slurm node |
+| Review export | `transfer/resolved_questions.csv` |
+| Map images | `data/imgs/` |
+| Saved runs | `runs/` |
+| MLflow artifacts | `mlflow/artifacts/` |
 
-`127.0.0.1` works only when the caller reaches the server on the same machine
-(or through an established tunnel). If compute and hosting nodes differ,
-configure a cluster-supported route and the corresponding listener. Do not
-assume a successful login-node or browser check proves compute-node access.
-See [storage and endpoints](local-server.md) for details.
+Keep the database on storage suitable for SQLite locking; do not assume Scratch
+supports it. Relative config paths resolve from `configs/`, so `../data/` refers
+to the checkout's data directory.
 
-## Start and check
+**If Slurm runs on another machine:** set `job_tracking_uri` to a reachable server
+address, such as `http://MLFLOW-HOST:5000`, and bind `host` to the corresponding
+cluster-approved interface. `127.0.0.1` always refers to the calling machine.
+Complete the Slurm connection check in step 4 before submitting experiments.
 
 ```bash
+make config-check
 make config-check CHECK=server
+```
+
+## 3. Start MLflow in a persistent session
+
+```bash
+tmux new -s mlflow
 make mlflow
 ```
 
-Wait for `Application startup complete`. The command installs the locked server
-dependencies in `.venv-mlflow`; no model weights are loaded. Output is displayed
-and appended to `mlflow.log_file`. Use `tmux` or a cluster-approved persistent
-session so MLflow survives SSH disconnects.
+Wait for `Application startup complete`. Press **Ctrl+B, then D** to detach;
+MLflow keeps running. Output is also appended to `mlflow.log_file`.
+The launcher installs its server dependencies automatically.
 
-From another server terminal, submit the existing connection test:
+## 4. Check access from a Slurm node
+
+Back in the regular shell, from the repository directory:
 
 ```bash
 sbatch scripts/check_mlflow.sh --workflow-config "$PWD/configs/workflow.toml"
 ```
 
-For another config, pass its absolute path. Read
-`slurm-check-mlflow-<job-id>.out` and `.err`. Success prints
-`Connectivity exit code: 0`; its JSON records hostname, job ID, tracking URI
-and Run ID. The `map-vqa-connectivity` experiment contains a FINISHED run with
-`connectivity_ok=1` and `connectivity.txt`. This checks metric and artifact
-upload/download from the allocated node. The check requests A100 placement like
-the experiment but performs no GPU computation or model loading.
-
-## Submit experiments
-
-With the reviewed export and source data available:
+Insert the returned job ID:
 
 ```bash
+JOB_ID=12345
+squeue -j "$JOB_ID"
+cat "slurm-check-mlflow-${JOB_ID}.out"
+cat "slurm-check-mlflow-${JOB_ID}.err"
+```
+
+After completion, require **`Connectivity exit code: 0`**. The check verifies
+metrics and artifact upload/download. It loads no models but requests GPU-node
+placement. On failure, inspect the server log and endpoints. Browser access
+alone does not prove that a compute node can reach MLflow.
+
+## 5. Prepare the data
+
+The review export, original/variant metadata CSVs and images must exist at the
+configured paths.
+
+```bash
+make config-check CHECK=convert
 make convert-data
 make config-check CHECK=experiment
+```
+
+If the prepared CSVs already exist, skip the first two commands. Conversion
+refuses to overwrite an existing output directory; select a new
+`paths.prepared_data` directory for a new export. All export rows are retained
+by default, so check the review state before converting.
+
+## 6. Submit an experiment and check the result
+
+```bash
 make sbatch-experiment
 ```
 
-All Make workflow commands accept `CONFIG=/absolute/path/to/config.toml`.
-`config-check` checks input paths and permissions without loading models.
-Actual submission loads real models and may download weights. Complete the
-[GPU calibration and runtime checks](../../setup/server-validation.md) before
-main-mode execution; the provisional output limit still blocks main mode.
-
-The job runs **inference → local evaluation → publication to MLflow**. It stores
-results and frozen evaluation inputs below `paths.runs`, and logs the output
-path and Run IDs. Inspect `slurm-map-vqa-<job-id>.out` and `.err`.
-`workflow.json` records independent inference, evaluation and upload states.
-The parent run is FINISHED only when the requested workflow succeeds; model
-children retain their inference outcomes. `[evaluation] enabled = false` skips
-scoring but still publishes inference results.
-
-## Recover and operate
-
-For failed evaluation or upload, after fixing the cause:
+Insert the new job ID:
 
 ```bash
-make resume-workflow RUN_DIR=/path/to/saved-run CONFIG=/path/to/config.toml
+JOB_ID=12346
+squeue -j "$JOB_ID"
+tail -n 80 "slurm-map-vqa-${JOB_ID}.out"
+tail -n 80 "slurm-map-vqa-${JOB_ID}.err"
 ```
 
-This uses the saved snapshots and run IDs without inference. Original CSVs,
-images, weights and a GPU are unnecessary. Partial or interrupted inference
-stays partial/interrupted: postprocessing cannot fill missing predictions.
-See the [recovery guide](recovery.md) for the state table and legacy uploads.
+The job loads real models and runs **inference → evaluation, including hypothesis
+tests → MLflow publication**. The logs contain the output directory and Run IDs.
+Check the saved workflow status:
 
-Stop with Ctrl+C in the server terminal and restart using the same config and
-storage. The laptop tunnel can be closed independently; running jobs only need
-the server and job endpoint. Follow [restart, backup and restore](local-server.md#restart-backup-and-restore)
-for maintenance and [Palladium acceptance](palladium-validation.md) to verify
-the Slurm route and access by a second account.
+```bash
+RUN_DIR=/ABSOLUTE/PATH/TO/RUN
+cat "$RUN_DIR/workflow.json"
+```
+
+Success means overall status `complete` and `Experiment exit code: 0` in the
+Slurm log. Unsuitable statistical inputs receive an explicit `not_applicable`
+status. Use `main` only after [GPU validation and calibration](../../setup/server-validation.md);
+the provisional output limit still blocks main mode.
+
+## 7. Open the results
+
+**On your laptop**, using its own client config and SSH connection:
+
+```bash
+make mlflow-tunnel
+```
+
+Set `ssh.server`, optionally `ssh.user`, and `ssh.remote_host` to reach the
+MLflow listener from the SSH host. Set `mlflow.port = 5000`,
+`mlflow.tracking_uri = "http://127.0.0.1:5050"` and `ssh.local_port = 5050`.
+Keep the tunnel open and visit <http://127.0.0.1:5050>.
+
+Select `map-vqa`. Model runs contain metrics, including `stats_*`; the parent
+run contains `statistics.json` and `statistics.html` under `evaluation/metrics/`.
+Share the host, port, experiment name and Run ID for access through MLflow.
+See [View results](server-execution.md) for browsing and reevaluation.
+
+## Recovery and restart
+
+**Retry evaluation or publication** after fixing the cause:
+
+```bash
+make resume-workflow RUN_DIR=/ABSOLUTE/PATH/TO/RUN
+```
+
+This reuses saved data and settings without inference. It does not generate
+missing predictions from a failed inference run.
+
+**Restart the server:**
+
+```bash
+tmux attach -t mlflow
+# Stop the running server with Ctrl+C and wait for shutdown, then:
+make mlflow
+```
+
+Keep the same config, database and artifact storage. Detach with **Ctrl+B, D**.
+For backups, stop MLflow and copy the database and artifacts together; see
+[backup and restore](local-server.md#restart-backup-and-restore).
+
+All Make commands also accept `CONFIG=/path/to/workflow.toml`.
+Actual Palladium acceptance remains pending.

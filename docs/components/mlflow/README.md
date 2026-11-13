@@ -6,7 +6,7 @@ need no access to Scratch. The two operating guides are:
 
 | Workflow | Who uses it | Guide |
 | --- | --- | --- |
-| Hosting and experiments | Account with writable server storage and Slurm access | [Start, check, submit and recover](palladium-quickstart.md) |
+| Hosting and experiments | Account with writable server storage and Slurm access | [MLflow Setup: step by step](palladium-quickstart.md) |
 | View results | People with access to the hosted service, including accounts without Scratch write access | [Browse, compare and optionally reevaluate](server-execution.md) |
 
 ```mermaid

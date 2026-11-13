@@ -7,6 +7,8 @@ results through MLflow without access to Scratch.
 
 ## 1. Hosting and experiments
 
+**Start here: [MLflow Setup — step-by-step commands](docs/components/mlflow/palladium-quickstart.md).**
+
 On Palladium, use the account with write access to the data and run directories.
 Python 3.12 and uv are required. From the checkout:
 

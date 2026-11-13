@@ -64,7 +64,7 @@ nav = [
       ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/README.md"},
-        {"Hosting & Experiments" = "components/mlflow/palladium-quickstart.md"},
+        {"MLflow Setup" = "components/mlflow/palladium-quickstart.md"},
         {"View Results" = "components/mlflow/server-execution.md"},
         {"Storage, Restart & Backup" = "components/mlflow/local-server.md"},
         {"Tracking Configuration" = "components/mlflow/configuration.md"},
