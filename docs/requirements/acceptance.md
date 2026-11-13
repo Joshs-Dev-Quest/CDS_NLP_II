@@ -30,7 +30,7 @@ Diese Übersicht dient dem Projektstatus und dem Abgleich vor der Durchführung.
 | 6b | MapVerse-Metriken | [Metriken](metrics.md#offene-entscheidungen) | offen |
 | 7 | Verblindete Prüfung | [Antwortverarbeitung](answer-processing.md#offene-entscheidungen) | offen |
 | 8 | Leere Gruppen | [Metriken](metrics.md#offene-entscheidungen) | offen |
-| 9 | Statistik | [Statistik](statistics.md#offene-entscheidungen) | offen |
+| 9 | Statistik | [Statistik](statistics.md#implementierungsfestlegungen) | Verfahren und Seeds implementiert; Workflow-/MLflow-Anbindung offen |
 | 10 | Ablage | *(diese Seite — cross-cutting)* | offen |
 
 ## Ablage (cross-cutting)

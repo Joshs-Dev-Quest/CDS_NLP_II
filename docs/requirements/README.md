@@ -108,7 +108,7 @@ Wahrheit*; die Komponenten sind die *Umsetzung*.
   - [Modelle & Inferenz](inference.md#offene-entscheidungen) — Revisionen, Prompt-Format, Ausgabelänge
   - [Antwortverarbeitung](answer-processing.md#offene-entscheidungen) — Normalisierung, Verblindung
   - [Metriken](metrics.md#offene-entscheidungen) — leere Gruppen
-  - [Statistik](statistics.md#offene-entscheidungen) — Seeds, Implementierung
+- **Festgelegt:** [Statistik](statistics.md#implementierungsfestlegungen) — Seeds und Verfahren; Workflow-/MLflow-Anbindung folgt.
 
 ## Abgrenzung: was *keine* Anforderung ist
 

@@ -20,5 +20,7 @@ Original-Accuracy sowie Listen- und Rankingmetriken. Der gemeinsame Einstieg
 ist `make evaluate RUN_DIR=...`.
 
 Vergleichsregeln und Nenner sind versioniert dokumentiert. Semantische Bewertung,
-verblindete Adjudikation, Fehlerverteilungen nach Untergruppen und statistische
-Konfidenzintervalle sind weitere Arbeitsschritte.
+verblindete Adjudikation und Fehlerverteilungen nach Untergruppen sind weitere
+Arbeitsschritte. [Gepaarte Hypothesentests und Konfidenzintervalle](statistics.md)
+sind als separate Berechnungsfunktion implementiert; ihre Anbindung an die
+Make-/MLflow-Auswertung folgt im nächsten Schritt.

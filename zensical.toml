@@ -59,7 +59,8 @@ nav = [
       {"Evaluation" = [
         {"Übersicht" = "components/evaluation/README.md"},
         {"Original Accuracy" = "components/evaluation/original-accuracy.md"},
-        {"Robustheit & Formatmetriken" = "components/evaluation/metrics.md"}
+        {"Robustheit & Formatmetriken" = "components/evaluation/metrics.md"},
+        {"Hypothesentests" = "components/evaluation/statistics.md"}
       ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/README.md"},
