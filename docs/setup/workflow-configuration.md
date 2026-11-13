@@ -82,6 +82,7 @@ snapshot is an error; there is no implicit fallback to current prepared data.
 ```bash
 make convert-data CONFIG=/path/to/settings.toml
 make sbatch-experiment CONFIG=/path/to/settings.toml EXPERIMENT_MODE=smoke
+make resume-workflow RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
 make evaluate RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
 make evaluate-local RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
 ```
@@ -94,6 +95,22 @@ endpoint. Batch experiments and `scripts/check_mlflow.sh` use
 No port 15000 is implicitly selected anymore. Set it explicitly if using the
 alternative laptop-hosted setup. Evaluation does not need images or Scratch
 access; its reference CSVs and saved run directory must be accessible.
+
+Batch experiments automatically run `inference → local evaluate_metrics →
+publication` in the same Slurm job. `[evaluation] enabled = true` is the default;
+`false` skips scoring and still publishes inference results. Model adapters are
+closed before evaluation begins. The parent MLflow run is finalized only after
+publication of the reports and workflow status. `workflow.json` records the
+independent `inference`, `evaluation`, and `upload` states; successful inference
+alone does not make the job successful.
+
+`make resume-workflow` retries the CPU evaluation and publication using saved
+snapshots. It preserves run IDs and the evaluation switch saved at run start,
+even if the current TOML changes. Its connection uses the current client URI;
+an explicit destination also permits publishing a previously local-only run.
+Direct `python -m nlp_project --upload-results RUN_DIR` recognizes `workflow.json`
+and resumes the whole managed workflow as well. No model, image, original CSV,
+or GPU is required. Concurrent resumes of the same directory are rejected.
 
 Direct Python commands remain supported, with or without a workflow file:
 
@@ -140,7 +157,9 @@ metric and artifact round trip; `scripts/check_mlflow.sh` uses the job URI.
 Server, tunnel, and client checks do not require any dataset or model files.
 The server needs write access to its three storage paths; the tunnel needs none.
 
-Automatic evaluation and evaluation by remote run ID will be connected in their subsequent implementation steps.
+Direct inference CLI calls keep their inference-only behavior; the automatic
+workflow is selected by the Slurm wrapper. Library callers can request it with
+`run_experiment(..., postprocess=True)`. Evaluation by remote run ID is a subsequent step.
 The legacy Docker and Potato commands continue using their own configurations.
 
 ## Operation-specific checks

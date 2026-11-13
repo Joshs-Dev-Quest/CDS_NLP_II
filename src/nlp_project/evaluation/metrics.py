@@ -19,6 +19,23 @@ from nlp_project.run_inputs import evaluation_paths
 VERSION = "structured-comparison-v2"
 
 
+def publish_metrics(run_dir, evaluation, *, tracking_uri=None):
+    """Publish already computed reports after the base run was uploaded."""
+    output = Path(evaluation["output_dir"])
+    report = json.loads((output / "metrics.json").read_text(encoding="utf-8"))
+    result = _log_evaluation(
+        Path(run_dir),
+        output,
+        report,
+        tracking_uri,
+        namespace="metrics",
+        artifacts=("metrics.json", "answers.jsonl", "groups.jsonl"),
+        upload_base=False,
+    )
+    _save(output / "tracking.json", result)
+    return result
+
+
 def mean(values):
     return sum(values) / len(values) if values else None
 

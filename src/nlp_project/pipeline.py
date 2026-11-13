@@ -1,7 +1,7 @@
 """Prepared-data loading and validated inference execution."""
 
 from pathlib import Path
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from nlp_project.data.loader import LoadedDataset, load_dataset
 from nlp_project.tracking import TrackingConfig
@@ -40,6 +40,7 @@ def run_experiment(
     dry_run: bool = False,
     tracking: TrackingConfig | None = None,
     workflow_config: WorkflowConfig | None = None,
+    postprocess: bool = False,
 ):
     """Validate and execute smoke, pilot, or main inference.
 
@@ -100,6 +101,10 @@ def run_experiment(
         "output_limit_provisional": config.generation.output_limit_provisional,
         "tracking": asdict(tracking),
     }
+    if postprocess:
+        plan["evaluation"] = {
+            "enabled": workflow_config.evaluation.enabled if workflow_config else True
+        }
     if dry_run:
         return plan
     from nlp_project.models.qwen import QwenAdapter
@@ -110,7 +115,7 @@ def run_experiment(
         adapter_classes[name](getattr(config, name), config.generation, config.runtime)
         for name in models
     )
-    return run_inference(
+    result = run_inference(
         inputs=inputs,
         adapters=adapters,
         output_dir=output_dir,
@@ -119,6 +124,7 @@ def run_experiment(
         execution_mode=mode,
         tracking=tracking,
         captured_inputs=captured,
+        defer_tracking_finish=postprocess,
         experiment_settings={
             "questions_csv": str(Path(questions_csv).resolve()),
             "variants_csv": str(Path(variants_csv).resolve()),
@@ -132,5 +138,12 @@ def run_experiment(
                 if workflow_config
                 else True
             },
+            "automatic_workflow": postprocess,
         },
     )
+    if postprocess:
+        from nlp_project.postprocess import complete_workflow
+
+        completed = complete_workflow(result.output_dir)
+        result = replace(result, workflow_status=completed["status"])
+    return result

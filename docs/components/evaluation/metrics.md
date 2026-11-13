@@ -2,7 +2,12 @@
 
 ## Ausführen
 
-Nach abgeschlossener Inferenz auf dem Server:
+`make sbatch-experiment` berechnet diese Metriken standardmäßig nach der Inferenz
+lokal und veröffentlicht sie anschließend in MLflow. Dies verwendet dieselbe
+Funktion `evaluate_metrics` wie die separate Auswertung. In `config.toml` kann
+der automatische Schritt mit `[evaluation] enabled = false` deaktiviert werden.
+
+Zur separaten Auswertung nach abgeschlossener Inferenz auf dem Server:
 
 ```bash
 make evaluate RUN_DIR=runs/pilot-4090

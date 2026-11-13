@@ -348,7 +348,7 @@ class ExperimentTracker:
                 },
             )
 
-    def _finish_run(self, run_id, record):
+    def _finish_run(self, run_id, record, *, terminate=True):
         timestamp = int(
             datetime.fromisoformat(self.metadata["finished_at"]).timestamp() * 1000
         )
@@ -375,12 +375,13 @@ class ExperimentTracker:
                     step=0,
                     synchronous=True,
                 )
-        self._call(
-            "set_terminated",
-            run_id,
-            status=mlflow_status(record["status"]),
-            end_time=timestamp,
-        )
+        if terminate:
+            self._call(
+                "set_terminated",
+                run_id,
+                status=mlflow_status(record["status"]),
+                end_time=timestamp,
+            )
 
     def finish(self, output_dir: Path):
         try:
@@ -403,7 +404,13 @@ class ExperimentTracker:
         parent_id = self.state["parent_run_id"]
         if parent_id is None:
             return
-        self._finish_run(parent_id, self.metadata)
+        # A managed workflow owns the parent's final state after evaluation and
+        # publication. A raw upload receipt only acknowledges inference files.
+        self._finish_run(
+            parent_id,
+            self.metadata,
+            terminate=not (output_dir / "workflow.json").exists(),
+        )
         if self.state["status"] == "error":
             return
         self.state["status"] = "complete"

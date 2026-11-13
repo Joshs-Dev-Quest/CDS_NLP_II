@@ -236,10 +236,15 @@ def _log_evaluation(
     *,
     namespace="original_accuracy",
     artifacts=("metrics.json", "originals.jsonl"),
+    upload_base=True,
 ):
     """Recover base IDs if necessary, then append metrics without rerunning models."""
     try:
-        uploaded = upload_results(run_dir, tracking_uri=tracking_uri)
+        uploaded = (
+            upload_results(run_dir, tracking_uri=tracking_uri)
+            if upload_base
+            else {"status": "already_uploaded"}
+        )
         if uploaded["status"] == "error":
             return {
                 "status": "error",

@@ -177,16 +177,20 @@ use their parent-run tag to find them. There is one child per selected model.
 | Parameters | Model revisions, greedy decoding, precision, preprocessing, and input/prompt fingerprints |
 | Tags | Git provenance, Slurm job ID, execution mode, and local run ID |
 | Metrics | Per-model counts, timing, missing/error counts, and token-limit observations |
-| Parent artifacts | `metadata.json`, `results.jsonl`, and original `configuration.json` |
-| `FINISHED` | No missing answers, model errors, or cleanup errors |
-| `FAILED` | Missing answers, model/cleanup errors, or a fatal execution failure; inspect local status and error rows |
+| Parent artifacts | Inference files and snapshots, `evaluation/metrics/...` reports, and `workflow.json` |
+| `FINISHED` | Model child: successful inference; managed workflow parent: successful inference, evaluation (if enabled), and publication |
+| `FAILED` | Inference or evaluation failure; inspect `workflow.json`, local status and error rows |
 | `KILLED` | Handled interruption, or a selected model that never started |
 
 Metrics and final artifacts are sent during finalization; a run can stay
 `RUNNING` throughout model inference. A successful model child stays finished
 even if the other fails. A token-limit hit is a calibration flag and does not
 alone mark the run failed. These metrics do not establish scientific accuracy;
-evaluation and scoring are separate stages.
+the managed Slurm workflow now computes evaluation after inference and publishes
+its reports automatically. The parent is finalized only after publication.
+Inspect `workflow_status`, `evaluation_status`, and `upload_status` on the
+parent, or the local `workflow.json`. Use `make resume-workflow RUN_DIR=...`
+after a postprocessing failure; no new inference is performed.
 
 Inference and tracking statuses are independent. If your computer sleeps or
 the tunnel breaks, the server continues writing local results. Check

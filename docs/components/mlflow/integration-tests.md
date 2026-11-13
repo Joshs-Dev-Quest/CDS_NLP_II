@@ -45,6 +45,9 @@ actual dataset-to-pipeline-to-runner-to-MLflow path over HTTP. It verifies:
 - The connectivity CLI logging a dummy metric and uploading/downloading its
   artifact using the configured job endpoint without constructing adapters.
 - Separate database and artifact locations, plus append-only server logs.
+- Automatic batch postprocessing with successful, disabled, partially failed,
+  evaluation-error, and offline-server scenarios; CPU-only recovery retains
+  original outputs and run IDs, and the parent reflects the full workflow.
 
 Real inference backend imports are guarded to fail the test. Hugging Face and
 Transformers are set to offline mode and visible CUDA devices are cleared. The

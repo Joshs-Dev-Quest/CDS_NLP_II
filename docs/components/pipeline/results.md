@@ -144,6 +144,11 @@ include every rendered per-input prompt. No model weights are uploaded.
 | `interrupted` | `KILLED` | Ctrl+C, `SystemExit`, or handled SIGTERM stopped processing |
 | `pending` on abort | `KILLED` | A selected model never started |
 
+This mapping describes inference-only runs and the managed workflow's model
+children. The managed workflow parent remains unfinalized until local evaluation
+and publication finish; evaluation failure also causes a `FAILED` parent even
+if every model child succeeded. See the workflow status section below.
+
 A failed model still allows the other model to run. The parent fails if any
 child fails; a successful child remains `FINISHED`. A token-limit hit is logged
 for calibration review and does not alone change the inference state.
@@ -257,6 +262,45 @@ After an acknowledged upload, `.mlflow-upload.json` stores a checksum receipt.
 Recovery also leaves `.upload.lock` for advisory locking. Keep these alongside
 the three primary files; their presence does not indicate active inference or
 an upload. See [recovery](../mlflow/recovery.md) for details.
+
+## Automatic batch workflow
+
+The Slurm wrapper requests `run_experiment(..., postprocess=True)`. It performs
+inference, closes model adapters, runs the existing `evaluate_metrics` locally,
+then uploads inference files, evaluation metrics/reports, and `workflow.json`.
+`[evaluation] enabled = true` is the default; `false` skips scoring. Direct
+inference CLI/library calls retain their inference-only behavior by default.
+
+`workflow.json` has schema version 1 and three independent stages:
+
+| Stage | Meaning |
+| --- | --- |
+| `inference.status` | Original metadata status, including `complete_with_errors` or `interrupted` |
+| `evaluation.status` | `pending`, `running`, `complete`, `error`, `interrupted`, or `disabled`; errors include type/message |
+| `upload.status` | `pending`, `running`, `complete`, `error`, `interrupted`, or `disabled`; acknowledges all requested publication |
+
+The overall status is `complete` only if inference is `complete` and all
+requested postprocessing stages succeeded. Otherwise it is `failed` or
+`interrupted`; ongoing work is `running`. Partial inference is still evaluated,
+with failures counted by the existing scoring rules, and published for diagnosis,
+but cannot become a successful workflow. Evaluation errors retain raw outputs
+and are published as a failed workflow when the server is reachable.
+If MLflow is unavailable, local evaluation still runs and its files remain.
+
+The parent carries `workflow_status`, `inference_status`, `evaluation_status`,
+and `upload_status` tags. A `FINISHED` parent is set after reports and status
+publication, while model children reflect inference alone. If a connection is
+lost, remote status can be stale; local `workflow.json` records the last
+acknowledged outcome. SIGKILL/node loss can leave pending/running entries.
+
+`metadata.status` always describes inference. `metadata.tracking.status` and
+`.mlflow-upload.json` acknowledge only inference artifacts, not the complete
+workflow. `workflow.json` is published separately so retries can update status
+without changing immutable source/configuration bytes or their checksums.
+`make resume-workflow RUN_DIR=...` re-evaluates saved outputs on CPU and retries
+publication using the same run IDs. The saved evaluation switch applies;
+current config values do not rewrite how the original run was configured.
+An interrupted/failed inference remains interrupted/failed after recovery.
 
 Pilot reports (`report.json`, `report.md`, `long-answer-review.csv`) are separate
 outputs and are not automatically included in the runner's three-file upload.

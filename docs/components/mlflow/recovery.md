@@ -5,7 +5,32 @@ Tracking errors are recorded under `tracking.errors` in `metadata.json` and
 reported as warnings. They do not count as model errors or change a successful
 inference run into a failed one. After the first remote failure, further remote
 calls stop for that execution. Reconnect your laptop or SSH tunnel and upload
-the saved directory later.
+the saved directory later. For managed batch workflows, inference status stays
+independent, but evaluation/publication failure makes the overall job fail.
+
+## Resume a batch workflow
+
+```bash
+make resume-workflow RUN_DIR=/path/to/saved-run CONFIG=/path/to/config.toml
+```
+
+The default Slurm workflow evaluates after inference and publishes afterward.
+Its `workflow.json` records independent inference, evaluation and upload states.
+Recovery runs CPU evaluation from saved snapshots and retries all requested
+publication. It never opens original input paths, images, model weights, or a
+GPU, and it reuses existing MLflow run IDs. The evaluation switch saved at run
+start is retained. Partially failed/interrupted inference cannot become a fully
+successful workflow merely because postprocessing succeeds.
+
+The CLI below also recognizes `workflow.json`: `--upload-results` resumes the
+managed workflow, while directories without it keep the legacy raw-upload
+behavior. `--dry-run` only validates saved files/settings and does not score or
+publish. `.workflow.lock` rejects concurrent postprocessing of one run.
+Postprocessing errors preserve results and snapshot files. Error details live in
+`workflow.json`; model/early tracking errors remain in `metadata.json`.
+Managed runs are also identified by their checksummed configuration. A missing
+or invalid `workflow.json` is rejected rather than silently falling back to a
+raw upload that could finish a previously failed workflow.
 
 ## Network limits
 
@@ -81,13 +106,19 @@ CSVs, model TOML and input manifest. Snapshot format and hashes are checked even
 when a receipt exists. Legacy runs without snapshots retain the original
 three-file receipt behavior. Repeating the command
 with unchanged files and destination returns `already_uploaded` without
-creating a client or making remote calls. Missing receipts or partial uploads
+creating a client or making remote calls for raw inference uploads. This receipt
+does not acknowledge evaluation or workflow publication: managed recovery still
+retries those stages. Missing receipts or partial uploads
 are retried using the same run IDs. Metrics are resent at the original saved
 finish timestamp and step zero; terminal times use the original finish time.
+For a managed workflow, model-child times retain inference timing; the parent
+is finalized at workflow publication time.
 
 Uploads retain `results.jsonl`, `configuration.json` and any input snapshot
 byte-for-byte. Original source paths are not opened during recovery. Only
-tracking fields in `metadata.json`, the receipt, and `.upload.lock` are updated.
+tracking fields in `metadata.json`, the receipt, and `.upload.lock` are updated
+by raw uploads. Managed recovery additionally updates evaluation outputs,
+`workflow.json`, and `.workflow.lock`.
 The original configuration snapshot still describes how inference ran, even
 when tracking was enabled only afterward. Previous tracking errors remain in
 the manifest after recovery; a successful retry changes tracking status to

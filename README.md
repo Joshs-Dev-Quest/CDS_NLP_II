@@ -80,8 +80,13 @@ without snapshots require explicit `QUESTIONS_CSV=... VARIANTS_CSV=...` on Make
 evaluation targets. Evaluation needs no images or GPU models.
 The MLflow server uses configurable database, artifact,
 and log paths. `make mlflow-tunnel` opens the configured SSH forwarding;
-`make mlflow-check` verifies the client endpoint and artifact access. Automatic
-post-run evaluation is connected in a subsequent implementation step.
+`make mlflow-check` verifies the client endpoint and artifact access.
+`make sbatch-experiment` runs inference, then local evaluation (unless
+`[evaluation] enabled = false`), then publication of results and reports to
+MLflow. Inspect `workflow.json` for independent inference/evaluation/upload
+statuses. A failed stage makes the job exit nonzero even when inference succeeded.
+Use `make resume-workflow RUN_DIR=/path/to/run` to retry evaluation/publication
+without loading models or repeating inference.
 
 ## Documentation
 

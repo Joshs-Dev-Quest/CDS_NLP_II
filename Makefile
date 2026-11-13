@@ -29,7 +29,7 @@ else
   TRACKING_PYTHON_CMD = $(PYTHON_CMD)
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow mlflow-tunnel mlflow-check doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local config-init config-check
+.PHONY: help setup env-setup sync export_req doc mlflow mlflow-tunnel mlflow-check doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment resume-workflow original-accuracy original-accuracy-local config-init config-check
 
 help:
 	@printf '%s\n' \
@@ -44,6 +44,7 @@ help:
 		'  sync              Sync dependencies from the lockfile' \
 		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
 		'  sbatch-experiment Submit both models with converted data and MLflow tracking' \
+		'  resume-workflow   Retry saved evaluation and publication (RUN_DIR=...)' \
 		'  evaluate          Evaluate all metrics and log to MLflow (RUN_DIR=...)' \
 		'  evaluate-local    Evaluate all metrics without MLflow (RUN_DIR=...)' \
 		'  original-accuracy Evaluate saved originals and log to MLflow (RUN_DIR=...)' \
@@ -100,6 +101,10 @@ config-check:
 
 sbatch-experiment:
 	$(PYTHON_CMD) -m nlp_project.workflow_commands submit $(WORKFLOW_CONFIG_ARG)
+
+resume-workflow:
+	@test -n "$(RUN_DIR)" || { echo 'Use: make resume-workflow RUN_DIR=/path/to/run' >&2; exit 2; }
+	$(TRACKING_PYTHON_CMD) -m nlp_project.workflow_commands resume $(WORKFLOW_CONFIG_ARG) --run-dir "$(RUN_DIR)"
 
 original-accuracy:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }

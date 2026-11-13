@@ -85,6 +85,7 @@ def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
         args.config = Path("configs/models.toml")
     args.config = args.config.expanduser().resolve()
     if args.upload_results is not None:
+        args.upload_results = args.upload_results.expanduser().resolve()
         if args.mode != "load" or args.output_dir is not None or args.tracking:
             parser.error(
                 "--upload-results cannot be combined with inference mode, --output-dir, or --tracking"
@@ -92,7 +93,12 @@ def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
         from nlp_project.upload import upload_results
 
         try:
-            result = upload_results(
+            recover = upload_results
+            if (args.upload_results / "workflow.json").exists():
+                from nlp_project.postprocess import complete_workflow
+
+                recover = complete_workflow
+            result = recover(
                 args.upload_results,
                 tracking_uri=tracking_uri(args.tracking_uri, workflow, job=batch),
                 # Recovery belongs to the saved experiment. Defaults for new
@@ -105,7 +111,12 @@ def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
         except (OSError, ValueError, TypeError, KeyError) as error:
             parser.error(str(error))
         print(json.dumps(result, indent=2))
-        return 1 if result["status"] == "error" else 0
+        return (
+            0
+            if result["status"]
+            in {"uploaded", "already_uploaded", "validated", "complete"}
+            else 1
+        )
     if args.mode == "load" and args.dry_run:
         parser.error("--dry-run requires --mode smoke, pilot, or main")
     if args.mode == "load" and (
@@ -181,13 +192,21 @@ def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
             dry_run=args.dry_run,
             tracking=tracking,
             workflow_config=workflow,
+            postprocess=batch,
         )
     except (OSError, ValueError, TypeError) as error:
         parser.error(str(error))
     if args.dry_run:
         print(json.dumps(result, indent=2))
         return 0
-    print(f"{result.status}: {result.result_count} results in {result.output_dir}")
+    print(
+        f"Inference {result.status}: {result.result_count} results in {result.output_dir}"
+    )
+    if result.workflow_status is not None:
+        print(
+            f"Workflow {result.workflow_status}; stage details: {result.output_dir / 'workflow.json'}"
+        )
+        return 0 if result.workflow_status == "complete" else 1
     return 0 if result.status == "complete" else 1
 
 

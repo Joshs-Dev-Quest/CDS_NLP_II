@@ -56,6 +56,12 @@ def main(argv=None):
     tunnel.add_argument("--local-port", type=int)
     tunnel.add_argument("--remote-port", type=int)
     tunnel.add_argument("--remote-host")
+    resume = sub.add_parser(
+        "resume", help="Retry saved evaluation and publication without inference"
+    )
+    add_workflow_argument(resume)
+    resume.add_argument("--run-dir", required=True, type=Path)
+    resume.add_argument("--tracking-uri")
     sub.add_parser("experiment", help="Run an experiment inside a Slurm job")
     # The experiment CLI owns its arguments and validation.
     raw = list(sys.argv[1:] if argv is None else argv)
@@ -85,6 +91,18 @@ def main(argv=None):
                 f"Created {destination}. Adjust paths and endpoints before running experiments."
             )
             return 0
+        if args.command == "resume":
+            from nlp_project.postprocess import complete_workflow
+            from nlp_project.workflow_cli import tracking_uri
+
+            workflow = selected_config(args)
+            completed = complete_workflow(
+                args.run_dir, tracking_uri=tracking_uri(args.tracking_uri, workflow)
+            )
+            import json
+
+            print(json.dumps(completed, indent=2))
+            return 0 if completed["status"] == "complete" else 1
         workflow = selected_config(args, project_default=args.command == "mlflow")
         if workflow is None and args.command == "mlflow":
             workflow = defaults()
