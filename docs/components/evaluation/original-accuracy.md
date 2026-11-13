@@ -40,8 +40,10 @@ Standardmäßig stammen die Referenzen aus
 `make convert-data`. Verwende genau die vorbereiteten Originalfragen des Runs.
 Die Datei enthält die Original-Referenzen; `resolved_questions.csv` ist hier
 nicht das Eingabeformat. Abweichende Pfade lassen sich zentral über
-`REVIEW_OUTPUT_DIR` und `EXPERIMENT_TRACKING_URI` im Makefile setzen oder beim
-Make-Aufruf überschreiben.
+`paths.prepared_data` und `mlflow.tracking_uri` in der zentralen `config.toml`
+setzen. `CONFIG=...` wählt eine andere Datei. Die bisherigen Variablen
+`REVIEW_OUTPUT_DIR` und `EXPERIMENT_TRACKING_URI` bleiben Überschreibungen beim
+Make-Aufruf; explizite CLI-Parameter haben Vorrang.
 
 ## Vergleichsregel
 

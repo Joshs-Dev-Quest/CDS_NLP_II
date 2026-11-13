@@ -20,6 +20,7 @@ nav = [
     {"Setup & Validation" = [
       {"Setup & Validation" = "setup/README.md"},
       {"Local Installation & Tests" = "setup/local-setup.md"},
+      {"Workflow Configuration" = "setup/workflow-configuration.md"},
       {"GPU Server Validation" = "setup/server-validation.md"},
       {"Legacy Containers" = "setup/legacy-containers.md"}
     ]},

@@ -13,7 +13,7 @@ make convert-data
 
 Inputs stay in the shared Scratch directory. Output defaults to the repository
 so conversion does not require write permission in the shared transfer directory.
-The Makefile defines the defaults centrally:
+The central workflow TOML defines paths; existing Make variables remain overrides:
 
 | Variable | Default |
 | --- | --- |
@@ -23,7 +23,9 @@ The Makefile defines the defaults centrally:
 | `REVIEW_ORIGINALS_CSV` | `data/original_questions.csv` |
 | `REVIEW_VARIANTS_CSV` | `data/variant_questions.csv` |
 
-Change these values in the Makefile if your paths change. They can also be
+Run `make config-init`, then edit `paths.review_csv`, `paths.images`,
+`paths.prepared_data`, `paths.originals_csv`, and `paths.variants_csv` in
+`config.toml`. Use `CONFIG=...` to choose another file. Paths can also be
 overridden for a single invocation, for example
 `make convert-data REVIEW_OUTPUT_DIR=/path/to/new-output`.
 
@@ -66,11 +68,13 @@ For the test, submit a tracked pilot:
 make sbatch-experiment
 ```
 
-The target uses the same `REVIEW_OUTPUT_DIR` and `REVIEW_IMAGE_DIR` as conversion,
-both models, and the script's default pilot mode. `EXPERIMENT_NAME` defaults to
-`map-vqa-test`; `EXPERIMENT_TRACKING_URI` defaults to
-`http://127.0.0.1:$(MLFLOW_PORT)` (port 5000). These values are defined centrally
-in the Makefile. Output remains `runs/pilot-<job-id>/`. The target submits a job;
+The target uses the same configured prepared-data and image paths as conversion,
+both models, and `experiment.mode` (default `pilot`). The experiment name comes
+from `mlflow.experiment` (default `map-vqa`) and the job endpoint from
+`mlflow.job_tracking_uri`. Output goes to `paths.runs/<mode>-<job-id>/`.
+`EXPERIMENT_NAME`, `EXPERIMENT_MODE`, and tracking environment variables remain
+overrides; see [configuration priorities](../../setup/workflow-configuration.md).
+The target submits a job;
 it does not rerun conversion or start the tracking server.
 
 MLflow must be running and reachable from the allocated node. Pilot mode runs

@@ -9,6 +9,7 @@ repository root, `~/Projekte/nlp/CDS_NLP_II`.
 In a terminal connected to **Palladium**:
 
 ```bash
+make config-init  # once per checkout, then adjust config.toml
 make mlflow
 ```
 
@@ -54,8 +55,8 @@ running. From the repository root:
 sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:5000
 ```
 
-Use the explicit URI: the script's default port is 15000 for the alternative
-laptop-hosted setup. Slurm prints `Submitted batch job ...`; the test runs when
+Set the central config's `mlflow.job_tracking_uri` to the endpoint reachable from compute nodes,
+or use the explicit URI above. Slurm prints `Submitted batch job ...`; the test runs when
 resources become available.
 
 Read the logs using that job ID. For example, if it printed `12345`:

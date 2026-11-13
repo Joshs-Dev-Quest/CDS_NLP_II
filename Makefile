@@ -1,15 +1,12 @@
 .DEFAULT_GOAL := help
-MLFLOW_PORT ?= 5000
-
-# Review export conversion paths on Palladium.
-REVIEW_CSV ?= $(HOME)/../../scratch/NLP-MapVerse/transfer/resolved_questions.csv
-REVIEW_IMAGE_DIR ?= $(HOME)/../../scratch/NLP-MapVerse/data/imgs
-REVIEW_OUTPUT_DIR ?= data/processed/prepared-test
-REVIEW_ORIGINALS_CSV ?= data/original_questions.csv
-REVIEW_VARIANTS_CSV ?= data/variant_questions.csv
-EXPERIMENT_NAME ?= map-vqa-test
-EXPERIMENT_TRACKING_URI ?= http://127.0.0.1:$(MLFLOW_PORT)
+PROJECT_ROOT := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+CONFIG ?= $(PROJECT_ROOT)/config.toml
+WORKFLOW_CONFIG_ARG = --workflow-config "$(CONFIG)"
+# Existing make NAME=value and shell overrides are resolved in Python.
+export REVIEW_CSV REVIEW_IMAGE_DIR REVIEW_OUTPUT_DIR REVIEW_ORIGINALS_CSV REVIEW_VARIANTS_CSV
+export EXPERIMENT_NAME EXPERIMENT_TRACKING_URI EXPERIMENT_MODE MLFLOW_TRACKING_URI MLFLOW_PORT
 RUN_DIR ?=
+CHECK ?= syntax
 
 # --- Detect uv ----------------------------------------------------------
 # Use uv if available, otherwise fall back to plain python3 + venv.
@@ -17,24 +14,27 @@ UV := $(shell command -v uv 2>/dev/null)
 ifdef UV
   UV_CMD = uv
   SYNC_CMD = uv sync --locked
-  RUN_CMD = uv run --locked
-  PYTHON_CMD = uv run --locked python
-  TRACKING_PYTHON_CMD = uv run --locked --group tracking python
+  RUN_CMD = uv run --project "$(PROJECT_ROOT)" --locked
+  PYTHON_CMD = $(RUN_CMD) python
+  TRACKING_PYTHON_CMD = $(RUN_CMD) --group tracking python
 else
   UV_CMD =
   SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --group dev
   RUN_CMD = .venv/bin/python -m
-  PYTHON_CMD = .venv/bin/python
-  TRACKING_PYTHON_CMD = .venv/bin/python
+  PYTHON_CMD = "$(PROJECT_ROOT)/.venv/bin/python"
+  TRACKING_PYTHON_CMD = $(PYTHON_CMD)
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration convert-data sbatch-experiment original-accuracy original-accuracy-local config-init config-check
 
 help:
 	@printf '%s\n' \
 		'Usage: make <target>' \
+		'Workflow commands accept CONFIG=/path/to/config.toml' \
 		'' \
 		'  help              Show available commands (default)' \
+		'  config-init       Create personal config.toml without overwriting an existing file' \
+		'  config-check      Validate config (CHECK=syntax|convert|experiment|evaluation)' \
 		'  setup             Bootstrap the environment (uv or venv)' \
 		'  env-setup         Create .env from .env.example if it does not exist' \
 		'  sync              Sync dependencies from the lockfile' \
@@ -46,7 +46,7 @@ help:
 		'  original-accuracy-local Evaluate saved originals locally without MLflow (RUN_DIR=...)' \
 		'  export_req        Regenerate requirements*.txt from uv.lock (uv needed)' \
 		'  doc               Start local documentation webpage with Zensical' \
-		'  mlflow            Start local MLflow server (MLFLOW_PORT=5000 by default)' \
+		'  mlflow            Start local MLflow server with the configured port' \
 		'  doctor            Check Docker, local settings and the MLflow port' \
 		'  up                Build and start PostgreSQL and MLflow; wait until healthy' \
 		'  run               Build and run the app once, starting required services' \
@@ -83,33 +83,28 @@ sync:
 	${SYNC_CMD}
 
 convert-data:
-	$(PYTHON_CMD) scripts/import_reviewed.py \
-		--resolved-csv "$(REVIEW_CSV)" \
-		--originals-csv "$(REVIEW_ORIGINALS_CSV)" \
-		--variants-csv "$(REVIEW_VARIANTS_CSV)" \
-		--image-dir "$(REVIEW_IMAGE_DIR)" \
-		--output-dir "$(REVIEW_OUTPUT_DIR)"
+	$(PYTHON_CMD) "$(PROJECT_ROOT)/scripts/import_reviewed.py" $(WORKFLOW_CONFIG_ARG)
+
+config-init:
+	$(PYTHON_CMD) -m nlp_project.workflow_commands config-init $(WORKFLOW_CONFIG_ARG)
+
+config-check:
+	$(PYTHON_CMD) -m nlp_project.workflow_commands config-check $(WORKFLOW_CONFIG_ARG) \
+		--use "$(CHECK)" $(if $(RUN_DIR),--run-dir "$(RUN_DIR)")
 
 sbatch-experiment:
-	sbatch scripts/run_experiment.sh \
-		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
-		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv" \
-		--image-dir "$(REVIEW_IMAGE_DIR)" \
-		--tracking-uri "$(EXPERIMENT_TRACKING_URI)" \
-		--experiment-name "$(EXPERIMENT_NAME)"
+	$(PYTHON_CMD) -m nlp_project.workflow_commands submit $(WORKFLOW_CONFIG_ARG)
 
 original-accuracy:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
-	$(TRACKING_PYTHON_CMD) scripts/evaluate_original_accuracy.py \
+	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_original_accuracy.py" $(WORKFLOW_CONFIG_ARG) \
 		--run-dir "$(RUN_DIR)" \
-		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
-		--log-mlflow --tracking-uri "$(EXPERIMENT_TRACKING_URI)"
+		--log-mlflow
 
 original-accuracy-local:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make original-accuracy-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
-	$(PYTHON_CMD) scripts/evaluate_original_accuracy.py \
-		--run-dir "$(RUN_DIR)" \
-		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv"
+	$(PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_original_accuracy.py" $(WORKFLOW_CONFIG_ARG) \
+		--run-dir "$(RUN_DIR)"
 
 export_req:
 	@command -v uv >/dev/null || (printf '%s\n' 'uv is required to export requirements files.'; exit 1)
@@ -119,7 +114,7 @@ export_req:
 	@printf '%s\n' 'Exported requirements.txt, requirements-dev.txt, requirements-docs.txt'
 
 mlflow:
-	MLFLOW_PORT="$(MLFLOW_PORT)" bash scripts/start_mlflow.sh
+	bash "$(PROJECT_ROOT)/scripts/start_mlflow.sh" $(WORKFLOW_CONFIG_ARG)
 
 doctor:
 	@sh scripts/doctor.sh
@@ -166,13 +161,10 @@ review-server:
 .PHONY: evaluate evaluate-local
 evaluate:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
-	$(TRACKING_PYTHON_CMD) scripts/evaluate_metrics.py --run-dir "$(RUN_DIR)" \
-		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
-		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv" \
-		--log-mlflow --tracking-uri "$(EXPERIMENT_TRACKING_URI)"
+	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_metrics.py" $(WORKFLOW_CONFIG_ARG) \
+		--run-dir "$(RUN_DIR)" --log-mlflow
 
 evaluate-local:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
-	$(PYTHON_CMD) scripts/evaluate_metrics.py --run-dir "$(RUN_DIR)" \
-		--questions-csv "$(REVIEW_OUTPUT_DIR)/original_questions.csv" \
-		--variants-csv "$(REVIEW_OUTPUT_DIR)/question_variants.csv"
+	$(PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_metrics.py" $(WORKFLOW_CONFIG_ARG) \
+		--run-dir "$(RUN_DIR)"

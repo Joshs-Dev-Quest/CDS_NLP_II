@@ -2,38 +2,41 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from nlp_project.pipeline import run_experiment, run_pipeline
 from nlp_project.tracking import resolve_tracking_config
+from nlp_project.workflow_cli import (
+    add_workflow_argument,
+    selected_config,
+    choose,
+    prepared_paths,
+    image_path,
+    tracking_uri,
+    path_setting,
+    defaults,
+)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, batch: bool = False) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--mode", choices=("load", "smoke", "pilot", "main"), default="load"
-    )
+    parser.add_argument("--mode", choices=("load", "smoke", "pilot", "main"))
     parser.add_argument(
         "--config",
         type=Path,
         help="Model configuration; overrides experiment.models_config (default: configs/models.toml)",
     )
-    parser.add_argument(
-        "--workflow-config",
-        type=Path,
-        help="Central workflow TOML; currently validates settings and supplies the model config path",
-    )
+    add_workflow_argument(parser)
     parser.add_argument(
         "--questions-csv",
         type=Path,
-        default=Path("data/processed/original_questions.csv"),
     )
     parser.add_argument(
         "--variants-csv",
         type=Path,
-        default=Path("data/processed/question_variants.csv"),
     )
-    parser.add_argument("--image-dir", type=Path, default=Path("data/raw/images"))
+    parser.add_argument("--image-dir", type=Path)
     parser.add_argument(
         "--models",
         nargs="+",
@@ -63,17 +66,24 @@ def main(argv: list[str] | None = None) -> int:
         help="Validate inference inputs/config without loading weights or writing results",
     )
     args = parser.parse_args(argv)
-    if args.workflow_config is not None:
-        from nlp_project.workflow_config import load_workflow_config
-
-        try:
-            workflow = load_workflow_config(args.workflow_config)
-        except (OSError, ValueError, RuntimeError) as error:
-            parser.error(str(error))
-        if args.config is None:
-            args.config = workflow.experiment.models_config
+    try:
+        workflow = selected_config(args, project_default=batch)
+    except (OSError, ValueError, RuntimeError) as error:
+        parser.error(str(error))
+    if args.mode is None:
+        fallback = (
+            workflow.experiment.mode if workflow else ("pilot" if batch else "load")
+        )
+        args.mode = (
+            "load"
+            if args.upload_results is not None
+            else choose(None, ("EXPERIMENT_MODE",), fallback)
+        )
+    if args.config is None and workflow is not None:
+        args.config = workflow.experiment.models_config
     if args.config is None:
         args.config = Path("configs/models.toml")
+    args.config = args.config.expanduser().resolve()
     if args.upload_results is not None:
         if args.mode != "load" or args.output_dir is not None or args.tracking:
             parser.error(
@@ -84,7 +94,9 @@ def main(argv: list[str] | None = None) -> int:
         try:
             result = upload_results(
                 args.upload_results,
-                tracking_uri=args.tracking_uri,
+                tracking_uri=tracking_uri(args.tracking_uri, workflow, job=batch),
+                # Recovery belongs to the saved experiment. Defaults for new
+                # inference must not retarget an existing run.
                 experiment_name=args.experiment_name,
                 run_name=args.run_name,
                 timeout_seconds=args.tracking_timeout,
@@ -105,8 +117,41 @@ def main(argv: list[str] | None = None) -> int:
     ):
         parser.error("tracking options require --mode smoke, pilot, or main")
     try:
+        args.questions_csv, args.variants_csv = prepared_paths(
+            args, workflow, legacy=True
+        )
+        args.image_dir = image_path(args.image_dir, workflow, legacy=True)
+        if args.mode != "load":
+            args.tracking_uri = (
+                tracking_uri(
+                    args.tracking_uri,
+                    workflow or (defaults() if batch else None),
+                    job=batch,
+                )
+                if args.tracking or batch
+                else args.tracking_uri
+            )
+            args.experiment_name = choose(
+                args.experiment_name,
+                ("EXPERIMENT_NAME",),
+                workflow.mlflow.experiment if workflow else "map-vqa-robustness",
+            )
+            if args.output_dir is None and (workflow is not None or batch):
+                from datetime import UTC, datetime
+                from uuid import uuid4
+
+                root = workflow.paths.runs if workflow else Path("runs")
+                suffix = os.environ.get("SLURM_JOB_ID") if batch else None
+                suffix = (
+                    suffix or f"{datetime.now(UTC):%Y%m%dT%H%M%SZ}-{uuid4().hex[:8]}"
+                )
+                args.output_dir = root / f"{args.mode}-{suffix}"
+            if args.output_dir is not None:
+                args.output_dir = path_setting(args.output_dir, (), args.output_dir)
+            if batch and args.run_name is None:
+                args.run_name = args.output_dir.name
         tracking = resolve_tracking_config(
-            enabled=args.tracking,
+            enabled=args.tracking or batch,
             tracking_uri=args.tracking_uri,
             experiment_name=args.experiment_name
             if args.experiment_name is not None

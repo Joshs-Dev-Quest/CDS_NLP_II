@@ -44,11 +44,11 @@ selected using smoke, pilot or main mode. Existing output directories are reject
 
 ## Central workflow configuration
 
-Copy `config.example.toml` to `config.toml` and adjust the paths and endpoints.
+Run `make config-init`, adjust `config.toml`, then run `make config-check`.
 The personal `config.toml` is Git-ignored. All settings are optional; the example
 documents their defaults. Paths are resolved relative to the configuration file,
 and `~` expands to your home directory. Environment variables are not interpolated.
-Omitting `paths.images`, `paths.runs`, or `mlflow.artifacts` derives them from
+Omitting `paths.review_csv`, `paths.images`, `paths.runs`, or `mlflow.artifacts` derives them from
 `paths.scratch`. Tracking URLs default to the configured server host and port;
 set separate client/tunnel and Slurm endpoints when needed.
 
@@ -57,13 +57,26 @@ all five sections without creating directories, contacting services, or loading
 models. It does not require Scratch access. Model parameters remain in
 `configs/models.toml`, referenced by `experiment.models_config`.
 
-Currently, passing `--workflow-config config.toml` to `python -m nlp_project`
-validates the workflow file and uses its model configuration reference.
-An explicit `--config other-models.toml` takes precedence; `--config` continues
-to refer to model parameters. Without `--workflow-config`, the existing CLI
-defaults apply and no personal configuration is loaded automatically.
-Connecting the remaining workflow settings to commands, Makefile targets,
-server hosting, and automatic evaluation is planned in subsequent steps.
+Conversion, experiments, and evaluation use the same settings. Workflow Make
+targets accept `CONFIG=/path/to/config.toml` (default: the checkout's `config.toml`).
+Explicit CLI arguments override existing environment/make variables, which
+override TOML. `--config` continues to select model parameters;
+`--workflow-config` or the `CONFIG` environment variable selects workflow settings.
+Without either, direct Python commands retain their legacy defaults. Slurm
+wrappers and the server launcher also use the checkout's personal config when
+present. See [configuration, override priorities and preflight checks](docs/setup/workflow-configuration.md).
+
+```bash
+make convert-data CONFIG=config.toml
+make config-check CHECK=experiment
+make sbatch-experiment
+make evaluate-local RUN_DIR=/path/to/completed-run
+```
+
+Evaluation needs saved results and reference CSVs, without access to Scratch,
+images, or GPU models. Automatic post-run evaluation and server storage settings
+are connected in subsequent implementation steps. The server launcher currently
+reads the configured port; its host and storage remain the existing local setup.
 
 ## Documentation
 

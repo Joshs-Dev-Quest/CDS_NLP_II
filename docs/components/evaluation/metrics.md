@@ -11,8 +11,10 @@ make evaluate RUN_DIR=runs/pilot-4090
 Dieser Befehl wertet alle Metriken einschließlich `original_accuracy` aus und
 loggt sie in die bestehenden MLflow-Child-Runs. MLflow muss erreichbar sein.
 `make evaluate-local RUN_DIR=runs/pilot-4090` speichert nur lokal.
-Referenzen und Varianten kommen aus `REVIEW_OUTPUT_DIR` (Standard:
-`data/processed/prepared-test`). Verwende die CSVs des ausgewerteten Runs.
+Referenzen und Varianten kommen aus `paths.prepared_data` der zentralen
+`config.toml` (Standard: `data/processed/prepared-test`). `CONFIG=...` wählt eine
+andere Datei; `REVIEW_OUTPUT_DIR` bleibt als Überschreibung unterstützt.
+Verwende die CSVs des ausgewerteten Runs.
 Bilder, Modellgewichte und GPU werden nicht benötigt.
 
 ## Definitionen und Nenner

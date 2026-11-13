@@ -6,6 +6,10 @@
 
 [paths]
 scratch = "~/../../scratch/NLP-MapVerse"
+# Omit review_csv to derive it from scratch as transfer/resolved_questions.csv.
+# review_csv = "/scratch/NLP-MapVerse/transfer/resolved_questions.csv"
+originals_csv = "data/original_questions.csv"
+variants_csv = "data/variant_questions.csv"
 # Omit images/runs to derive them from scratch as data/imgs and runs.
 # images = "/scratch/NLP-MapVerse/data/imgs"
 # runs = "/scratch/NLP-MapVerse/runs"

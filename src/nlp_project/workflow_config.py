@@ -15,6 +15,9 @@ from urllib.parse import urlsplit
 @dataclass(frozen=True, kw_only=True)
 class PathsConfig:
     scratch: Path
+    review_csv: Path
+    originals_csv: Path
+    variants_csv: Path
     images: Path
     prepared_data: Path
     runs: Path
@@ -149,9 +152,23 @@ def load_workflow_config(path: str | Path = "config.toml") -> WorkflowConfig:
         raise ValueError(f"Invalid workflow configuration {source}: {error}") from error
 
 
+def default_workflow_config(base: str | Path) -> WorkflowConfig:
+    """Resolve built-in defaults against a directory without reading a file."""
+    return _load({}, Path(base).expanduser().resolve() / "config.toml")
+
+
 def _load(data, source):
     sections = {
-        "paths": {"scratch", "images", "prepared_data", "runs", "evaluation_cache"},
+        "paths": {
+            "scratch",
+            "review_csv",
+            "originals_csv",
+            "variants_csv",
+            "images",
+            "prepared_data",
+            "runs",
+            "evaluation_cache",
+        },
         "mlflow": {
             "experiment",
             "artifacts",
@@ -177,6 +194,21 @@ def _load(data, source):
     )
     resolved_paths = PathsConfig(
         scratch=scratch,
+        review_csv=_path(
+            paths.get("review_csv", str(scratch / "transfer/resolved_questions.csv")),
+            "paths.review_csv",
+            base,
+        ),
+        originals_csv=_path(
+            paths.get("originals_csv", "data/original_questions.csv"),
+            "paths.originals_csv",
+            base,
+        ),
+        variants_csv=_path(
+            paths.get("variants_csv", "data/variant_questions.csv"),
+            "paths.variants_csv",
+            base,
+        ),
         images=_path(
             paths.get("images", str(scratch / "data/imgs")), "paths.images", base
         ),

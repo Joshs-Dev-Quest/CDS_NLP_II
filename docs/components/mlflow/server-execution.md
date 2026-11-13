@@ -41,7 +41,9 @@ On Palladium, from the repository root:
 sbatch scripts/check_mlflow.sh
 ```
 
-The script defaults to `http://127.0.0.1:15000`. To select another endpoint:
+The script uses `mlflow.job_tracking_uri` from the selected workflow configuration
+(via `CONFIG` or `--workflow-config`), with tracking environment overrides.
+For the laptop-hosted alternative, explicitly set the reverse-tunnel endpoint:
 
 ```bash
 sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:15001
@@ -121,10 +123,13 @@ After a successful in-job check, submit from the server repository root:
 sbatch scripts/run_experiment.sh
 ```
 
-Defaults: pilot mode, both models, `configs/models.toml`, prepared CSV files
-under `data/processed/`, images under `data/raw/images/`, and tracking through
-`http://127.0.0.1:15000`. Output is stored persistently in
-`runs/pilot-<job-id>/`; the run name includes the same job ID. Dependencies and
+The checkout's personal `config.toml`, when present, supplies mode, model config,
+prepared CSVs, images, run root, and the job tracking endpoint. Make submission
+accepts `CONFIG=...` consistently. For legacy direct submission without a config,
+pilot mode, both models, `configs/models.toml`, `data/processed/` CSVs,
+`data/raw/images/`, and `runs/pilot-<job-id>/` are retained. Tracking now uses the
+shared server endpoint default; port 15000 must be explicitly configured.
+The run name includes the job ID. Dependencies and
 pinned model weights may be downloaded when this experiment runs.
 
 Pass CLI overrides after the script name:
@@ -150,8 +155,8 @@ After calibration and final dataset preparation:
 EXPERIMENT_MODE=main sbatch scripts/run_experiment.sh
 ```
 
-The mode is controlled by `EXPERIMENT_MODE` so default names and directories
-remain consistent. Main mode checks both model selection, structural dataset
+The effective mode is selected by `--mode`, then `EXPERIMENT_MODE`, then the
+configuration, so default names and directories remain consistent. Main mode checks both model selection, structural dataset
 completeness, and a calibrated output limit. Confirm reviewer approvals manually
 during data preparation. Submit from the repository root; the scripts
 use Slurm's submission working directory and preserve the command's exit code.

@@ -13,8 +13,9 @@
 
 # Submit from the repository root. GPU placement matches the experiment;
 # the check itself does not use the GPU or install inference dependencies.
-srun uv run --locked --group tracking python scripts/check_mlflow.py \
-    --tracking-uri "${MLFLOW_TRACKING_URI:-http://127.0.0.1:15000}" "$@"
+project_root="${WORKFLOW_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}}"
+srun uv run --project "$project_root" --locked --group tracking \
+    python "$project_root/scripts/check_mlflow.py" --job "$@"
 status=$?
 echo "Connectivity exit code: $status"
 exit "$status"
