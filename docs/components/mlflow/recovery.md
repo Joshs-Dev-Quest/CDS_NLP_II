@@ -4,7 +4,7 @@ The runner always writes local results on the machine executing inference.
 Tracking errors are recorded under `tracking.errors` in `metadata.json` and
 reported as warnings. They do not count as model errors or change a successful
 inference run into a failed one. After the first remote failure, further remote
-calls stop for that execution. Reconnect your laptop or SSH tunnel and upload
+calls stop for that execution. Restore the connection to the central server and upload
 the saved directory later. For managed batch workflows, inference status stays
 independent, but evaluation/publication failure makes the overall job fail.
 
@@ -32,6 +32,23 @@ Managed runs are also identified by their checksummed configuration. A missing
 or invalid `workflow.json` is rejected rather than silently falling back to a
 raw upload that could finish a previously failed workflow.
 
+## Choose the failed step
+
+| Saved state | Action | Expected outcome |
+| --- | --- | --- |
+| Inference complete; evaluation error | Fix the reported evaluation cause and run `make resume-workflow RUN_DIR=...` | Score the saved predictions, then publish; no inference |
+| Inference complete; upload error/offline server | Restart/reconnect MLflow, verify the endpoint, then use `resume-workflow` | Retry publication using the same IDs; local results remain intact |
+| Inference partial or interrupted | Inspect model errors in `metadata.json` and Slurm logs; resume only to publish what was saved | Overall workflow remains failed/interrupted; missing predictions are not generated |
+| Evaluation disabled | No recovery needed if the other stages completed | Optional `make evaluate RUN_ID=...` adds reports without rewriting the original workflow status |
+| Published run needs new metrics | `make evaluate RUN_ID=...` from the reader's machine | Report-only publication, no base upload or new base runs |
+| Missing/corrupted frozen inputs or unfinished metadata | Restore an intact complete run directory or diagnose the interrupted writer | Validation fails instead of substituting today's source files |
+
+`workflow.json` on the inference machine is the source for postprocessing
+errors when MLflow is unreachable; the remote status may still reflect an
+older attempt. Check the command's exit code and local state, not just the UI.
+Retry serially from one complete run directory. Preserve all input snapshots,
+hidden receipts and state files when copying it.
+
 ## Network limits
 
 The default HTTP connect/read timeout is **5 seconds**, with **zero automatic
@@ -57,14 +74,15 @@ saved, or on a computer holding a copy of the complete directory:
 ```sh
 uv run --locked --group tracking python -m nlp_project \
   --upload-results runs/pilot-001 \
-  --tracking-uri http://127.0.0.1:15000 \
+  --workflow-config /path/to/config.toml \
   --tracking-timeout 10
 ```
 
-The URI must be reachable from the machine running the upload. This example
-assumes an existing tunnel on port 15000. URI precedence is the explicit flag,
-then `MLFLOW_TRACKING_URI`, then the URI saved in the manifest. Experiment and
-run names default to the saved values. An experiment name cannot change after
+The configured client URI must be reachable from the machine running the upload.
+Priority is explicit `--tracking-uri`, then non-empty `EXPERIMENT_TRACKING_URI`,
+then `MLFLOW_TRACKING_URI`, then `mlflow.tracking_uri` in the selected workflow
+config. Without these overrides, recovery uses the URI saved in the manifest.
+Experiment and run names default to the saved values. An experiment name cannot change after
 run IDs have been saved; a changed URI must still lead to the same MLflow data
 if IDs already exist. Missing or mismatched IDs are reported instead of being
 replaced with a new hierarchy on another server.
@@ -81,7 +99,7 @@ server, or writing files:
 ```sh
 uv run --locked python -m nlp_project \
   --upload-results runs/pilot-001 \
-  --tracking-uri http://127.0.0.1:15000 --dry-run
+  --workflow-config /path/to/config.toml --dry-run
 ```
 
 The directory must contain schema-version-2 `metadata.json`,
@@ -130,9 +148,12 @@ Avoid uploading separate copies of the same experiment concurrently: those
 copies cannot share this local lock. Deleted remote runs are not automatically
 recreated. Recovery relies on the destination retaining its MLflow database.
 
-Exit codes: **0** for uploaded, already uploaded, or validated; **1** for a
-remote tracking failure; **2** for invalid input/configuration. Inference's own
-exit status remains independent of tracking failures.
+For the direct upload CLI, exit codes are **0** for uploaded, already uploaded,
+or validated; **1** for a remote tracking failure; **2** for invalid
+input/configuration. Managed recovery returns nonzero while the overall workflow
+is failed/interrupted, even if this upload attempt succeeded. GNU Make reports
+a failed recipe with its own nonzero exit status. Direct inference remains
+independent of tracking failures.
 
 ## Verification
 

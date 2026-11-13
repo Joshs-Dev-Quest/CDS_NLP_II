@@ -168,8 +168,8 @@ allocation after the run. Both models run sequentially on the allocated GPU;
 the explicit `--run-inference` permits weight loading. An uncapped pilot can
 take longer than a single-input smoke job.
 
-For a tracked batch run, first establish and verify the compute-node tunnel as
-described in [MLflow server execution](../components/mlflow/server-execution.md).
+For a tracked batch run, first configure and verify the compute-node endpoint as
+described in [hosting and experiments](../components/mlflow/palladium-quickstart.md).
 Then submit from the repository root:
 
 ```bash
@@ -178,7 +178,7 @@ sbatch scripts/run_experiment.sh \
   --variants-csv pilots/calibration-001/variants.csv \
   --config pilots/calibration-001/models.toml \
   --image-dir /persistent/maps/images \
-  --tracking-uri http://127.0.0.1:15000 \
+  --workflow-config "$PWD/config.toml" \
   --output-dir runs/calibration-001
 ```
 
@@ -239,6 +239,6 @@ are not accuracy measurements. Current inference does not implement the final
 normalization, scoring, statistical tests or research report.
 
 For full tracked experiments, SSH tunnelling, and a connectivity check from
-inside a Slurm allocation, see [MLflow server execution](../components/mlflow/server-execution.md).
+inside a Slurm allocation, see [hosting and experiments](../components/mlflow/palladium-quickstart.md).
 The prepared scripts are `scripts/check_mlflow.sh` and
 `scripts/run_experiment.sh`.

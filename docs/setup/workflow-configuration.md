@@ -93,9 +93,9 @@ The `original-accuracy` and `original-accuracy-local` targets accept the same
 Logged evaluation uses `mlflow.tracking_uri`, usually the local SSH-tunnel
 endpoint. Batch experiments and `scripts/check_mlflow.sh` use
 `mlflow.job_tracking_uri`; it must be reachable from the allocated compute node.
-No port 15000 is implicitly selected anymore. Set it explicitly if using the
-alternative laptop-hosted setup. Evaluation does not need images or Scratch
-access; its reference CSVs and saved run directory must be accessible.
+Evaluation does not need images or Scratch access. For `RUN_DIR`, the saved
+directory must be accessible; for `RUN_ID`, only the local evaluation cache and
+MLflow endpoint are needed. Legacy runs also need explicitly supplied CSVs.
 
 Batch experiments automatically run `inference → local evaluate_metrics →
 publication` in the same Slurm job. `[evaluation] enabled = true` is the default;

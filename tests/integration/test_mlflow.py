@@ -2,6 +2,7 @@
 
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 import signal
 import socket
@@ -89,6 +90,12 @@ job_tracking_uri = "http://127.0.0.1:{port}"
 
 @pytest.fixture(scope="module")
 def mlflow_server(hosted_server_config):
+    with running_mlflow_server(hosted_server_config) as server:
+        yield server
+
+
+@contextmanager
+def running_mlflow_server(hosted_server_config):
     # Import only after pytest has applied the explicit opt-in marker.
     try:
         from mlflow.tracking import MlflowClient
@@ -121,7 +128,7 @@ def mlflow_server(hosted_server_config):
         str(hosted_server_config),
     ]
     log_path = directory / "launcher.log"
-    with log_path.open("w") as log:
+    with log_path.open("a") as log:
         process = subprocess.Popen(
             command,
             cwd=directory,
@@ -629,3 +636,144 @@ def test_automatic_workflow_with_real_server(
                     parent_id, name, str(tmp_path / "verify-base")
                 )
                 assert Path(downloaded).read_bytes() == content
+
+
+def test_shared_workflow_survives_server_restart(
+    dataset_files, tmp_path, monkeypatch, forbid_real_inference
+):
+    """Host with fake models, restart, then review from a separate client config."""
+    calls = []
+
+    class Fake:
+        def __init__(self, config, generation, runtime):
+            self.config = config
+
+        def load(self):
+            calls.append("load")
+
+        def generate(self, item):
+            calls.append("generate")
+            return ModelOutput(raw_answer="4")
+
+        def close(self):
+            calls.append("close")
+
+    monkeypatch.setattr("nlp_project.models.qwen.QwenAdapter", Fake)
+    monkeypatch.setattr("nlp_project.models.internvl.InternVLAdapter", Fake)
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    uri = f"http://127.0.0.1:{port}"
+    host_config = tmp_path / "host.toml"
+    host_config.write_text(f"""[paths]
+scratch = "scratch"
+[mlflow]
+database = "state/mlflow.db"
+log_file = "server.log"
+port = {port}
+""")
+    output = tmp_path / "scratch/run"
+    with running_mlflow_server(host_config) as (_, client):
+        summary = run_experiment(
+            questions_csv=dataset_files["questions"],
+            variants_csv=dataset_files["variants"],
+            image_dir=dataset_files["images"],
+            config_path=ROOT / "configs/models.toml",
+            output_dir=output,
+            mode="pilot",
+            postprocess=True,
+            workflow_config=load_workflow_config(host_config),
+            tracking=TrackingConfig(
+                enabled=True, tracking_uri=uri, experiment_name="shared-restart"
+            ),
+        )
+        assert summary.workflow_status == "complete"
+        metadata = json.loads(summary.metadata_path.read_text())
+        parent_id = metadata["tracking"]["parent_run_id"]
+        ids = {parent_id, *metadata["tracking"]["child_run_ids"].values()}
+        base = {
+            name: (output / name).read_bytes()
+            for name in (*artifact_files(output), "workflow.json")
+        }
+        with network_policy(5):
+            before = {run_id: client.get_run(run_id) for run_id in ids}
+    previous_log = (tmp_path / "server.log").read_bytes()
+    inference_calls = list(calls)
+    dataset_files["questions"].unlink()
+    dataset_files["variants"].unlink()
+
+    # This is filesystem isolation, not proof of a real second Unix/SSH account.
+    reader = tmp_path / "reader"
+    reader.mkdir()
+    blocked_scratch = reader / "no-scratch-access"
+    blocked_scratch.mkdir(mode=0o000)
+    client_config = reader / "config.toml"
+    client_config.write_text(f'''[paths]
+scratch = "no-scratch-access"
+evaluation_cache = "cache"
+[mlflow]
+tracking_uri = "{uri}"
+job_tracking_uri = "http://127.0.0.1:1"
+''')
+    try:
+        # Restart with precisely the same database and artifact paths.
+        with running_mlflow_server(host_config) as (_, client):
+            reports = []
+            for _ in range(2):
+                result = subprocess.run(
+                    [
+                        "make",
+                        "--no-print-directory",
+                        "-f",
+                        str(ROOT / "Makefile"),
+                        "evaluate",
+                        f"CONFIG={client_config}",
+                        f"RUN_ID={parent_id}",
+                        f"TRACKING_PYTHON_CMD={sys.executable}",
+                    ],
+                    cwd=reader,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                    env={
+                        **os.environ,
+                        "EXPERIMENT_TRACKING_URI": "",
+                        "MLFLOW_TRACKING_URI": "",
+                    },
+                )
+                assert result.returncode == 0, result.stdout + result.stderr
+                report = json.loads(result.stdout[result.stdout.index("{\n") :])
+                assert report["tracking"]["status"] == "complete"
+                report_dir = Path(report["output_dir"])
+                assert report_dir.is_relative_to(reader / "cache")
+                reports.append((report_dir / "metrics.json").read_bytes())
+            assert reports[0] == reports[1]
+            with network_policy(5):
+                experiment_id = before[parent_id].info.experiment_id
+                assert {
+                    run.info.run_id for run in client.search_runs([experiment_id])
+                } == ids
+                for run_id, original in before.items():
+                    after = client.get_run(run_id)
+                    assert after.info.status == original.info.status == "FINISHED"
+                    assert after.info.end_time == original.info.end_time
+                    assert after.data.params == original.data.params
+                    for key, value in original.data.metrics.items():
+                        assert after.data.metrics[key] == pytest.approx(
+                            value, rel=0, abs=0, nan_ok=True
+                        )
+                for name, content in base.items():
+                    downloaded = client.download_artifacts(
+                        parent_id, name, str(reader / "verify")
+                    )
+                    assert Path(downloaded).read_bytes() == content
+                artifact = f"evaluation/metrics/{report_dir.name}/metrics.json"
+                downloaded = client.download_artifacts(
+                    parent_id, artifact, str(reader / "verify-report")
+                )
+                assert Path(downloaded).read_bytes() == reports[-1]
+    finally:
+        blocked_scratch.chmod(0o700)
+    assert list(blocked_scratch.iterdir()) == []
+    assert calls == inference_calls
+    assert (tmp_path / "server.log").read_bytes().startswith(previous_log)

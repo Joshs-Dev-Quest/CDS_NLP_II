@@ -2,8 +2,8 @@
 
 Use the same command on your computer or the central server. Paths belong to
 the machine running MLflow; clients use HTTP and need no filesystem access to
-the database or artifacts. See [Palladium quick start](palladium-quickstart.md)
-for the hosting and reviewer workflow.
+the database or artifacts. See [hosting and experiments](palladium-quickstart.md)
+and [viewing results](server-execution.md) for the two operating workflows.
 
 ```bash
 make config-init  # once, then edit config.toml
@@ -43,17 +43,63 @@ The launcher checks permissions before starting MLflow and creates missing
 directories only on actual server start. Errors identify the setting and path.
 Only the hosting account needs write access to these server paths.
 
+## Restart, backup and restore
+
 Server output appears in the terminal and is appended to `mlflow.log_file`.
 Stop with **Ctrl+C**, then run the same Make command to restart. SIGTERM also
 stops the MLflow worker processes. To keep the service alive after disconnecting
 SSH, run it in `tmux` or a cluster-approved persistent session.
 
-To back up, stop the server and copy the database and artifact directory
-together; retain the config so their locations are recorded. Logs can be
-archived separately. When moving an existing proxied artifact store, copy its
-contents to the new destination while MLflow is stopped. Merely changing the
-path does not migrate old files. Existing experiments with filesystem artifact
-URIs are not automatically converted to proxied URIs.
+### Restart
+
+1. Finish or pause new experiment/recovery submissions before maintenance.
+   An active job can retain local results and fail publication while MLflow is down.
+2. Stop MLflow with Ctrl+C in its persistent session (or SIGTERM to its launcher),
+   and wait for shutdown. Keep the database, artifacts and saved run directories.
+3. Run `make mlflow CONFIG=/absolute/path/to/the-same-config.toml` again.
+4. After startup, run `make mlflow-check CONFIG=...` from a connected client.
+   Confirm a known Run ID, its metrics and a downloaded artifact still exist.
+   The check itself creates a new diagnostic run, not an experiment result.
+5. Resume any interrupted publication with `make resume-workflow RUN_DIR=... CONFIG=...`.
+
+A restart does not require `config-init`, a new experiment or a new database.
+Existing clients can reconnect to the same endpoint. Changing a URL for a tunnel
+is fine only if it still reaches the database holding their saved Run IDs.
+
+### Consistent backup
+
+While MLflow is **fully stopped**, copy these items into a dated backup directory
+on separate persistent storage. Keep all parts from the same maintenance window:
+
+| Item | Why it is needed |
+| --- | --- |
+| `mlflow.database` and any adjacent SQLite `-wal`, `-shm`, `-journal` files if present | Experiment metadata, run IDs, parameters and metrics |
+| Entire `mlflow.artifacts` directory | Published inputs, predictions, evaluation reports and workflow status |
+| Complete run directories under `paths.runs` | Local snapshots, results, workflow state and receipts, including not-yet-uploaded runs |
+| Personal workflow config, model config and Git revision | Restore paths, endpoints and the application version |
+| `mlflow.log_file` and relevant Slurm logs | Operational evidence; archive separately if desired |
+
+Use a copy/archive tool that includes hidden files and preserves directory
+structure and ownership/permissions. Do not copy only the SQLite file while the
+server is accepting writes, or back up only Scratch: neither is a complete,
+consistent service backup. Do not delete the original until the backup has been
+verified. Record the backup location and the configured absolute storage paths.
+
+### Restore
+
+Stop the target server first. Restore the database and artifacts from the **same
+backup** to the recorded locations, with permissions for the hosting account.
+Use empty destination directories; retain the old storage separately until the
+restored copy has been checked. Restore complete local run directories if
+pending publication must be recovered. Start with the saved application version
+and config, check a known Run ID and download/compare a known artifact, then
+run the connection check and resume pending workflows as needed.
+
+Proxied artifacts can be moved by copying their full contents and updating
+`mlflow.artifacts` while stopped. Merely changing a path does not migrate files.
+Existing experiments with filesystem artifact URIs are not automatically
+converted to proxied URIs and may still require their original paths. Preserve
+the database: creating a blank database would lose the IDs used for recovery.
 
 ## Endpoints and overrides
 

@@ -63,12 +63,13 @@ nav = [
       ]},
       {"MLflow" = [
         {"MLflow" = "components/mlflow/README.md"},
-        {"Palladium Quick Start" = "components/mlflow/palladium-quickstart.md"},
-        {"Local Server" = "components/mlflow/local-server.md"},
+        {"Hosting & Experiments" = "components/mlflow/palladium-quickstart.md"},
+        {"View Results" = "components/mlflow/server-execution.md"},
+        {"Storage, Restart & Backup" = "components/mlflow/local-server.md"},
         {"Tracking Configuration" = "components/mlflow/configuration.md"},
-        {"Alternative: Laptop Hosting & SSH" = "components/mlflow/server-execution.md"},
         {"Recovery Uploads" = "components/mlflow/recovery.md"},
-        {"Integration Tests" = "components/mlflow/integration-tests.md"}
+        {"Integration Tests" = "components/mlflow/integration-tests.md"},
+        {"Palladium Acceptance" = "components/mlflow/palladium-validation.md"}
       ]}
     ]},
     {"Abnahme & offene Punkte" = "requirements/acceptance.md"},

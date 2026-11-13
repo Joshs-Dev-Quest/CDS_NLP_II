@@ -45,6 +45,12 @@ actual dataset-to-pipeline-to-runner-to-MLflow path over HTTP. It verifies:
 - The connectivity CLI logging a dummy metric and uploading/downloading its
   artifact using the configured job endpoint without constructing adapters.
 - Separate database and artifact locations, plus append-only server logs.
+- Reevaluation by parent or model Run ID through `make evaluate`, from another
+  working directory with a separate client config and no source CSVs.
+- A full fake-model workflow followed by server shutdown/restart with the same
+  database and artifact store, then two reader evaluations with a non-accessible
+  client Scratch path. Run IDs, terminal times, parameters and base artifacts
+  remain unchanged; reports are downloaded back for byte comparison and logs append.
 - Automatic batch postprocessing with successful, disabled, partially failed,
   evaluation-error, and offline-server scenarios; CPU-only recovery retains
   original outputs and run IDs, and the parent reflects the full workflow.
@@ -53,6 +59,24 @@ Real inference backend imports are guarded to fail the test. Hugging Face and
 Transformers are set to offline mode and visible CUDA devices are cleared. The
 tests never download weights, load a model, decode input images, or require a
 GPU. Only the MLflow server is real.
+
+## Scope of the shared-access test
+
+`test_shared_workflow_survives_server_restart` starts two successive server
+processes against one temporary store. Fake adapters produce a completed run
+before shutdown. After restart, a reader config uses its own cache and a
+Scratch path with mode `000`; the original CSVs have also been removed.
+`make evaluate RUN_ID=...` runs twice in a separate process and working directory.
+The test checks the retained hierarchy, original metrics/parameters, terminal
+times, all inference/input/workflow artifact bytes and the uploaded report.
+It never opens the application's ordinary `.mlflow/` database.
+
+This exercises application-level separation. Both server and client still run
+under the test runner's OS user (and privileged users can bypass mode bits).
+It does **not** establish SSH authentication, Slurm networking, shared-filesystem
+SQLite suitability, or a real second account's permissions. Those remain in the
+[Palladium acceptance record](palladium-validation.md); do not infer their
+success from a green local test suite.
 
 ## Ordinary tests
 
