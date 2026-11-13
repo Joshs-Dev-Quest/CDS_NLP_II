@@ -255,7 +255,9 @@ def _log_evaluation(
         state = metadata["tracking"]
         config = resolve_tracking_config(
             enabled=True,
-            tracking_uri=state["tracking_uri"],
+            tracking_uri=tracking_uri
+            if tracking_uri is not None
+            else state["tracking_uri"],
             timeout_seconds=state.get("timeout_seconds", 5),
         )
         client = create_tracking_client(config)

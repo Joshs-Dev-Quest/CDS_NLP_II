@@ -6,6 +6,7 @@ WORKFLOW_CONFIG_ARG = --workflow-config "$(CONFIG)"
 export REVIEW_CSV REVIEW_IMAGE_DIR REVIEW_OUTPUT_DIR REVIEW_ORIGINALS_CSV REVIEW_VARIANTS_CSV
 export EXPERIMENT_NAME EXPERIMENT_TRACKING_URI EXPERIMENT_MODE MLFLOW_TRACKING_URI MLFLOW_PORT
 RUN_DIR ?=
+RUN_ID ?=
 CHECK ?= syntax
 QUESTIONS_CSV ?=
 VARIANTS_CSV ?=
@@ -45,7 +46,7 @@ help:
 		'  convert-data      Convert the Scratch review export into pipeline CSVs' \
 		'  sbatch-experiment Submit both models with converted data and MLflow tracking' \
 		'  resume-workflow   Retry saved evaluation and publication (RUN_DIR=...)' \
-		'  evaluate          Evaluate all metrics and log to MLflow (RUN_DIR=...)' \
+		'  evaluate          Evaluate all metrics and log to MLflow (RUN_DIR=... or RUN_ID=...)' \
 		'  evaluate-local    Evaluate all metrics without MLflow (RUN_DIR=...)' \
 		'  original-accuracy Evaluate saved originals and log to MLflow (RUN_DIR=...)' \
 		'  original-accuracy-local Evaluate saved originals locally without MLflow (RUN_DIR=...)' \
@@ -177,9 +178,9 @@ review-server:
 
 .PHONY: evaluate evaluate-local
 evaluate:
-	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }
+	@test -n "$(RUN_DIR)$(RUN_ID)" || { echo 'Use: make evaluate RUN_DIR=/path/to/run or RUN_ID=mlflow-run-id' >&2; exit 2; }
 	$(TRACKING_PYTHON_CMD) "$(PROJECT_ROOT)/scripts/evaluate_metrics.py" $(WORKFLOW_CONFIG_ARG) \
-		--run-dir "$(RUN_DIR)" --log-mlflow $(EVALUATION_CSV_ARGS) $(EVALUATION_VARIANT_ARGS)
+		$(if $(RUN_DIR),--run-dir "$(RUN_DIR)") $(if $(RUN_ID),--run-id "$(RUN_ID)") --log-mlflow $(EVALUATION_CSV_ARGS) $(EVALUATION_VARIANT_ARGS)
 
 evaluate-local:
 	@test -n "$(RUN_DIR)" || { echo 'Use: make evaluate-local RUN_DIR=runs/pilot-JOBID' >&2; exit 2; }

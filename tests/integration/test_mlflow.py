@@ -575,3 +575,57 @@ def test_automatic_workflow_with_real_server(
             (output / name).read_bytes() == content
             for name, content in original_bytes.items()
         )
+        client_config.write_text(
+            f'[paths]\nscratch = "unavailable-scratch"\nevaluation_cache = "client-cache"\n[mlflow]\ntracking_uri = "{uri}"\n'
+        )
+        parent_id = metadata["tracking"]["parent_run_id"]
+        base = {
+            name: (output / name).read_bytes()
+            for name in (*artifact_files(output), "workflow.json")
+        }
+        reports = []
+        for selected_id in (
+            parent_id,
+            next(iter(metadata["tracking"]["child_run_ids"].values())),
+        ):
+            reevaluated = subprocess.run(
+                [
+                    "make",
+                    "--no-print-directory",
+                    "-f",
+                    str(ROOT / "Makefile"),
+                    "evaluate",
+                    f"CONFIG={client_config}",
+                    f"RUN_ID={selected_id}",
+                    f"TRACKING_PYTHON_CMD={sys.executable}",
+                ],
+                cwd=tmp_path,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                env={
+                    **os.environ,
+                    "EXPERIMENT_TRACKING_URI": "",
+                    "MLFLOW_TRACKING_URI": "",
+                },
+            )
+            assert reevaluated.returncode == 0, reevaluated.stdout + reevaluated.stderr
+            report = json.loads(reevaluated.stdout[reevaluated.stdout.index("{\n") :])
+            assert report["tracking"]["parent_run_id"] == parent_id
+            reports.append(
+                (
+                    report["output_dir"],
+                    (Path(report["output_dir"]) / "metrics.json").read_bytes(),
+                )
+            )
+        assert reports[0] == reports[1]
+        assert not (tmp_path / "unavailable-scratch").exists()
+        with network_policy(5):
+            parent = client.get_run(parent_id)
+            assert parent.info.status == "FINISHED"
+            assert len(client.search_runs([parent.info.experiment_id])) == 3
+            for name, content in base.items():
+                downloaded = client.download_artifacts(
+                    parent_id, name, str(tmp_path / "verify-base")
+                )
+                assert Path(downloaded).read_bytes() == content

@@ -23,6 +23,23 @@ diese Evaluationsgrundlagen nicht. `CONFIG=...` wählt weiterhin die Verbindung
 zu MLflow, ohne Referenzen aus dem aktuellen Datenverzeichnis zu übernehmen.
 Bilder, Modellgewichte und GPU werden nicht benötigt.
 
+Zur Neuberechnung auf dem eigenen Rechner genügt die MLflow-Run-ID:
+
+```bash
+make evaluate RUN_ID=<parent-oder-modell-run-id> CONFIG=config.toml
+```
+
+`mlflow.tracking_uri` zeigt dabei auf den Server beziehungsweise SSH-Tunnel.
+Benötigte Artefakte werden per MLflow in `paths.evaluation_cache` heruntergeladen
+und lokal ausgewertet. Der Cache ist je Server und Parent-Run getrennt; eine
+wiederholte Auswertung nutzt denselben Cache. Scratch-Zugriff ist nicht nötig.
+Zurückgeschrieben werden nur Evaluationsmetriken, Evaluationstags und Berichte
+unter `evaluation/metrics/...`. Inferenzartefakte, Run-Status und der ursprüngliche
+Workflow-Status bleiben erhalten; es werden keine Basis-Runs erzeugt. Zum
+Zurückschreiben sind entsprechende Rechte am MLflow-Dienst nötig.
+`RUN_ID` und `RUN_DIR` dürfen nicht gleichzeitig gesetzt sein. Der direkte
+Python-Aufruf verwendet `--run-id` anstelle von `--run-dir`.
+
 Ältere Runs ohne Snapshot benötigen die ursprünglich verwendeten CSVs explizit:
 
 ```bash

@@ -7,17 +7,22 @@ from pathlib import Path
 import sys
 
 from nlp_project.evaluation.metrics import evaluate_metrics
+from nlp_project.evaluation.remote import evaluate_run
 from nlp_project.workflow_cli import (
     add_workflow_argument,
     selected_config,
     evaluation_options,
+    tracking_uri,
+    defaults,
 )
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     add_workflow_argument(parser)
-    parser.add_argument("--run-dir", type=Path, required=True)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--run-dir", type=Path)
+    source.add_argument("--run-id", help="Existing MLflow parent or model run ID")
     parser.add_argument(
         "--questions-csv",
         type=Path,
@@ -34,7 +39,18 @@ def main(argv=None):
     try:
         # MLflow can print recovery messages; keep the JSON result parseable.
         with redirect_stdout(sys.stderr):
-            result = evaluate_metrics(**evaluation_options(args, selected_config(args)))
+            workflow = selected_config(args)
+            if args.run_id is not None:
+                result = evaluate_run(
+                    run_id=args.run_id,
+                    tracking_uri=tracking_uri(args.tracking_uri, workflow),
+                    cache_dir=(workflow or defaults()).paths.evaluation_cache,
+                    questions_csv=args.questions_csv,
+                    variants_csv=args.variants_csv,
+                    log_mlflow=args.log_mlflow,
+                )
+            else:
+                result = evaluate_metrics(**evaluation_options(args, workflow))
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

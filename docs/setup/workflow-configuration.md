@@ -84,6 +84,7 @@ make convert-data CONFIG=/path/to/settings.toml
 make sbatch-experiment CONFIG=/path/to/settings.toml EXPERIMENT_MODE=smoke
 make resume-workflow RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
 make evaluate RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
+make evaluate RUN_ID=mlflow-run-id CONFIG=/path/to/settings.toml
 make evaluate-local RUN_DIR=/path/to/completed-run CONFIG=/path/to/settings.toml
 ```
 
@@ -159,7 +160,10 @@ The server needs write access to its three storage paths; the tunnel needs none.
 
 Direct inference CLI calls keep their inference-only behavior; the automatic
 workflow is selected by the Slurm wrapper. Library callers can request it with
-`run_experiment(..., postprocess=True)`. Evaluation by remote run ID is a subsequent step.
+`run_experiment(..., postprocess=True)`. `make evaluate RUN_ID=...` downloads
+the run's inputs into `paths.evaluation_cache` and publishes only evaluation
+results to the existing runs; it never replays inference uploads or resumes the
+original workflow. `RUN_DIR=...` keeps the existing local-directory behavior.
 The legacy Docker and Potato commands continue using their own configurations.
 
 ## Operation-specific checks
