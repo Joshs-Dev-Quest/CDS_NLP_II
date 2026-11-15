@@ -41,7 +41,7 @@ docs = [
     "zensical>=0.0.74",
 ]
 review = [
-    "potato-annotation==2.13.1",
+    "potato-annotation==2.14.0",
 ]
 
 [tool.pytest.ini_options]
