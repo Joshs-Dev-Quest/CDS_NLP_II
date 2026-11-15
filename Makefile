@@ -8,13 +8,22 @@ ifdef UV
   UV_CMD = uv
   SYNC_CMD = uv sync --locked
   RUN_CMD = uv run --locked
+  PYTHON_CMD = uv run --locked python
 else
   UV_CMD =
   SYNC_CMD = python3 -m venv .venv && .venv/bin/pip install --upgrade pip && .venv/bin/pip install --group dev
   RUN_CMD = .venv/bin/python -m
+  PYTHON_CMD = .venv/bin/python
 endif
 
-.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration
+# --- Potato review exports ---------------------------------------------
+POTATO_CONFIG     ?= tools/potato-review/config.yaml
+REVIEW_RAW_JSONL  ?= data/annotations/variant_reviews.jsonl
+APPROVED_VARIANTS ?= data/question_variants.csv
+AUDIT_CSV         ?= data/annotations/variant_reviews.csv
+SOURCE_VARIANTS   ?= data/variant_questions.csv
+
+.PHONY: help setup env-setup sync export_req doc mlflow doctor up run status logs down lint format test test-integration test-infrastructure test-mlflow-integration review-server export_questions
 
 help:
 	@printf '%s\n' \
@@ -40,6 +49,7 @@ help:
 		'  test-integration  Run MLflow integration tests with isolated test resources' \
 		'  test-infrastructure  Also check Docker ports and data persistence' \
 		'  review-server     Start the potato review service-server. Default: http://localhost:8001'
+		'  export_questions  Export the annotated jsonl files from the potato files in .runtime to the data/annotations/ csv files'
 
 setup:
 ifdef UV_CMD
@@ -113,3 +123,6 @@ doc:
 
 review-server:
 	@./tools/potato-review/start.sh
+
+export_questions:
+	${RUN_CMD} scripts/export_potato_reviews.py
