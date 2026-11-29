@@ -31,6 +31,21 @@ ARTIFACTS = (
     "statistics.html",
 )
 
+NO_DATA_SENTINELS = frozenset(
+    {
+        "no data",
+        "no answer",
+        "unknown",
+        "n/a",
+        "none",
+        "not available",
+    }
+)
+
+
+def is_no_data(raw):
+    return isinstance(raw, str) and raw.strip().lower() in NO_DATA_SENTINELS
+
 
 def publish_metrics(run_dir, evaluation, *, tracking_uri=None):
     """Publish already computed reports after the base run was uploaded."""
@@ -123,8 +138,11 @@ def evaluate_metrics(
                 q.answer_type,
                 success=bool(row and row["status"] == "success"),
             )
-            usable = parsed is not None and bool(row and row["status"] == "success")
+            row_success = bool(row and row["status"] == "success")
+            no_data = is_no_data(raw)
+            usable = parsed is not None and row_success and not no_data
             result = dict(
+                no_data=no_data,
                 model_id=model_id,
                 input_id=input_id,
                 original_question_id=q.question_id,
@@ -230,6 +248,12 @@ def evaluate_metrics(
             inverse_both_correct_rate=mean(inv_correct),
             inverse_pair_count=len(inv_equiv),
             review_count=sum(r["needs_review"] for r in evaluated.values()),
+            no_data_count=sum(1 for r in evaluated.values() if r["no_data"]),
+            no_data_rate=(
+                sum(1 for r in evaluated.values() if r["no_data"]) / len(evaluated)
+                if evaluated
+                else None
+            ),
         )
         for label in invariance:
             model[f"{label}_invariance_rate"] = mean(invariance[label])

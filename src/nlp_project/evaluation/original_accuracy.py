@@ -29,6 +29,21 @@ METRICS = (
     "original_unrecorded_count",
 )
 
+NO_DATA_SENTINELS = frozenset(
+    {
+        "no data",
+        "no answer",
+        "unknown",
+        "n/a",
+        "none",
+        "not available",
+    }
+)
+
+
+def is_no_data(raw):
+    return isinstance(raw, str) and raw.strip().lower() in NO_DATA_SENTINELS
+
 
 def normalize_answer(text: str, answer_type: str) -> str:
     """Conservative lexical normalization; never infer an answer from prose."""
@@ -169,7 +184,7 @@ def evaluate_original_accuracy(
             if not reference:
                 raise ValueError(f"empty normalized reference: {question.question_id}")
             status = row["status"] if row is not None else "unrecorded"
-            if status == "success" and not normalized:
+            if status == "success" and (not normalized or is_no_data(raw)):
                 status = "missing"
             correct = (
                 status == "success" and bool(normalized) and normalized == reference
