@@ -1,0 +1,115 @@
+question_id,map_id,image_path,map_type,question,reference_answer,answer_type,reasoning_classes,requires_legend
+92,10.jpeg,10.jpeg,Marker,What park is north of Irvine on the map?,Chino Hills State Park,Single Entity,Spatial,false
+93,10.jpeg,10.jpeg,Marker,What valley is east of Irvine on the map?,Temescal Valley,Single Entity,Spatial,false
+10531,1020.gif,1020.gif,Choropleth,Do more than five states show a Hispanic population density of 3-5 persons per square kilometer?,No,Boolean,Comparative,true
+993,103.png,103.png,Marker,Which attraction is near the water and west of the Discoveries Monument?,Belém Tower,Single Entity,Spatial,false
+1123,116.jpg,116.jpg,Marker,"If you start at Times Square and move directly east, which attraction do you encounter first?",Rockefeller Center,Reasoning,Spatial;Comparative,false
+1196,124.jpg,124.jpg,Choropleth,Which country in the Middle East has the highest number of cases?,Iran,Single Entity,Spatial;Comparative,true
+1316,137.png,137.png,Network,"Based on the map, does Rt. 23 go west of Rt. 21?",no,Boolean,Spatial,false
+1317,137.png,137.png,Network,"Based on the map, what is the easternmost school?",Afton Elementary school,Single Entity,Spatial;Comparative,false
+130,14.png,14.png,Choropleth,What are the two light orange colored countries above the darkest country on this map?,Libya and Algeria,Listing,Visual;Spatial;Comparative,false
+1351,141.png,141.png,Network,What neighborhood is directly south of DUMBO?,Brooklyn Heights,Single Entity,Spatial,false
+1428,148.png,148.png,Network,Which ferry stop is directly west of Barangaroo?,Balmain East,Single Entity,Spatial,true
+1489,155.png,155.png,Choropleth,Which Central American country is labeled just south of Mexico?,Guatemala,Single Entity,Visual;Spatial,false
+1492,155.png,155.png,Choropleth,Which Caribbean country is east of Jamaica on this map?,Haiti,Single Entity,Spatial,false
+1543,160.jpg,160.jpg,Network,What port is directly east of Karlshamn on the route?,Klaipeda,Single Entity,Spatial,false
+1565,162.png,162.png,Choropleth,Which Southeast Asian country spends the least on health as a % of GDP?,Cambodia,Single Entity,Spatial;Comparative,true
+1620,168.jpg,168.jpg,Network,Which station is at the intersection of the Red and Green/Yellow lines north of Gallery Place?,Fort Totten,Single Entity,Visual;Spatial,false
+1621,168.jpg,168.jpg,Network,Which station is directly south of Pentagon City on the Blue/Yellow line?,Crystal City,Single Entity,Spatial,false
+2611,269.png,269.png,Choropleth,Does the southeastern U.S. show a high Indigenous population?,No,Boolean,Spatial;Comparative,true
+2635,271.png,271.png,Network,What country is shown directly north of Ethiopia on this map?,Eritrea,Single Entity,Visual;Spatial,false
+2659,274.png,274.png,Marker,What district is directly south of TRIPOLI?,AL JIFARAH,Single Entity,Spatial,true
+2666,274.png,274.png,Marker,Which country lies to the south of Libya?,Chad,Single Entity,Spatial,true
+2789,288.png,288.png,Marker,What is on immediate left of Sanaa?,Jabal an nabi Shurayb,Single Entity,Spatial,false
+2793,288.png,288.png,Marker,What is in north of ETH ?,DJI,Single Entity,Spatial,false
+2878,297.png,297.png,Marker,Which country is located directly north of the Pelagie Islands?,Italy,Single Entity,Spatial,true
+2879,297.png,297.png,Marker,Which direction is Malta located from the Pelagie Islands?,East,Single Entity,Spatial,true
+29,3.png,3.png,Marker,Which color appears more frequently in Georgia?,Blue,Single Entity,Visual;Comparative,false
+2960,305.webp,305.webp,Choropleth,Which country to the west of UK?,Ireland,Single Entity,Spatial,false
+2961,305.webp,305.webp,Choropleth,Which country to the west of Spain?,Portugal,Single Entity,Spatial,false
+3031,313.jpg,313.jpg,Marker,Which sea is labeled to the west of the Italian peninsula?,Mar Tirreno,Single Entity,Visual;Spatial,false
+3070,317.jpg,317.jpg,Marker,What landmark is to the west of Dorset and East Devon Coast?,Cornwall and West Devon Mining Landscape,Single Entity,Spatial,false
+3073,317.jpg,317.jpg,Marker,What drawing is the right of Derwent Valley Mills?,Soldier,Single Entity,Spatial,false
+327,34.jpg,34.jpg,Network,What is the name of the island located directly east of Long Island?,Cow Island,Single Entity,Spatial,false
+5595,362.jpg,362.jpg,Marker,What city is west of Noida and east of Gurgaon?,New Delhi,Single Entity,Spatial,false
+5599,362.jpg,362.jpg,Marker,What city is directly north of Gurgaon and south of Sonipat?,New Delhi,Single Entity,Spatial,false
+3645,375.png,375.png,Choropleth,Which European country is shaded with the lightest blue?,France,Single Entity,Visual;Comparative,false
+3681,379.jpeg,379.jpeg,Marker,Which point is further north: the Arcata hospital or the inland purple clinic?,Inland purple clinic,Single Entity,Visual;Spatial;Comparative,false
+3686,379.jpeg,379.jpeg,Marker,What’s the only purple dot located directly east of Arcata?,The one just past Six Rivers Forest,Single Entity,Visual;Spatial,true
+5660,381.png,381.png,Network,Name the station north of Laguna de Bay.,Taytay,Single Entity,Spatial,true
+3730,384.jpeg,384.jpeg,Marker,Which city name is printed just north of the UCI Medical Center label?,Fullerton,Single Entity,Visual;Spatial,false
+3738,384.jpeg,384.jpeg,Marker,Which medical center appears directly east of the “Fullerton” label?,Kaiser Permanente Orange County – Anaheim Medical Center,Single Entity,Visual;Spatial,false
+3961,406.jpg,406.jpg,Network,Name the station south of Foundry Branch GU on the gold line.,Washington Harbor,Single Entity,Spatial,true
+6023,408.jpg,408.jpg,Choropleth,Which state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,Single Entity,Spatial,true
+392,41.gif,41.gif,Network,Which red-route town is positioned directly east of the Katmai National Park and Preserve?,Kodiak,Single Entity,Spatial,false
+3997,410.png,410.png,Network,7. Is Planz Park located north or south of Planz Road?,south,Boolean,Spatial,false
+6069,410.png,410.png,Network,In which direction from the house can I find a Honda dealership?,West,Single Entity,Spatial,false
+6085,411.jpg,411.jpg,Network,The northernmost terminus lies immediately south of which labelled city?,Union City,Single Entity,Visual;Spatial;Comparative,false
+6088,411.jpg,411.jpg,Network,Does the route pass west or east of Staten Island?,East,Boolean,Spatial,false
+6089,411.jpg,411.jpg,Network,Which labelled place lies west of the starting point (southern end)?,Middletown,Single Entity,Visual;Spatial,false
+6127,414.jpg,414.jpg,Network,Which lake lies directly north of Cleveland?,Lake Erie,Single Entity,Spatial,true
+4316,442.jpg,442.jpg,Marker,Which city is located just below the Golden Gate Bridge on the map?,Monterey,Single Entity,Spatial,false
+4358,446.jpg,446.jpg,Choropleth,What continent lies entirely south of the equator in this map?,Australia,Single Entity,Spatial,false
+4360,446.jpg,446.jpg,Choropleth,Is Japan located east or west of Korea on this map?,East,Boolean,Spatial,false
+6585,446.jpg,446.jpg,Choropleth,What continent is shown south of Europe?,Africa.,Single Entity,Visual;Spatial,false
+4368,447.jpg,447.jpg,Marker,Which place is located directly west of Cheeral?,Nemmeni,Single Entity,Spatial,false
+6686,456.jpg,456.jpg,Choropleth,What number is labeled on the country directly south of the United States?,70,Single Entity,Visual;Spatial,false
+4526,461.jpg,461.jpg,Marker,Which village is north of Baparde?,Mutat,Single Entity,Spatial,false
+4527,461.jpg,461.jpg,Marker,Which place is shown closest to Saitavade Waterfall?,Talebazar,Single Entity,Visual;Comparative,false
+4529,461.jpg,461.jpg,Marker,Which village lies to the east of Tembavli?,Talavade,Single Entity,Spatial,false
+4533,461.jpg,461.jpg,Marker,Which place is directly west of Virwadi?,Padavne,Single Entity,Spatial,false
+6676,461.jpg,461.jpg,Marker,Which location is directly north of Tembavli - Talavde?,Wanivade,Single Entity,Spatial,false
+6678,461.jpg,461.jpg,Marker,Which place is immediately west of Elaye?,Mith Mumbari,Single Entity,Spatial,false
+6679,461.jpg,461.jpg,Marker,What is the name of the location directly south of Dabhole?,Pokharbhay Shri Siddhivinayak Ganesh Temple,Single Entity,Spatial,false
+6684,461.jpg,461.jpg,Marker,Which location is directly east of Wanivade?,Mahalunge,Single Entity,Spatial,false
+4705,479.png,479.png,Network,Which beach is directly west of Cedar Island?,Minnesott,Single Entity,Spatial,false
+4712,479.png,479.png,Network,Which lighthouse is south of Cherry Branch?,Cape Lookout,Single Entity,Spatial,false
+6922,479.png,479.png,Network,Which lighthouse lies closest to the Cape Hatteras ferry terminal?,Cape Hatteras,Single Entity,Spatial;Comparative,false
+6924,479.png,479.png,Network,Is Bayview located north or south of Aurora?,North,Boolean,Spatial,false
+4838,492.png,492.png,Network,Which direction is Hollinshead Park from Juniper Elementary?,North,Single Entity,Spatial,true
+47,5.png,5.png,Choropleth,Which state south of Ohio appears orange?,Tennessee,Single Entity,Visual;Spatial,false
+7126,500.jpg,500.jpg,Choropleth,Which state directly east of Texas falls into the lowest data class (89–93) on this map?,Mississippi,Single Entity,Spatial;Comparative,true
+7237,508.jpg,508.jpg,Marker,Which location is farthest north on the map?,Meeting with Cyrus,Single Entity,Spatial;Comparative,false
+7550,533.jpg,533.jpg,Network,"From Kowloon Peninsula, in which direction is the shell-shaped building located?",south.,Single Entity,Spatial,false
+7614,539.jpg,539.jpg,Network,Is Ueno located north of Ginza on this map?,yes,Boolean,Spatial,true
+5363,545.png,545.png,Choropleth,What is the value of the darkest state east of Iowa?,12882135,Single Entity,Visual;Spatial;Comparative,true
+5385,547.gif,547.gif,Network,Which terminal on the mainland lies directly west of Vashon Island?,Southworth,Single Entity,Spatial,false
+5387,547.gif,547.gif,Network,Which red two‑digit number lies just south of Gig Harbor?,10,Single Entity,Visual;Spatial,false
+548,57.png,57.png,Choropleth,Which state immediately north of Mississippi falls in a lighter color bracket?,Tennessee,Single Entity,Visual;Spatial;Comparative,true
+5825,571.png,571.png,Network,Which stop is directly south of Calaveras on the map?,Temple,Single Entity,Spatial,false
+559,58.png,58.png,Choropleth,Which country is directly south of the darkest blue area in North America?,Mexico,Single Entity,Visual;Spatial;Comparative,true
+7562,621.jpg,621.jpg,Marker,What color is the most south western building on the map?,Blue,Single Entity,Visual;Spatial;Comparative,false
+8028,638.jpg,638.jpg,Network,What is the name of the ferry stop located south of Hoboken 14th St?,Hoboken NJ TRANSIT,Single Entity,Spatial,false
+8049,640.jpg,640.jpg,Network,Is Langkawi island located north or south of Koh Lipe?,South,Boolean,Spatial,false
+8051,640.jpg,640.jpg,Network,Which country lies to the south of Koh Lipe?,Malaysia,Single Entity,Spatial,false
+8063,641.jpg,641.jpg,Network,What lies north of the Wan Chai Star Ferry Pier?,Victoria Harbour,Single Entity,Spatial,false
+8064,641.jpg,641.jpg,Network,What landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,Single Entity,Spatial,false
+8085,643.png,643.png,Network,Does the Soundview Route terminate north or south of Midtown West?,North,Boolean,Spatial,true
+620,65.jpg,65.jpg,Network,Which island does the ferry pass west of on its route?,Governors Island,Single Entity,Spatial,false
+8235,660.jpg,660.jpg,Network,Which ocean is located directly west of the African continent on the map?,Atlantic,Single Entity,Spatial,false
+8742,713.png,713.png,Choropleth,Which state on the Canadian border is most noninstitutionalized?,New York,Single Entity,Spatial;Comparative,true
+8767,716.jpg,716.jpg,Choropleth,"What is the most common moisture condition in the central Midwest region (Iowa, Illinois, Indiana)?",Very Moist Spell,Single Entity,Comparative,true
+8847,725.png,725.png,Choropleth,"According to the map, are states with the darkest shading clustered or spread randomly?",Clustered,Boolean,Visual;Comparative,true
+8862,726.png,726.png,Choropleth,what is the color of the state straight north of IA?,Yellow,Single Entity,Visual;Spatial,false
+8914,731.png,731.png,Network,"From Berri-UQAM, which direction (north or south) would you travel to reach Longueuil?",South,Single Entity,Spatial,true
+8998,740.jpg,740.jpg,Network,Which station is directly north of Place-d’Armes on the Orange Line?,Champ-de-Mars,Single Entity,Visual;Spatial,true
+9111,752.png,752.png,Choropleth,Which state has mostly blue-colored counties (lowest commute times)?,North Dakota,Single Entity,Comparative,true
+9132,754.png,754.png,Choropleth,Is the percent Black population higher in eastern or western Texas counties?,Eastern Texas,Boolean,Visual;Spatial;Comparative,true
+9167,757.png,757.png,Choropleth,Name the green state east of the yellow states that include Vermont.,Maine,Single Entity,Visual;Spatial,false
+730,76.png,76.png,Choropleth,Does South America have more countries with a high number of airports (above 200) than Europe?,No,Boolean,Spatial;Comparative,true
+9206,761.jpg,761.jpg,Marker,"Between Dallas and Las Vegas, which city shows a higher monthly arrival average?",Dallas,Single Entity,Spatial;Comparative,true
+9313,772.png,772.png,Choropleth,Which state has the most counties with both low insurance rates and low donations?,Texas,Single Entity,Comparative,true
+9822,844.png,844.png,Choropleth,Are there more countries colored in dark red in Asia than in Europe?,Yes,Boolean,Visual;Comparative,false
+9928,870.jpeg,870.jpeg,Marker,Are there more red dots than purple dots in the map?,Yes,Boolean,Visual;Comparative,false
+10071,906.jpg,906.jpg,Marker,Is the Ringling Art Museum located further south than Cypress Gardens?,Yes,Boolean,Spatial;Comparative,false
+10110,916.png,916.png,Choropleth,Is Canada included in the top 25 deadliest countries as per the map?,No,Boolean,Spatial;Comparative,false
+888,92.jpg,92.jpg,Network,Which dock on the Asian side is closest to the Princes’ Islands route?,Bostanci,Single Entity,Spatial;Comparative,false
+10154,927.webp,927.webp,Network,Does the Orange Line have more stations than the Silver Line?,No,Boolean,Visual;Comparative,false
+10166,930.png,930.png,Choropleth,Does any country in Europe have more than 70% forest cover as a percentage of its land area in 2012?,Yes,Boolean,Comparative,true
+10172,931.png,931.png,Choropleth,Are there more provinces where Bato received between 0-5% of the votes than where Chel received between 0-5% of the votes?,Yes,Boolean,Spatial;Comparative,true
+10910,933.png,933.png,Choropleth,"Considering only England, Scotland, Wales and Northern Ireland, how many regions voted to remain in the European Union with less than 50% of the votes?",2,Counting,Spatial;Comparative,true
+10949,941.png,941.png,Choropleth,"Counting only the contiguous states, how many states are colored in the two darkest shades of blue?",4,Counting,Visual;Comparative,true
+10242,948.jpg,948.jpg,Marker,Is Sacramento located to the south of San Francisco on this map?,No,Boolean,Spatial,true
+10243,948.jpg,948.jpg,Marker,Is the Hollywood sign depicted on the map west of Los Angeles?,No,Boolean,Spatial,true
+2035,210.jpg,210.jpg,Marker,Which direction is Faridabad from New Delhi?,Southeast,Single Entity,Spatial,false
+10084,909.jpg,909.jpg,Marker,Is there a Butterfly Paradise located West of Krong Siem Reap?,Yes,Boolean,Spatial,true
