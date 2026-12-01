@@ -1,7 +1,7 @@
 #!/bin/sh
 # Read-only checks. Never source .env or print configuration containing secrets.
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 
 fail() {
     printf 'FAIL: %s\n' "$1" >&2

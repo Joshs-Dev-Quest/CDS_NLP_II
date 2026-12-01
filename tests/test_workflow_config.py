@@ -18,22 +18,24 @@ def write_config(tmp_path, text=""):
 
 
 def test_defaults_are_relative_to_config_and_do_not_create_directories(tmp_path):
+    # assert tmp_path == "test"
     path = write_config(tmp_path)
+    # assert path == "path"
     config = load_workflow_config(path)
     assert config.source == path
     assert (
         config.paths.scratch
-        == Path("~/../../scratch/NLP-MapVerse").expanduser().resolve()
+        == Path("/scratch/NLP-MapVerse/mlflow-data").expanduser().resolve()
     )
     assert config.paths.images == config.paths.scratch / "data/imgs"
     assert config.paths.runs == config.paths.scratch / "runs"
     assert (
         config.paths.review_csv
-        == config.paths.scratch / "transfer/resolved_questions.csv"
+        == config.paths.scratch / "data/02-review/resolved_questions.csv"
     )
-    assert config.paths.originals_csv == tmp_path / "data/original_questions.csv"
-    assert config.paths.variants_csv == tmp_path / "data/variant_questions.csv"
-    assert config.paths.prepared_data == tmp_path / "data/processed/prepared-test"
+    assert config.paths.originals_csv == tmp_path / "data/01-source/original_questions.csv"
+    assert config.paths.variants_csv == tmp_path / "data/01-source/variant_questions.csv"
+    assert config.paths.prepared_data == tmp_path / "data/03-prepared"
     assert config.paths.evaluation_cache == tmp_path / ".cache/evaluation"
     assert config.mlflow.artifacts == config.paths.scratch / "mlflow/artifacts"
     assert config.mlflow.database == tmp_path / ".mlflow/mlflow.db"
@@ -206,7 +208,7 @@ def test_missing_and_malformed_files_have_context(tmp_path):
 def test_example_references_existing_unchanged_model_configuration():
     config = load_workflow_config(ROOT / "configs/workflow.example.toml")
     assert config.experiment.models_config == ROOT / "configs/models.toml"
-    assert config.paths.prepared_data == ROOT / "data/processed/prepared-test"
+    assert config.paths.prepared_data == ROOT / "data/03-prepared"
     assert config.paths.evaluation_cache == ROOT / ".cache/evaluation"
     assert config.mlflow.database == ROOT / ".mlflow/mlflow.db"
     assert load_model_config(config.experiment.models_config) == load_model_config(

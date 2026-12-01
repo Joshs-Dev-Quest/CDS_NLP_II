@@ -258,7 +258,7 @@ def test_rejects_inconsistent_evidence(pilot, results, tmp_path, damage):
 
 def test_script_dry_run_never_constructs_models(pilot, tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location(
-        "pilot_script", ROOT / "scripts/pilot.py"
+        "pilot_script", ROOT / "scripts/evaluation/pilot.py"
     )
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)

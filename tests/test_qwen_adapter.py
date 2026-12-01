@@ -273,7 +273,7 @@ def test_rejects_wrong_model(config, backend):
 
 
 def test_smoke_requires_explicit_opt_in(backend, tmp_path):
-    main = runpy.run_path(str(ROOT / "scripts/smoke_qwen.py"))["main"]
+    main = runpy.run_path(str(ROOT / "scripts/slurm/smoke_qwen.py"))["main"]
     with pytest.raises(SystemExit) as error:
         main(["--image", str(tmp_path / "missing.png"), "--question", "What?"])
     assert error.value.code == 2
@@ -284,7 +284,7 @@ def test_smoke_requires_explicit_opt_in(backend, tmp_path):
 def test_smoke_reports_or_rejects_empty_output_and_closes(
     monkeypatch, tmp_path, answer, capsys
 ):
-    main = runpy.run_path(str(ROOT / "scripts/smoke_qwen.py"))["main"]
+    main = runpy.run_path(str(ROOT / "scripts/slurm/smoke_qwen.py"))["main"]
     adapter = Mock()
     adapter.generate.return_value = ModelOutput(raw_answer=answer)
     monkeypatch.setitem(main.__globals__, "QwenAdapter", Mock(return_value=adapter))

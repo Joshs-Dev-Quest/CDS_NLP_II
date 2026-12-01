@@ -193,7 +193,7 @@ def test_invalid_approval_flag_is_checked_only_for_requested_filter(exports, tmp
 
 def test_cli_conversion_creates_loader_compatible_files(exports, tmp_path):
     files, path, reviews = exports
-    script = Path(__file__).resolve().parents[1] / "scripts/import_reviewed.py"
+    script = Path(__file__).resolve().parents[1] / "scripts/data/import_reviewed.py"
     output = tmp_path / "cli-output"
     result = subprocess.run(
         [
