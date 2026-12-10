@@ -1,3 +1,10 @@
+#Slurm
+slurm-map*.err
+slurm-map*.out
+
+#Data
+data/03-prepared/backup
+
 # MLFlow
 tools/mlflow/mlflow-data
 
@@ -7,6 +14,7 @@ review_combined.csv
 # Potato: Runtime-State ist ephemer
 .runtime
 user_config.json
+admin_api_key.txt
 
 # Zensical pages created automatically with "zensical serve"
 site
