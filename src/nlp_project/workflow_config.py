@@ -24,7 +24,7 @@ class PathsConfig:
     prepared_data: Path
     runs: Path
     evaluation_cache: Path
-
+    source_originals_csv: Path
 
 @dataclass(frozen=True, kw_only=True)
 class MLflowConfig:
@@ -193,6 +193,7 @@ def _load(data, source):
             "prepared_data",
             "runs",
             "evaluation_cache",
+            "source_originals_csv",
         },
         "mlflow": {
             "experiment",
@@ -247,6 +248,11 @@ def _load(data, source):
         evaluation_cache=_path(
             paths.get("evaluation_cache", ".cache/evaluation"),
             "paths.evaluation_cache",
+            base,
+        ),
+        source_originals_csv=_path(
+            paths.get("source_originals_csv", "data/01-source/original_questions.csv"),
+            "paths.source_originals_csv",
             base,
         ),
     )

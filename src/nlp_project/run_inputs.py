@@ -9,7 +9,7 @@ from pathlib import Path
 MANIFEST = "inputs/manifest.json"
 SOURCES = (
     "inputs/original_questions.csv",
-    "inputs/question_variants.csv",
+    "inputs/variant_questions.csv",
     "inputs/models.toml",
 )
 
