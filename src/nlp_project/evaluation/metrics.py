@@ -6,13 +6,21 @@ import hashlib
 import json
 from pathlib import Path
 
+from math import log
+from collections import Counter
+
 from nlp_project.data.loader import (
     load_csv_records,
     parse_original_question,
     parse_question_variant,
     group_variants_by_question,
 )
-from .formats import parse_answer, score_answer, equivariant
+from .formats import (
+    parse_answer,
+    score_answer,
+    equivariant,
+    classify_inverse_pair,
+)
 from .original_accuracy import evaluate_original_accuracy, _sha, _save, _log_evaluation
 from nlp_project.run_inputs import evaluation_paths
 from .statistics_report import (
@@ -42,6 +50,8 @@ NO_DATA_SENTINELS = frozenset(
     }
 )
 
+INVARIANCE_LABELS = (("paraphrase", "paraphrase"), ("noise", "character_noise"))
+
 
 def is_no_data(raw):
     return isinstance(raw, str) and raw.strip().lower() in NO_DATA_SENTINELS
@@ -66,6 +76,13 @@ def publish_metrics(run_dir, evaluation, *, tracking_uri=None):
 
 def mean(values):
     return sum(values) / len(values) if values else None
+
+
+def _condition_of(variant):
+    """Stable string used to bucket no_data / exact_match diagnostics."""
+    if variant is None:
+        return "original"
+    return variant.perturbation_type.value
 
 
 def evaluate_metrics(
@@ -128,6 +145,9 @@ def evaluate_metrics(
         model_id = model["model_id"]
         evaluated = {}
         formats = defaultdict(list)
+        exact_match_by_condition = defaultdict(list)
+        no_data_by_condition = defaultdict(int)
+        total_by_condition = defaultdict(int)
         for input_id, (q, v) in manifest.items():
             row = rows.get((model_id, input_id))
             raw = row["raw_answer"] if row else None
@@ -147,6 +167,7 @@ def evaluate_metrics(
                 input_id=input_id,
                 original_question_id=q.question_id,
                 answer_type=q.answer_type.value,
+                condition=_condition_of(v),
                 raw_answer=raw,
                 normalized_answer=parsed,
                 reference_answer=reference,
@@ -162,17 +183,37 @@ def evaluate_metrics(
             details.append(result)
             for key, value in scores.items():
                 formats[key].append(value)
-        stable_correct, unstable_correct, originals = [], [], []
+            condition = _condition_of(v)
+            total_by_condition[condition] += 1
+            no_data_by_condition[condition] += int(no_data)
+            exact_match_by_condition[condition].append(scores["exact_match"])
+
+        # ---- invariance (MET-03) and FF4 (MET-06) ----
+        stable_correct, unstable_correct = [], []
+        missing_original_for_ff4 = []
+        originals = []
         invariance = {"paraphrase": [], "noise": []}
+        invariance_complete = {"paraphrase": [], "noise": []}
+        per_variant_matched = {"paraphrase": 0, "noise": 0}
+        per_variant_total = {"paraphrase": 0, "noise": 0}
         incomplete = {"paraphrase": 0, "noise": 0}
-        inv_equiv, inv_correct = [], []
+
+        # ---- inverse pairs (MET-04) ----
+        inv_scored, inv_correct = [], []
+        inv_direction_pairs, inv_equiv_direction = [], []
+        inv_entity_pairs, inv_equiv_entity = [], []
+        inv_unsupported = 0
+
+        comprehensive_paraphrase = []
+        comprehensive_noise = []
+        entropy_paraphrase = []
+        entropy_noise = []
+
         for q in questions:
             original = evaluated[f"original:{q.question_id}"]
             originals.append(original["exact_match"])
-            for label, condition in (
-                ("paraphrase", "paraphrase"),
-                ("noise", "character_noise"),
-            ):
+
+            for label, condition in INVARIANCE_LABELS:
                 if smoke:
                     continue
                 selected = [
@@ -186,6 +227,20 @@ def evaluate_metrics(
                         "transposition",
                     }
                 incomplete[label] += int(not complete)
+
+                # Per-variant diagnostic: for each prepared variant, does its
+                # answer match the original's? Counts variant-level matches,
+                # not question-level all-3 stability.
+                for v in selected:
+                    v_eval = evaluated[f"variant:{v.variant_id}"]
+                    per_variant_total[label] += 1
+                    if (
+                        v_eval["usable"]
+                        and original["usable"]
+                        and v_eval["normalized_answer"] == original["normalized_answer"]
+                    ):
+                        per_variant_matched[label] += 1
+
                 stable = (
                     complete
                     and original["usable"]
@@ -197,6 +252,35 @@ def evaluate_metrics(
                     )
                 )
                 invariance[label].append(int(stable))
+                if complete:
+                    invariance_complete[label].append(int(stable))
+
+
+                answers_for_entropy = [original["normalized_answer"]] + [
+                    (
+                        evaluated[f"variant:{v.variant_id}"]["normalized_answer"]
+                        if evaluated[f"variant:{v.variant_id}"]["usable"]
+                        else None
+                    )
+                    for v in selected
+                ]
+                h = answer_entropy(answers_for_entropy)
+                if label == "paraphrase":
+                    entropy_paraphrase.append(h)
+                    comprehensive_paraphrase.append(
+                        comprehensive(
+                            bool(original["exact_match"]),
+                            [bool(evaluated[f"variant:{v.variant_id}"]["exact_match"]) for v in selected],
+                        )
+                    )
+                else:
+                    entropy_noise.append(h)
+                    comprehensive_noise.append(
+                        comprehensive(
+                            bool(original["exact_match"]),
+                            [bool(evaluated[f"variant:{v.variant_id}"]["exact_match"]) for v in selected],
+                        )
+                    )
                 group_details.append(
                     dict(
                         model_id=model_id,
@@ -206,26 +290,54 @@ def evaluate_metrics(
                         stable=bool(stable),
                     )
                 )
+
+                # FF4 (MET-06): stable-vs-unstable accuracy comparison.
+                # A question whose original has no usable answer cannot be
+                # classified as stable or unstable; it is counted separately
+                # and excluded from both groups.
                 if label == "paraphrase":
-                    (stable_correct if stable else unstable_correct).append(
-                        original["exact_match"]
-                    )
+                    if not original["usable"]:
+                        missing_original_for_ff4.append(q.question_id)
+                    elif stable:
+                        stable_correct.append(original["exact_match"])
+                    else:
+                        unstable_correct.append(original["exact_match"])
+
             for v in groups[q.question_id]:
                 if v.perturbation_type != "inverse_relation":
                     continue
                 inverse = evaluated[f"variant:{v.variant_id}"]
+                answer_class = classify_inverse_pair(
+                    original["normalized_reference"],
+                    q.answer_type.value,
+                    v.inverse_relation.value,
+                )
                 equivalent = bool(
                     original["usable"]
                     and inverse["usable"]
                     and equivariant(
                         original["normalized_answer"],
                         inverse["normalized_answer"],
-                        v.inverse_relation,
+                        v.inverse_relation.value,
+                        answer_class=answer_class,
+                        inverse_reference=inverse["normalized_reference"],
                     )
                 )
                 correct = bool(original["exact_match"] and inverse["exact_match"])
-                inv_equiv.append(int(equivalent))
-                inv_correct.append(int(correct))
+
+                if answer_class == "direction":
+                    inv_direction_pairs.append(1)
+                    inv_equiv_direction.append(int(equivalent))
+                elif answer_class == "entity":
+                    inv_entity_pairs.append(1)
+                    inv_equiv_entity.append(int(equivalent))
+                else:
+                    inv_unsupported += 1
+
+                if answer_class != "unsupported":
+                    inv_scored.append(int(equivalent))
+                    inv_correct.append(int(correct))
+
                 group_details.append(
                     dict(
                         model_id=model_id,
@@ -233,32 +345,114 @@ def evaluate_metrics(
                         variant_id=v.variant_id,
                         condition="inverse_relation",
                         relation=v.inverse_relation.value,
+                        answer_class=answer_class,
                         equivariant=equivalent,
                         both_correct=correct,
                     )
                 )
+
+        # ---- per-model summary ----
         model.update(
             original_accuracy=mean(originals),
             original_correct_count=sum(originals),
             stable_original_accuracy=mean(stable_correct),
             unstable_original_accuracy=mean(unstable_correct),
+            ff4_risk_difference=(
+                mean(stable_correct) - mean(unstable_correct)
+                if stable_correct and unstable_correct else None
+            ),
             stable_original_count=len(stable_correct),
             unstable_original_count=len(unstable_correct),
-            inverse_equivariance_rate=mean(inv_equiv),
+            missing_original_for_ff4_count=len(missing_original_for_ff4),
+
+            inverse_equivariance_rate=mean(inv_scored),
             inverse_both_correct_rate=mean(inv_correct),
-            inverse_pair_count=len(inv_equiv),
+            inverse_pair_count=len(inv_scored),
+            inverse_direction_pair_count=len(inv_direction_pairs),
+            inverse_entity_pair_count=len(inv_entity_pairs),
+            inverse_unsupported_pair_count=inv_unsupported,
+            inverse_equivariance_rate_direction=mean(inv_equiv_direction),
+            inverse_equivariance_rate_entity=mean(inv_equiv_entity),
+
             review_count=sum(r["needs_review"] for r in evaluated.values()),
-            no_data_count=sum(1 for r in evaluated.values() if r["no_data"]),
+            no_data_count=sum(no_data_by_condition.values()),
             no_data_rate=(
-                sum(1 for r in evaluated.values() if r["no_data"]) / len(evaluated)
+                sum(no_data_by_condition.values()) / len(evaluated)
                 if evaluated
                 else None
             ),
+            no_data_count_original=no_data_by_condition.get("original", 0),
+            no_data_rate_original=(
+                no_data_by_condition["original"] / total_by_condition["original"]
+                if total_by_condition.get("original")
+                else None
+            ),
+            no_data_count_paraphrase=no_data_by_condition.get("paraphrase", 0),
+            no_data_rate_paraphrase=(
+                no_data_by_condition["paraphrase"] / total_by_condition["paraphrase"]
+                if total_by_condition.get("paraphrase")
+                else None
+            ),
+            no_data_count_noise=no_data_by_condition.get("character_noise", 0),
+            no_data_rate_noise=(
+                no_data_by_condition["character_noise"]
+                / total_by_condition["character_noise"]
+                if total_by_condition.get("character_noise")
+                else None
+            ),
+            no_data_count_inverse=no_data_by_condition.get("inverse_relation", 0),
+            no_data_rate_inverse=(
+                no_data_by_condition["inverse_relation"]
+                / total_by_condition["inverse_relation"]
+                if total_by_condition.get("inverse_relation")
+                else None
+            ),
+            comprehensive_accuracy_paraphrase=(
+                sum(comprehensive_paraphrase) / len(comprehensive_paraphrase)
+                if comprehensive_paraphrase else None
+            ),
+            comprehensive_accuracy_noise=(
+                sum(comprehensive_noise) / len(comprehensive_noise)
+                if comprehensive_noise else None
+            ),
+            comprehensive_accuracy=(
+                (sum(comprehensive_paraphrase) + sum(comprehensive_noise))
+                / (len(comprehensive_paraphrase) + len(comprehensive_noise))
+                if (comprehensive_paraphrase or comprehensive_noise) else None
+            ),
+            answer_entropy_paraphrase=(
+                mean([h for h in entropy_paraphrase if h is not None])
+                if any(h is not None for h in entropy_paraphrase) else None
+            ),
+            answer_entropy_noise=(
+                mean([h for h in entropy_noise if h is not None])
+                if any(h is not None for h in entropy_noise) else None
+            ),
+            stability_score_paraphrase=(
+                1.0 - mean([h for h in entropy_paraphrase if h is not None])
+                if any(h is not None for h in entropy_paraphrase) else None
+            ),
+            stability_score_noise=(
+                1.0 - mean([h for h in entropy_noise if h is not None])
+                if any(h is not None for h in entropy_noise) else None
+            ),
         )
+
         for label in invariance:
             model[f"{label}_invariance_rate"] = mean(invariance[label])
             model[f"{label}_group_count"] = len(invariance[label])
             model[f"{label}_incomplete_group_count"] = incomplete[label]
+            model[f"{label}_invariance_rate_complete_only"] = mean(
+                invariance_complete[label]
+            )
+            model[f"{label}_complete_group_count"] = len(invariance_complete[label])
+            model[f"{label}_per_variant_match_rate"] = (
+                per_variant_matched[label] / per_variant_total[label]
+                if per_variant_total[label]
+                else None
+            )
+            model[f"{label}_per_variant_total"] = per_variant_total[label]
+
         for metric in (
             "exact_match",
             "list_precision",
@@ -267,7 +461,20 @@ def evaluate_metrics(
         ):
             model[metric] = mean(formats[metric])
             model[f"{metric}_count"] = len(formats[metric])
+
+        model["exact_match_originals"] = mean(exact_match_by_condition["original"])
+        model["exact_match_paraphrase"] = mean(
+            exact_match_by_condition.get("paraphrase", [])
+        )
+        model["exact_match_noise"] = mean(
+            exact_match_by_condition.get("character_noise", [])
+        )
+        model["exact_match_inverse"] = mean(
+            exact_match_by_condition.get("inverse_relation", [])
+        )
+
         summaries.append(model)
+
     statistics = calculate_statistics(
         settings, group_details, questions, metadata, VERSION
     )
@@ -326,4 +533,37 @@ def evaluate_metrics(
         models=summaries,
         statistics={key: value for key, value in statistics.items() if key != "pairs"},
         tracking=tracking,
+    )
+
+
+
+def answer_entropy(answers):
+    """Shannon entropy of the answer distribution, normalized to [0, 1].
+
+    Rosenfeld et al. 2025, "Questioning the Stability of VQA":
+    H = -sum_a p(a) log p(a), where p(a) is the fraction of perturbed
+    versions yielding answer a. Normalized by log(K) so that H=0 means
+    all K versions agree and H=1 means all K answers are distinct.
+    Missing / unusable answers are passed as None and are ignored;
+    if fewer than 2 usable answers remain, returns None.
+    """
+    usable = [a for a in answers if a is not None]
+    if len(usable) < 2:
+        return None
+    counts = Counter(usable)
+    n = len(usable)
+    h = -sum((c / n) * log(c / n) for c in counts.values())
+    max_h = log(n)
+    return h / max_h if max_h > 0 else 0.0
+
+
+def comprehensive(original_correct, variant_corrects):
+    """CARETS comprehensive accuracy for one question-condition cell.
+
+    True iff the original answer is correct AND every variant answer is
+    correct. Variants with no usable answer count as incorrect.
+    """
+    return bool(
+        original_correct
+        and all(variant_corrects)
     )
