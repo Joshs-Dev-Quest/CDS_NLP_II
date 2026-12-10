@@ -70,13 +70,29 @@ def score_answer(raw, reference, kind, *, success=True):
             list_recall=overlap / len(expected),
         )
     elif kind == "Ranking":
-        # Each reference rank contributes equally; ties require set equality.
-        scores["rank_wise_precision"] = sum(
-            int(usable and index < len(parsed) and parsed[index] == rank)
-            for index, rank in enumerate(expected)
-        ) / max(len(expected), len(parsed or ()))
+        # MapVerse RWP: average of Precision@K over K = 1..|reference|.
+        # Ties are treated as sets at each position. Extra predictions
+        # beyond |reference| reduce Precision@K at every position where
+        # the predicted set is larger than the reference set.
+        if not usable or parsed is None:
+            scores["rank_wise_precision"] = 0.0
+        else:
+            precision_at_k = []
+            for k, ref_tied in enumerate(expected, start=1):
+                pred_tied = parsed[k - 1] if k - 1 < len(parsed) else ()
+                if not ref_tied:
+                    continue
+                precision_at_k.append(len(set(pred_tied) & set(ref_tied)) / len(ref_tied))
+            scores["rank_wise_precision"] = (
+                sum(precision_at_k) / len(precision_at_k) if precision_at_k else 0.0
+            )
     return parsed, scores
 
+
+DIRECTION_WORDS = frozenset({
+    "north", "south", "east", "west",
+    "above", "below", "left", "right",
+})
 
 RELATIONS = {
     "north_south": {"north": "south", "south": "north"},
@@ -85,10 +101,72 @@ RELATIONS = {
     "left_right": {"left": "right", "right": "left"},
 }
 
+# Only these answer types can be checked with the entity-inverse rule.
+# Listing, Ranking, Counting, Boolean and Reasoning are unsupported and
+# are counted separately rather than silently treated as entities.
+SUPPORTED_ENTITY_ANSWER_TYPES = frozenset({"Single Entity"})
 
-def equivariant(original, inverse, relation):
-    return (
-        isinstance(original, str)
-        and original in RELATIONS[relation]
-        and RELATIONS[relation][original] == inverse
-    )
+
+def classify_inverse_pair(reference, answer_type, relation):
+    """Classify an inverse pair as 'direction', 'entity', or 'unsupported'.
+
+    Direction: the *original* question's normalized reference is a compass
+    or relative direction and the relation is a supported flip. The check
+    uses the model's own answers (swap consistency).
+
+    Entity: the answer type is Single Entity; the check compares the model's
+    inverse answer to the inverse question's reference. This measures
+    inverse-question accuracy, not swap consistency, and must be reported
+    separately from the direction rate.
+
+    Unsupported: anything else (Listing, Ranking, Counting, Boolean,
+    Reasoning) or an unparseable reference. Not scored.
+    """
+    if reference is None:
+        return "unsupported"
+    if relation not in RELATIONS:
+        return "unsupported"
+    if isinstance(reference, str) and reference.strip().casefold() in DIRECTION_WORDS:
+        return "direction"
+    if answer_type in SUPPORTED_ENTITY_ANSWER_TYPES:
+        return "entity"
+    return "unsupported"
+
+
+def equivariant(original, inverse, relation, *, answer_class, inverse_reference=None):
+    """Check an inverse pair using an explicit, caller-supplied class.
+
+    ``original``, ``inverse`` and ``inverse_reference`` must already be
+    normalized (parsed by ``parse_answer``). The caller classifies the pair
+    with :func:`classify_inverse_pair` so that direction and entity cases
+    are never conflated.
+
+    Direction: returns True when the model's normalized inverse answer equals
+    the flip of its normalized original answer under ``relation``. Neither
+    answer is required to be correct; this measures swap consistency.
+
+    Entity: returns True when the model's normalized inverse answer equals
+    the inverse question's normalized reference. This measures inverse-
+    question accuracy.
+
+    Unsupported: returns False. Callers must not include such pairs in an
+    equivariance rate.
+    """
+    if answer_class == "direction":
+        if not isinstance(original, str) or not isinstance(inverse, str):
+            return False
+        orig = original.strip().casefold()
+        inv = inverse.strip().casefold()
+        if not orig or not inv:
+            return False
+        relation_map = RELATIONS.get(relation)
+        if relation_map is None:
+            return False
+        return relation_map.get(orig) == inv
+
+    if answer_class == "entity":
+        if inverse is None or inverse_reference is None:
+            return False
+        return inverse == inverse_reference
+
+    return False
