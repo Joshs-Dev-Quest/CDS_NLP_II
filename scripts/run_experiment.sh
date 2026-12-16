@@ -11,14 +11,11 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus=a100:1
 
-# Submit from the repository root. Both models run sequentially on one GPU.
-# Extra arguments override CLI defaults, e.g. --questions-csv /path/questions.csv.
-experiment_mode="${EXPERIMENT_MODE:-pilot}"
-srun uv run --locked --group inference --group tracking python -m nlp_project \
-    --mode "$experiment_mode" \
-    --tracking --tracking-uri "${MLFLOW_TRACKING_URI:-http://127.0.0.1:15000}" \
-    --run-name "${experiment_mode}-${SLURM_JOB_ID:-manual}" \
-    --output-dir "runs/${experiment_mode}-${SLURM_JOB_ID:-manual}" "$@"
+# make sbatch-experiment exports the root because Slurm executes a spooled copy.
+# Direct sbatch users should submit from the repository root as before.
+project_root="${WORKFLOW_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}}"
+srun uv run --project "$project_root" --locked --group inference --group tracking \
+    python -m nlp_project.workflow_commands experiment "$@"
 status=$?
 echo "Experiment exit code: $status"
 exit "$status"

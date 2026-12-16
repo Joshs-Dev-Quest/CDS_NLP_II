@@ -235,6 +235,82 @@ def test_cli_upload_success_failure_and_dry_run(saved, remote, capsys):
     assert main(args) == 0
 
 
+@pytest.mark.parametrize("selection", ["flag", "environment"])
+def test_cli_recovery_keeps_saved_experiment_with_conflicting_defaults(
+    saved, remote, tmp_path, monkeypatch, capsys, selection
+):
+    client, runs, _ = remote
+    client.log_artifact.side_effect = TimeoutError("offline")
+    assert upload(saved, experiment_name="map-vqa-test")["status"] == "error"
+    before = json.loads((saved / "metadata.json").read_text())["tracking"]
+    client.log_artifact.side_effect = None
+    client.create_run.reset_mock()
+    workflow = tmp_path / "workflow.toml"
+    workflow.write_text(
+        '[mlflow]\nexperiment = "map-vqa"\ntracking_uri = "http://localhost:5050"\n'
+    )
+    monkeypatch.setenv("EXPERIMENT_NAME", "another-experiment")
+    if selection == "flag":
+        args = ["--workflow-config", str(workflow)]
+    else:
+        monkeypatch.setenv("CONFIG", str(workflow))
+        args = []
+    args += ["--upload-results", str(saved)]
+
+    assert main(args + ["--dry-run"]) == 0
+    plan = json.loads(capsys.readouterr().out)
+    assert plan["tracking"]["experiment_name"] == "map-vqa-test"
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "uploaded"
+    after = json.loads((saved / "metadata.json").read_text())["tracking"]
+    assert after["experiment_name"] == "map-vqa-test"
+    assert after["parent_run_id"] == before["parent_run_id"]
+    assert after["child_run_ids"] == before["child_run_ids"]
+    assert len(runs) == 3
+    client.create_run.assert_not_called()
+
+
+def test_cli_recovery_rejects_explicit_change_of_existing_experiment(
+    saved, remote, capsys
+):
+    assert upload(saved, experiment_name="map-vqa-test")["status"] == "uploaded"
+    before = (saved / "metadata.json").read_bytes()
+    with pytest.raises(SystemExit) as error:
+        main(
+            [
+                "--upload-results",
+                str(saved),
+                "--experiment-name",
+                "another-experiment",
+                "--dry-run",
+            ]
+        )
+    assert error.value.code == 2
+    assert "cannot change experiment name" in capsys.readouterr().err
+    assert (saved / "metadata.json").read_bytes() == before
+
+
+def test_cli_initial_upload_accepts_explicit_experiment_name(saved, capsys):
+    assert (
+        main(
+            [
+                "--upload-results",
+                str(saved),
+                "--tracking-uri",
+                "http://localhost:5050",
+                "--experiment-name",
+                "explicit-experiment",
+                "--dry-run",
+            ]
+        )
+        == 0
+    )
+    assert (
+        json.loads(capsys.readouterr().out)["tracking"]["experiment_name"]
+        == "explicit-experiment"
+    )
+
+
 def test_network_limits_override_and_restore_environment_on_timeout(monkeypatch):
     monkeypatch.setenv("MLFLOW_HTTP_REQUEST_TIMEOUT", "999")
     monkeypatch.setenv("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "8")

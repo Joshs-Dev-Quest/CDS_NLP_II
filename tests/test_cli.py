@@ -252,3 +252,44 @@ def test_main_validated_plan(prepared_files, monkeypatch, tmp_path, capsys):
         == 0
     )
     assert json.loads(capsys.readouterr().out)["expected_results"] == 2100
+
+
+def test_cli_keeps_default_model_config_without_workflow(
+    prepared_files, monkeypatch, capsys
+):
+    monkeypatch.chdir(ROOT)
+    assert main(cli_args(prepared_files)[:-2] + ["--dry-run"]) == 0
+    assert json.loads(capsys.readouterr().out)["input_count"] == 4
+
+
+def test_workflow_config_supplies_model_path(
+    prepared_files, tmp_path, monkeypatch, capsys
+):
+    # A copied model file makes the test independent of the current directory.
+    (tmp_path / "models.toml").write_text((ROOT / "configs/models.toml").read_text())
+    workflow = tmp_path / "workflow.toml"
+    workflow.write_text('[experiment]\nmodels_config = "models.toml"')
+    arguments = cli_args(prepared_files)[:-2]  # omit the explicit model config
+    monkeypatch.chdir(tmp_path)
+    assert main(arguments + ["--workflow-config", str(workflow), "--dry-run"]) == 0
+    assert json.loads(capsys.readouterr().out)["input_count"] == 4
+
+
+def test_explicit_model_config_overrides_workflow_reference(prepared_files, tmp_path):
+    workflow = tmp_path / "workflow.toml"
+    workflow.write_text('[experiment]\nmodels_config = "missing.toml"')
+    assert (
+        main(
+            cli_args(prepared_files) + ["--workflow-config", str(workflow), "--dry-run"]
+        )
+        == 0
+    )
+
+
+def test_invalid_workflow_config_is_a_cli_error(tmp_path, capsys):
+    workflow = tmp_path / "workflow.toml"
+    workflow.write_text('[evaluation]\nenabled = "yes"')
+    with pytest.raises(SystemExit) as error:
+        main(["--workflow-config", str(workflow)])
+    assert error.value.code == 2
+    assert "evaluation.enabled" in capsys.readouterr().err

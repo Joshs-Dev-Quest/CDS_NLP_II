@@ -61,6 +61,16 @@ The command exits with 0 for success, 1 for a completed run containing errors
 or missing answers, and 2 for preflight/argument errors. Errors raised during
 model loading and generation are preserved as rows by the runner.
 
+For the standard Slurm workflow, `make sbatch-experiment` also runs local
+evaluation and publishes its metrics/reports after inference. It honors the
+saved `[evaluation] enabled` setting (default `true`). A failed evaluation or
+upload causes a nonzero job exit code even when inference is `complete`.
+`RUN_DIR/workflow.json` contains stage statuses. Use
+`make resume-workflow RUN_DIR=...` or `--upload-results RUN_DIR` to retry from
+the saved snapshots without inference. Direct inference CLI calls stay
+inference-only; library users can enable orchestration via
+`run_experiment(..., postprocess=True)` and inspect `RunSummary.workflow_status`.
+
 ## Main completeness checks
 
 The final sample must contain exactly 150 originals with 50 of each map type.

@@ -1,200 +1,102 @@
-# Alternative: laptop-hosted MLflow and reverse SSH tunnelling
+# View results
 
-For MLflow running **on Palladium**, use the short
-[Palladium quick start](palladium-quickstart.md): `make mlflow` on the server,
-`ssh -L` on your laptop, then the Slurm check against port 5000. The workflow
-below instead hosts MLflow on your laptop and uses `ssh -R`.
+Use your own SSH account to reach the central MLflow service. Neither browsing
+nor reevaluation needs Scratch access, original datasets, images, model weights
+or a GPU. The server account reads and writes its artifact storage on your behalf.
+Hosting and experiment submission are described in the
+[other operating guide](palladium-quickstart.md).
 
-## Start MLflow on your computer
+## Connect once
 
-From your local checkout:
-
-```bash
-make mlflow MLFLOW_PORT=5050
-```
-
-Keep this terminal open and open <http://127.0.0.1:5050> in your browser.
-Your computer must stay awake for tracking uploads. Port 5050 is used throughout
-this guide; select another free port if needed. See [local storage](local-server.md).
-
-## Open a reverse SSH tunnel from your computer
-
-In a second terminal **on your computer**, connect using your working SSH login:
+For Make commands, use a local checkout with Python 3.12 and uv:
 
 ```bash
-ssh -N -o ExitOnForwardFailure=yes \
-  -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
-  -R 15000:127.0.0.1:5050 karczmmichal@palladium
+make config-init
 ```
 
-Keep this terminal open too. On the SSH destination, `127.0.0.1:15000` now
-forwards requests through your computer to MLflow on `127.0.0.1:5050`.
-The two ports can differ. If remote port 15000 is occupied, choose another port
-and update the tracking URI. `ExitOnForwardFailure` detects failure to establish
-the listener; it does not prove that MLflow itself is reachable. See [OpenSSH](https://man.openbsd.org/ssh.1).
+Edit the following sections in `configs/workflow.toml` (do not add duplicate TOML tables):
 
-## Check connectivity from inside a Slurm job
+```toml
+[paths]
+evaluation_cache = ".cache/evaluation"
+[mlflow]
+tracking_uri = "http://127.0.0.1:5050"
+port = 5000
+[ssh]
+server = "palladium.fhgr.ch"
+user = "your-own-account"
+local_port = 5050
+remote_host = "127.0.0.1"
+```
 
-On Palladium, from the repository root:
+Use your SSH alias instead of the hostname if configured; omit `ssh.user` to
+use the SSH config's user. `remote_host` is resolved from the SSH server and
+must reach the MLflow listener. Ask the hosting person for the actual endpoint.
+Only `paths.evaluation_cache` needs to be writable locally for reevaluation;
+server database, artifact and Scratch paths are not opened by this workflow.
 
 ```bash
-sbatch scripts/check_mlflow.sh
+make config-check
+make mlflow-tunnel
 ```
 
-The script defaults to `http://127.0.0.1:15000`. To select another endpoint:
+Authenticate and leave the tunnel open. Silence after authentication is normal.
+The command exits on forwarding failure. If port 5050 is occupied, change both
+`ssh.local_port` and `mlflow.tracking_uri`, keeping `mlflow.port` equal to the
+actual server port. Every command accepts `CONFIG=/path/to/client.toml`.
+
+## Browse and compare
+
+Open <http://127.0.0.1:5050> in a browser. Select the experiment (default
+`map-vqa`, or the name supplied by the hosting person), then a parent run.
+Expand its model children and compare metrics such as `exact_match`,
+`paraphrase_invariance_rate` and their sample counts.
+
+On the parent, inspect `workflow_status`, `inference_status`,
+`evaluation_status` and `upload_status`. FINISHED means the requested workflow
+completed, not that answers were correct. Inspect `workflow.json` for errors
+and whether scoring was disabled. A child can have successful inference while
+the parent failed during evaluation or publication.
+
+Parent artifacts include `results.jsonl`, `configuration.json`, `metadata.json`,
+`inputs/` snapshots and `evaluation/metrics/<evaluation-id>/` reports:
+`metrics.json`, `answers.jsonl`, `groups.jsonl`, plus `statistics.json` and
+`statistics.html` for the paired hypothesis tests. Statistical metrics use the
+`stats_` prefix; `metrics_statistics_status` explains disabled or unavailable tests. Download them through the UI.
+See [metric definitions and limitations](../evaluation/metrics.md) when interpreting
+scores. Copy the **Run ID**, not the experiment ID, for optional reevaluation.
+
+## Optional reevaluation
+
+In another local terminal:
 
 ```bash
-sbatch scripts/check_mlflow.sh --tracking-uri http://127.0.0.1:15001
+make evaluate RUN_ID=<parent-or-model-run-id>
 ```
 
-The check uses the `tracking` dependency group only. It creates a small run in
-`map-vqa-connectivity`, logs `connectivity_ok=1`, uploads `connectivity.txt`,
-downloads it for comparison, reads the metric back, and marks the run finished.
-Its JSON output includes hostname, Slurm job ID, tracking URI, and MLflow run ID.
-No dataset, model weights, inference dependencies, or GPU computation are used.
+The command downloads the published inputs into `paths.evaluation_cache`,
+validates their checksums, computes metrics locally, then publishes evaluation
+metrics and reports to the existing parent/model runs. A model Run ID selects
+its parent and all models in that run. Repeating the command reuses the cache
+for the same server URI and parent Run ID. It does not upload inference
+artifacts, create new base runs, or change the original workflow's terminal status.
+A failure returns a nonzero exit; fix the connection or cause and repeat it.
 
-The Slurm check reserves one A100 to select the same kind of node as the
-experiment. It requests 1 CPU, 2 GB host memory, and 10 minutes. First use may
-install dependencies. Adjust the allocation to your cluster. The experiment job
-requests 1 A100, 16 CPUs, 200 GB host memory, and 90 minutes; models run
-sequentially. Adjust the time after the runtime pilot.
+Publication requires permission to write via MLflow's API. Lack of Scratch
+write access is compatible with that permission; a read-only MLflow account
+can browse but cannot publish reports. The SSH tunnel does not itself create
+MLflow roles. `make mlflow-check` is an optional connection test that **writes**
+a diagnostic run and checks metric/artifact upload and download.
 
-Read `slurm-check-mlflow-<job-id>.out` and `.err`. Success prints
-`Connectivity exit code: 0`. Failure returns a nonzero job exit code. If a
-connection fails after run creation, the dummy run ID is included in the error;
-loss of connectivity can leave that run marked `RUNNING`.
+For an accessible local copy, keep using `make evaluate RUN_DIR=/path/to/run`.
+For offline scoring, use `make evaluate-local RUN_DIR=/path/to/run`.
+These operate on the local directory; Run-ID reevaluation is the separate
+report-only path. Older runs without frozen CSVs require explicitly supplied
+references: `QUESTIONS_CSV=/path/to/originals.csv VARIANTS_CSV=/path/to/variants.csv`.
+No automatic fallback to the current dataset is made.
 
-You can also check manually **inside an existing allocation**:
-
-```bash
-srun uv run --locked --group tracking python scripts/check_mlflow.py \
-  --tracking-uri http://127.0.0.1:15000
-```
-
-### If the compute node differs from the SSH destination
-
-Loopback addresses belong to individual machines. A tunnel listening on the
-login node is not listening on a different compute node. A successful check
-from a login shell therefore does not establish connectivity for a GPU job.
-Compare the check's printed hostname with your SSH destination and the
-experiment's Slurm node allocation. A later job can receive a different node.
-
-If cluster policy permits SSH to an allocated compute node through the login
-host, first reserve an allocation on the server and identify its node:
-
-```bash
-salloc --partition=students --time=1:30:00 --mem=200G \
-  --cpus-per-task=16 --gpus=a100:1
-srun hostname
-```
-
-Keep that allocation open. Open the reverse tunnel directly to the printed node
-from your computer:
-
-```bash
-ssh -J USER@LOGIN_HOST -N -o ExitOnForwardFailure=yes \
-  -R 15000:127.0.0.1:5050 USER@ALLOCATED_COMPUTE_NODE
-```
-
-Replace the uppercase placeholders with your actual login and allocated host.
-Run the manual `srun ... scripts/check_mlflow.py` check in that allocation.
-After it succeeds, run inference in the **same allocation**:
-
-```bash
-srun uv run --locked --group inference --group tracking python -m nlp_project \
-  --mode pilot --tracking --tracking-uri http://127.0.0.1:15000 \
-  --output-dir "runs/pilot-${SLURM_JOB_ID}"
-```
-
-Do not submit another unconstrained batch job and assume it will land on that
-same node. Exit the allocation when finished.
-If node access or forwarding is restricted, use the cluster's supported route
-or run inference with tracking disabled and [upload its saved results](recovery.md)
-later from a machine that can reach MLflow. Confirm the route with the cluster
-administrator rather than assuming a login-node loopback URI works elsewhere.
-
-## Submit an experiment
-
-After a successful in-job check, submit from the server repository root:
-
-```bash
-sbatch scripts/run_experiment.sh
-```
-
-Defaults: pilot mode, both models, `configs/models.toml`, prepared CSV files
-under `data/processed/`, images under `data/raw/images/`, and tracking through
-`http://127.0.0.1:15000`. Output is stored persistently in
-`runs/pilot-<job-id>/`; the run name includes the same job ID. Dependencies and
-pinned model weights may be downloaded when this experiment runs.
-
-Pass CLI overrides after the script name:
-
-```bash
-sbatch scripts/run_experiment.sh \
-  --questions-csv /persistent/data/original_questions.csv \
-  --variants-csv /persistent/data/question_variants.csv \
-  --image-dir /persistent/data/images \
-  --tracking-uri http://127.0.0.1:15000 --tracking-timeout 10 \
-  --output-dir /persistent/results/pilot-001
-```
-
-The output directory must be new. For smoke mode or one selected model:
-
-```bash
-EXPERIMENT_MODE=smoke sbatch scripts/run_experiment.sh --models internvl
-```
-
-After calibration and final dataset preparation:
-
-```bash
-EXPERIMENT_MODE=main sbatch scripts/run_experiment.sh
-```
-
-The mode is controlled by `EXPERIMENT_MODE` so default names and directories
-remain consistent. Main mode checks both model selection, structural dataset
-completeness, and a calibrated output limit. Confirm reviewer approvals manually
-during data preparation. Submit from the repository root; the scripts
-use Slurm's submission working directory and preserve the command's exit code.
-See [Slurm submission semantics](https://slurm.schedmd.com/sbatch.html).
-
-For an input/configuration dry-run without weights or a GPU allocation, use
-the [pipeline CLI](../pipeline/cli.md#dry-run) directly on either checkout.
-Do not submit an expensive GPU job only to validate input paths.
-
-## Interpret runs in the UI
-
-Open your computer's MLflow URL and select `map-vqa-robustness`. Find the parent
-run named `pilot-<job-id>` (or the selected run name). Expand its children, or
-use their parent-run tag to find them. There is one child per selected model.
-
-| UI field | Interpretation |
-| --- | --- |
-| Parameters | Model revisions, greedy decoding, precision, preprocessing, and input/prompt fingerprints |
-| Tags | Git provenance, Slurm job ID, execution mode, and local run ID |
-| Metrics | Per-model counts, timing, missing/error counts, and token-limit observations |
-| Parent artifacts | `metadata.json`, `results.jsonl`, and original `configuration.json` |
-| `FINISHED` | No missing answers, model errors, or cleanup errors |
-| `FAILED` | Missing answers, model/cleanup errors, or a fatal execution failure; inspect local status and error rows |
-| `KILLED` | Handled interruption, or a selected model that never started |
-
-Metrics and final artifacts are sent during finalization; a run can stay
-`RUNNING` throughout model inference. A successful model child stays finished
-even if the other fails. A token-limit hit is a calibration flag and does not
-alone mark the run failed. These metrics do not establish scientific accuracy;
-evaluation and scoring are separate stages.
-
-Inference and tracking statuses are independent. If your computer sleeps or
-the tunnel breaks, the server continues writing local results. Check
-`metadata.json` for `status`, `tracking.status`, and `tracking.errors`; a remote
-run might remain `RUNNING` even though local inference finished. Reconnect and
-upload the directory:
-
-```bash
-uv run --locked --group tracking python -m nlp_project \
-  --upload-results runs/pilot-12345 \
-  --tracking-uri http://127.0.0.1:15000
-```
-
-Replace `12345` with the actual job ID. Recovery reuses saved MLflow IDs and
-retains server files. See [recovery details](recovery.md). For job logs and
-Slurm status commands, see the [GPU server guide](../../setup/server-validation.md#logs-and-status).
+Closing the tunnel ends your connection but does not stop the server or jobs.
+If a run is incomplete because publication failed, ask the hosting person to
+[resume its saved workflow](recovery.md); reevaluation does not repair a missing
+base upload. The [second-account acceptance check](palladium-validation.md)
+records whether this path works with the actual cluster permissions.

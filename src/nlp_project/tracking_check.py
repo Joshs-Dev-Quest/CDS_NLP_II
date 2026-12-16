@@ -14,10 +14,20 @@ from nlp_project.tracking import (
     network_policy,
     resolve_tracking_config,
 )
+from nlp_project.workflow_cli import (
+    add_workflow_argument,
+    selected_config,
+    tracking_uri,
+    defaults,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_workflow_argument(parser)
+    parser.add_argument(
+        "--job", action="store_true", help="Use the job tracking endpoint"
+    )
     parser.add_argument("--tracking-uri", help="Overrides MLFLOW_TRACKING_URI")
     parser.add_argument("--experiment-name", default="map-vqa-connectivity")
     parser.add_argument("--tracking-timeout", type=int, default=5)
@@ -25,7 +35,12 @@ def main(argv: list[str] | None = None) -> int:
     try:
         config = resolve_tracking_config(
             enabled=True,
-            tracking_uri=args.tracking_uri,
+            tracking_uri=tracking_uri(
+                args.tracking_uri,
+                selected_config(args, project_default=args.job)
+                or (defaults() if args.job else None),
+                job=args.job,
+            ),
             experiment_name=args.experiment_name,
             timeout_seconds=args.tracking_timeout,
         )

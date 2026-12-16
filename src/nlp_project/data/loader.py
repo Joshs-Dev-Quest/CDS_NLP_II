@@ -2,6 +2,7 @@
 
 import csv
 from dataclasses import dataclass
+from io import StringIO
 from pathlib import Path
 from stat import S_ISREG
 
@@ -103,7 +104,9 @@ def group_variants_by_question(
     return groups
 
 
-def load_csv_records(path: str | Path) -> list[dict[str, str]]:
+def load_csv_records(
+    path: str | Path, *, content: bytes | None = None
+) -> list[dict[str, str]]:
     """Read UTF-8 CSV records as strings, preserving values and record order.
 
     Accept a BOM and skip blank lines. Raise ValueError for invalid CSV, missing
@@ -111,7 +114,12 @@ def load_csv_records(path: str | Path) -> list[dict[str, str]]:
     propagate normally. No schema conversion or field validation is performed.
     """
     source = Path(path)
-    with source.open(encoding="utf-8-sig", newline="") as stream:
+    stream = (
+        source.open(encoding="utf-8-sig", newline="")
+        if content is None
+        else StringIO(content.decode("utf-8-sig"), newline="")
+    )
+    with stream:
         reader = csv.DictReader(stream, strict=True)
         try:
             columns = reader.fieldnames
@@ -170,6 +178,7 @@ def load_dataset(
     questions_csv: str | Path,
     variants_csv: str | Path,
     image_dir: str | Path,
+    csv_contents: tuple[bytes, bytes] | None = None,
 ) -> LoadedDataset:
     """Load prepared CSV files, validate records and links, and check image files.
 
@@ -179,7 +188,10 @@ def load_dataset(
     allowed, but the image directory must exist even for an empty dataset.
     """
     questions = []
-    for number, record in enumerate(load_csv_records(questions_csv), start=1):
+    contents = csv_contents if csv_contents is not None else (None, None)
+    for number, record in enumerate(
+        load_csv_records(questions_csv, content=contents[0]), start=1
+    ):
         try:
             question = parse_original_question(record)
         except (TypeError, ValueError) as error:
@@ -187,7 +199,9 @@ def load_dataset(
         questions.append(question)
 
     variants = []
-    for number, record in enumerate(load_csv_records(variants_csv), start=1):
+    for number, record in enumerate(
+        load_csv_records(variants_csv, content=contents[1]), start=1
+    ):
         try:
             variant = parse_question_variant(record)
         except (TypeError, ValueError) as error:

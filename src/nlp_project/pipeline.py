@@ -1,16 +1,19 @@
 """Prepared-data loading and validated inference execution."""
 
 from pathlib import Path
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 from nlp_project.data.loader import LoadedDataset, load_dataset
 from nlp_project.tracking import TrackingConfig
+from nlp_project.run_inputs import CapturedInputs
+from nlp_project.workflow_config import WorkflowConfig
 
 
 def run_pipeline(
     questions_csv: str | Path,
     variants_csv: str | Path,
     image_dir: str | Path,
+    csv_contents: tuple[bytes, bytes] | None = None,
 ) -> LoadedDataset:
     """Load the dataset for subsequent pipeline stages."""
     # Load question text and reference answers; IDs, categories and annotations;
@@ -20,6 +23,7 @@ def run_pipeline(
         questions_csv=questions_csv,
         variants_csv=variants_csv,
         image_dir=image_dir,
+        csv_contents=csv_contents,
     )
     return dataset
 
@@ -35,6 +39,8 @@ def run_experiment(
     output_dir: str | Path | None = None,
     dry_run: bool = False,
     tracking: TrackingConfig | None = None,
+    workflow_config: WorkflowConfig | None = None,
+    postprocess: bool = False,
 ):
     """Validate and execute smoke, pilot, or main inference.
 
@@ -61,8 +67,11 @@ def run_experiment(
         raise ValueError("models must be unique selections of qwen and internvl")
     if mode == "main" and set(models) != {"qwen", "internvl"}:
         raise ValueError("main requires both models")
-    config = load_model_config(config_path)
-    dataset = run_pipeline(questions_csv, variants_csv, image_dir)
+    captured = CapturedInputs.read(questions_csv, variants_csv, config_path)
+    config = load_model_config(config_path, content=captured.models)
+    dataset = run_pipeline(
+        questions_csv, variants_csv, image_dir, (captured.questions, captured.variants)
+    )
     inputs = build_inference_inputs(dataset)
     if not inputs:
         raise ValueError("inference requires a non-empty dataset")
@@ -92,6 +101,13 @@ def run_experiment(
         "output_limit_provisional": config.generation.output_limit_provisional,
         "tracking": asdict(tracking),
     }
+    from nlp_project.workflow_config import EvaluationConfig
+
+    evaluation_settings = asdict(
+        workflow_config.evaluation if workflow_config else EvaluationConfig()
+    )
+    if postprocess:
+        plan["evaluation"] = evaluation_settings
     if dry_run:
         return plan
     from nlp_project.models.qwen import QwenAdapter
@@ -102,7 +118,7 @@ def run_experiment(
         adapter_classes[name](getattr(config, name), config.generation, config.runtime)
         for name in models
     )
-    return run_inference(
+    result = run_inference(
         inputs=inputs,
         adapters=adapters,
         output_dir=output_dir,
@@ -110,4 +126,23 @@ def run_experiment(
         runtime=config.runtime,
         execution_mode=mode,
         tracking=tracking,
+        captured_inputs=captured,
+        defer_tracking_finish=postprocess,
+        experiment_settings={
+            "questions_csv": str(Path(questions_csv).resolve()),
+            "variants_csv": str(Path(variants_csv).resolve()),
+            "models_config": str(Path(config_path).resolve()),
+            "image_dir": str(Path(image_dir).resolve()),
+            "output_dir": str(output_dir.resolve()),
+            "selected_models": list(models),
+            "workflow_config": str(workflow_config.source) if workflow_config else None,
+            "evaluation": evaluation_settings,
+            "automatic_workflow": postprocess,
+        },
     )
+    if postprocess:
+        from nlp_project.postprocess import complete_workflow
+
+        completed = complete_workflow(result.output_dir)
+        result = replace(result, workflow_status=completed["status"])
+    return result

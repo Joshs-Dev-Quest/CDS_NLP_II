@@ -6,6 +6,8 @@ import fcntl
 import json
 import os
 from pathlib import Path
+from nlp_project.run_inputs import validate_snapshot
+from nlp_project.workflow_state import load_workflow
 
 from nlp_project.tracking import (
     ExperimentTracker,
@@ -17,9 +19,17 @@ from nlp_project.tracking import (
 
 def _read_results(directory):
     metadata = json.loads((directory / "metadata.json").read_text(encoding="utf-8"))
+    validate_snapshot(directory, metadata)
     configuration = json.loads(
         (directory / "configuration.json").read_text(encoding="utf-8")
     )
+    if configuration.get("experiment", {}).get("automatic_workflow") is True:
+        try:
+            load_workflow(directory)
+        except (OSError, ValueError) as error:
+            raise ValueError(
+                "Managed workflow requires a valid workflow.json; restore the complete saved run directory before recovery"
+            ) from error
     if metadata.get("schema_version") != 2:
         raise ValueError("upload requires metadata schema version 2")
     if metadata.get("status") not in {

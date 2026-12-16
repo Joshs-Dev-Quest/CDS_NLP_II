@@ -10,7 +10,11 @@
 | STA-05 | Weitere Untergruppenanalysen MÜSSEN als explorativ ausgewiesen werden. | Untergruppenergebnisse werden ausdrücklich als explorativ gekennzeichnet. |
 
 
-# Offene Entscheidungen
-| Thema | Offene Festlegung |
-| --- | --- |
-| Statistik | Zufallsseeds und konkrete Bootstrap-/Permutationsimplementierung innerhalb der vorgegebenen Methodik. |
+# Implementierungsfestlegungen
+
+Die [Methodendokumentation](../components/evaluation/statistics.md) beschreibt
+`paired-map-invariance-v1`: fragegewichtete Differenz, gepaarter
+Perzentil-Cluster-Bootstrap, zweiseitiger Karten-Permutationstest mit
+Betragsvergleich und +1-Korrektur, Seeds 42/43 sowie Behandlung ungeeigneter Daten.
+Statistikberechnung, zentrale Konfiguration und Anbindung an automatische,
+lokale sowie Run-ID-Evaluation mit MLflow-Berichten sind implementiert.

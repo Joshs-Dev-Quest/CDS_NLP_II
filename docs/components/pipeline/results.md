@@ -48,6 +48,32 @@ Each run directory contains:
   each input completes. For a dataset with `n` inputs, a finished run with both models has `2n`
   rows, including failed or missing answers.
 
+Runs started through `run_experiment` or the main CLI also contain:
+
+- `inputs/original_questions.csv` and `inputs/question_variants.csv`: exact bytes
+  used to construct inference inputs, including evaluation reference answers.
+- `inputs/models.toml`: the exact model settings read at run start.
+- `inputs/manifest.json`: `schema_version=1`, SHA-256 and byte length for each
+  source file, and SHA-256 of the effective `configuration.json`.
+
+Sources are read once into memory; parsing and snapshots use the same bytes.
+The snapshot and its metadata reference exist before the first model loads.
+`configuration.json` has `schema_version=1` and includes effective model/prompt
+settings and tracking options. Pipeline runs add `experiment` with resolved
+source/image/output paths, selected model names, workflow-config source path,
+and the configured evaluation switch. Explicit CLI/environment choices are
+reflected in these resolved values; the personal workflow file is not copied
+as if it were the effective experiment configuration.
+
+`metadata.evaluation_inputs` records snapshot version 1 and the manifest's
+SHA-256. These additions retain metadata schema version 2, so existing run IDs
+and recovery remain compatible. Snapshots and effective configuration are
+validated before evaluation/upload, and are never rewritten during retries.
+They are uploaded under the parent run, retaining the `inputs/` artifact path.
+Old runs and low-level `run_inference` callers that provide no source snapshot
+remain evaluable with explicitly supplied original CSVs; missing/corrupt files
+of a declared snapshot cause an error rather than falling back to current data.
+
 Each result row contains model ID and revision, original/map/variant IDs,
 perturbation type, image path, question and rendered prompt, prompt version,
 status, unnormalized raw answer, generated token count, token-limit flag and
@@ -118,6 +144,11 @@ include every rendered per-input prompt. No model weights are uploaded.
 | `interrupted` | `KILLED` | Ctrl+C, `SystemExit`, or handled SIGTERM stopped processing |
 | `pending` on abort | `KILLED` | A selected model never started |
 
+This mapping describes inference-only runs and the managed workflow's model
+children. The managed workflow parent remains unfinalized until local evaluation
+and publication finish; evaluation failure also causes a `FAILED` parent even
+if every model child succeeded. See the workflow status section below.
+
 A failed model still allows the other model to run. The parent fails if any
 child fails; a successful child remains `FINISHED`. A token-limit hit is logged
 for calibration review and does not alone change the inference state.
@@ -182,7 +213,9 @@ Missing answers remain rows with their raw text. A load exception creates an
 error row for every affected input. Fatal interruption can leave fewer rows;
 an absent row is not a successful answer. Map type, answer type, reasoning,
 legend annotation and references remain in prepared data, joined by IDs for
-evaluation. Results do not yet contain normalized answers or research scores.
+evaluation. Raw results do not contain normalized answers or research scores.
+[Original Accuracy](../evaluation/original-accuracy.md) can be calculated
+afterwards into separate evaluation files and logged to MLflow.
 
 ## Metadata and configuration reference
 
@@ -202,11 +235,14 @@ evaluation. Results do not yet contain normalized answers or research scores.
 | `git_revision`, `git_dirty`, `slurm_job_id` | Execution provenance; null when unavailable |
 | `models` | Ordered model identities/revisions, preprocessing, statuses, per-model load/runtime/counters and optional `close_error` |
 | `tracking` | Enabled settings, independent tracking status, experiment/parent/child IDs and tracking errors; execution UUID is added when tracking starts |
+| `evaluation_inputs` | Optional snapshot version and SHA-256 of `inputs/manifest.json` |
 | `execution_error` | Present after a fatal exception or handled interruption |
 
 The input hash excludes image bytes and reference answers. The same content
 under a different absolute path can have another fingerprint. Keep the prepared
-dataset and unchanged images with the run records. `RunSummary.error_count`
+dataset and unchanged images with the run records. The separate source snapshots
+preserve reference answers and have their own byte-level checksums; image bytes
+are still not copied or hashed. `RunSummary.error_count`
 includes cleanup failures; metadata keeps row and cleanup errors separately.
 
 `configuration.json` snapshots selected model identity/revision/preprocessing,
@@ -226,6 +262,45 @@ After an acknowledged upload, `.mlflow-upload.json` stores a checksum receipt.
 Recovery also leaves `.upload.lock` for advisory locking. Keep these alongside
 the three primary files; their presence does not indicate active inference or
 an upload. See [recovery](../mlflow/recovery.md) for details.
+
+## Automatic batch workflow
+
+The Slurm wrapper requests `run_experiment(..., postprocess=True)`. It performs
+inference, closes model adapters, runs the existing `evaluate_metrics` locally,
+then uploads inference files, evaluation metrics/reports, and `workflow.json`.
+`[evaluation] enabled = true` is the default; `false` skips scoring. Direct
+inference CLI/library calls retain their inference-only behavior by default.
+
+`workflow.json` has schema version 1 and three independent stages:
+
+| Stage | Meaning |
+| --- | --- |
+| `inference.status` | Original metadata status, including `complete_with_errors` or `interrupted` |
+| `evaluation.status` | `pending`, `running`, `complete`, `error`, `interrupted`, or `disabled`; errors include type/message |
+| `upload.status` | `pending`, `running`, `complete`, `error`, `interrupted`, or `disabled`; acknowledges all requested publication |
+
+The overall status is `complete` only if inference is `complete` and all
+requested postprocessing stages succeeded. Otherwise it is `failed` or
+`interrupted`; ongoing work is `running`. Partial inference is still evaluated,
+with failures counted by the existing scoring rules, and published for diagnosis,
+but cannot become a successful workflow. Evaluation errors retain raw outputs
+and are published as a failed workflow when the server is reachable.
+If MLflow is unavailable, local evaluation still runs and its files remain.
+
+The parent carries `workflow_status`, `inference_status`, `evaluation_status`,
+and `upload_status` tags. A `FINISHED` parent is set after reports and status
+publication, while model children reflect inference alone. If a connection is
+lost, remote status can be stale; local `workflow.json` records the last
+acknowledged outcome. SIGKILL/node loss can leave pending/running entries.
+
+`metadata.status` always describes inference. `metadata.tracking.status` and
+`.mlflow-upload.json` acknowledge only inference artifacts, not the complete
+workflow. `workflow.json` is published separately so retries can update status
+without changing immutable source/configuration bytes or their checksums.
+`make resume-workflow RUN_DIR=...` re-evaluates saved outputs on CPU and retries
+publication using the same run IDs. The saved evaluation switch applies;
+current config values do not rewrite how the original run was configured.
+An interrupted/failed inference remains interrupted/failed after recovery.
 
 Pilot reports (`report.json`, `report.md`, `long-answer-review.csv`) are separate
 outputs and are not automatically included in the runner's three-file upload.

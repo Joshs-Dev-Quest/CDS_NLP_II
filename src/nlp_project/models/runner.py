@@ -16,6 +16,8 @@ from time import perf_counter
 from nlp_project.models.config import GenerationConfig, RuntimeConfig
 from nlp_project.models.contracts import InferenceInput, ModelAdapter
 from nlp_project.models.prompts import PROMPT_INSTRUCTION, PROMPT_VERSION, build_prompt
+from nlp_project.run_inputs import CapturedInputs
+from nlp_project.workflow_state import initialize_workflow, load_workflow, save_workflow
 from nlp_project.tracking import (
     TrackingConfig,
     create_tracking_client,
@@ -33,6 +35,7 @@ class RunSummary:
     status: str
     result_count: int
     error_count: int
+    workflow_status: str | None = None
 
 
 def _json_line(value: object) -> str:
@@ -194,6 +197,9 @@ def run_inference(
     runtime: RuntimeConfig,
     execution_mode: str = "unspecified",
     tracking: TrackingConfig | None = None,
+    captured_inputs: CapturedInputs | None = None,
+    experiment_settings: dict | None = None,
+    defer_tracking_finish: bool = False,
 ) -> RunSummary:
     """Run Qwen and InternVL on the same inputs and create a new run directory.
 
@@ -299,6 +305,7 @@ def run_inference(
 
     save()
     configuration = {
+        "schema_version": 1,
         "generation": metadata["generation"],
         "runtime": metadata["runtime"],
         "models": [
@@ -318,7 +325,20 @@ def run_inference(
         "prompt_instruction": PROMPT_INSTRUCTION,
         "tracking": asdict(tracking),
     }
+    if experiment_settings is not None:
+        configuration["experiment"] = experiment_settings
     _write_metadata(destination / "configuration.json", configuration)
+    if captured_inputs is not None:
+        metadata["evaluation_inputs"] = captured_inputs.save(destination)
+        save()
+    if defer_tracking_finish:
+        initialize_workflow(
+            destination,
+            evaluation_enabled=(experiment_settings or {})
+            .get("evaluation", {})
+            .get("enabled", True),
+            upload_enabled=tracking.enabled,
+        )
     tracker = ExperimentTracker(client, metadata, save) if client is not None else None
     started = perf_counter()
     try:
@@ -350,7 +370,13 @@ def run_inference(
         metadata["runtime_seconds"] = perf_counter() - started
         metadata["finished_at"] = datetime.now(UTC).isoformat()
         save()
-        if tracker is not None:
+        if defer_tracking_finish:
+            state = load_workflow(destination)
+            state["inference"] = {"status": metadata["status"]}
+            if metadata["status"] in {"failed", "interrupted"}:
+                state["status"] = metadata["status"]
+            save_workflow(destination, state)
+        elif tracker is not None:
             tracker.finish(destination)
     return RunSummary(
         output_dir=destination,
