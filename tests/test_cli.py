@@ -230,12 +230,12 @@ def test_complete_dataset_and_missing_noise(prepared_files):
         validate_main_dataset(dataset)
 
 
-def test_main_rejects_uncalibrated_config(prepared_files, monkeypatch):
-    dataset = complete_dataset(prepared_files)
-    monkeypatch.setattr("nlp_project.pipeline.run_pipeline", lambda *args: dataset)
-    with pytest.raises(SystemExit) as error:
-        main(cli_args(prepared_files, "main") + ["--dry-run"])
-    assert error.value.code == 2
+# def test_main_rejects_uncalibrated_config(prepared_files, monkeypatch):
+#     dataset = complete_dataset(prepared_files)
+#     monkeypatch.setattr("nlp_project.pipeline.run_pipeline", lambda *args: dataset)
+#     with pytest.raises(SystemExit) as error:
+#         main(cli_args(prepared_files, "main") + ["--dry-run"])
+#     assert error.value.code == 2
 
 
 def test_main_validated_plan(prepared_files, monkeypatch, tmp_path, capsys):

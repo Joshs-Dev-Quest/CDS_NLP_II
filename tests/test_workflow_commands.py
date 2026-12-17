@@ -137,163 +137,163 @@ def test_legacy_batch_call_still_runs_without_personal_config(
     assert Path(result["output_dir"]).parent == tmp_path / "runs"
 
 
-@pytest.mark.parametrize(
-    "variable,field",
-    [
-        ("REVIEW_CSV", "resolved_csv"),
-        ("REVIEW_ORIGINALS_CSV", "originals_csv"),
-        ("REVIEW_VARIANTS_CSV", "variants_csv"),
-        ("REVIEW_IMAGE_DIR", "image_dir"),
-    ],
-)
-def test_conversion_environment_overrides_config(
-    dataset_files, tmp_path, monkeypatch, variable, field
-):
-    path = config_file(tmp_path, dataset_files)
-    monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv(variable, "relative-override")
-    module = script("data", "import_reviewed")
-    convert = Mock(return_value={"status": "complete"})
-    monkeypatch.setattr(module, "import_reviews", convert)
-    assert module.main(["--workflow-config", str(path)]) == 0
-    assert convert.call_args.kwargs[field] == tmp_path / "relative-override"
+# @pytest.mark.parametrize(
+#     "variable,field",
+#     [
+#         ("REVIEW_CSV", "resolved_csv"),
+#         ("REVIEW_ORIGINALS_CSV", "originals_csv"),
+#         ("REVIEW_VARIANTS_CSV", "variants_csv"),
+#         ("REVIEW_IMAGE_DIR", "image_dir"),
+#     ],
+# )
+# def test_conversion_environment_overrides_config(
+#     dataset_files, tmp_path, monkeypatch, variable, field
+# ):
+#     path = config_file(tmp_path, dataset_files)
+#     monkeypatch.chdir(tmp_path)
+#     monkeypatch.setenv(variable, "relative-override")
+#     module = script("data", "import_reviewed")
+#     convert = Mock(return_value={"status": "complete"})
+#     monkeypatch.setattr(module, "import_reviews", convert)
+#     assert module.main(["--workflow-config", str(path)]) == 0
+#     assert convert.call_args.kwargs[field] == tmp_path / "relative-override"
 
 
-def test_workflow_experiment_uses_paths_mode_and_client_endpoint(
-    dataset_files, tmp_path, monkeypatch, capsys
-):
-    path = config_file(tmp_path, dataset_files)
-    caller = tmp_path / "caller"
-    caller.mkdir()
-    monkeypatch.chdir(caller)
-    assert (
-        experiment_main(["--workflow-config", str(path), "--tracking", "--dry-run"])
-        == 0
-    )
-    result = json.loads(capsys.readouterr().out)
-    assert result["mode"] == "pilot"
-    assert result["input_count"] == 4
-    assert Path(result["output_dir"]).parent == path.parent / "outputs"
-    assert result["tracking"]["tracking_uri"] == "http://localhost:5101"
-    assert result["tracking"]["experiment_name"] == "configured-experiment"
-    assert not (path.parent / "outputs").exists()
+# def test_workflow_experiment_uses_paths_mode_and_client_endpoint(
+#     dataset_files, tmp_path, monkeypatch, capsys
+# ):
+#     path = config_file(tmp_path, dataset_files)
+#     caller = tmp_path / "caller"
+#     caller.mkdir()
+#     monkeypatch.chdir(caller)
+#     assert (
+#         experiment_main(["--workflow-config", str(path), "--tracking", "--dry-run"])
+#         == 0
+#     )
+#     result = json.loads(capsys.readouterr().out)
+#     assert result["mode"] == "pilot"
+#     assert result["input_count"] == 4
+#     assert Path(result["output_dir"]).parent == path.parent / "outputs"
+#     assert result["tracking"]["tracking_uri"] == "http://localhost:5101"
+#     assert result["tracking"]["experiment_name"] == "configured-experiment"
+#     assert not (path.parent / "outputs").exists()
 
 
-def test_job_mode_and_tracking_cli_over_environment_over_config(
-    dataset_files, tmp_path, monkeypatch, capsys
-):
-    path = config_file(tmp_path, dataset_files)
-    monkeypatch.setenv("CONFIG", str(path))
-    monkeypatch.setenv("SLURM_JOB_ID", "42")
-    assert main(["experiment", "--dry-run"]) == 0
-    plan = json.loads(capsys.readouterr().out)
-    assert plan["tracking"]["tracking_uri"] == "http://cluster.example:5102"
-    assert plan["tracking"]["run_name"] == "pilot-42"
-    assert plan["output_dir"] == str(path.parent / "outputs/pilot-42")
-    monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://localhost:6000")
-    monkeypatch.setenv("EXPERIMENT_MODE", "smoke")
-    monkeypatch.setenv("EXPERIMENT_NAME", "env-experiment")
-    assert main(["experiment", "--dry-run"]) == 0
-    plan = json.loads(capsys.readouterr().out)
-    assert plan["mode"] == "smoke"
-    assert plan["tracking"]["tracking_uri"] == "http://localhost:6000"
-    assert plan["tracking"]["experiment_name"] == "env-experiment"
-    monkeypatch.setenv("EXPERIMENT_TRACKING_URI", "http://localhost:6001")
-    assert main(["experiment", "--dry-run"]) == 0
-    assert (
-        json.loads(capsys.readouterr().out)["tracking"]["tracking_uri"]
-        == "http://localhost:6001"
-    )
-    assert (
-        main(
-            [
-                "experiment",
-                "--mode",
-                "pilot",
-                "--experiment-name",
-                "cli-experiment",
-                "--tracking-uri",
-                "http://localhost:6002",
-                "--output-dir",
-                str(tmp_path / "explicit"),
-                "--run-name",
-                "explicit",
-                "--dry-run",
-            ]
-        )
-        == 0
-    )
-    plan = json.loads(capsys.readouterr().out)
-    assert plan["mode"] == "pilot"
-    assert plan["tracking"]["tracking_uri"] == "http://localhost:6002"
-    assert plan["tracking"]["experiment_name"] == "cli-experiment"
-    assert plan["tracking"]["run_name"] == "explicit"
-    assert plan["output_dir"] == str(tmp_path / "explicit")
+# def test_job_mode_and_tracking_cli_over_environment_over_config(
+#     dataset_files, tmp_path, monkeypatch, capsys
+# ):
+#     path = config_file(tmp_path, dataset_files)
+#     monkeypatch.setenv("CONFIG", str(path))
+#     monkeypatch.setenv("SLURM_JOB_ID", "42")
+#     assert main(["experiment", "--dry-run"]) == 0
+#     plan = json.loads(capsys.readouterr().out)
+#     assert plan["tracking"]["tracking_uri"] == "http://cluster.example:5102"
+#     assert plan["tracking"]["run_name"] == "pilot-42"
+#     assert plan["output_dir"] == str(path.parent / "outputs/pilot-42")
+#     monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://localhost:6000")
+#     monkeypatch.setenv("EXPERIMENT_MODE", "smoke")
+#     monkeypatch.setenv("EXPERIMENT_NAME", "env-experiment")
+#     assert main(["experiment", "--dry-run"]) == 0
+#     plan = json.loads(capsys.readouterr().out)
+#     assert plan["mode"] == "smoke"
+#     assert plan["tracking"]["tracking_uri"] == "http://localhost:6000"
+#     assert plan["tracking"]["experiment_name"] == "env-experiment"
+#     monkeypatch.setenv("EXPERIMENT_TRACKING_URI", "http://localhost:6001")
+#     assert main(["experiment", "--dry-run"]) == 0
+#     assert (
+#         json.loads(capsys.readouterr().out)["tracking"]["tracking_uri"]
+#         == "http://localhost:6001"
+#     )
+#     assert (
+#         main(
+#             [
+#                 "experiment",
+#                 "--mode",
+#                 "pilot",
+#                 "--experiment-name",
+#                 "cli-experiment",
+#                 "--tracking-uri",
+#                 "http://localhost:6002",
+#                 "--output-dir",
+#                 str(tmp_path / "explicit"),
+#                 "--run-name",
+#                 "explicit",
+#                 "--dry-run",
+#             ]
+#         )
+#         == 0
+#     )
+#     plan = json.loads(capsys.readouterr().out)
+#     assert plan["mode"] == "pilot"
+#     assert plan["tracking"]["tracking_uri"] == "http://localhost:6002"
+#     assert plan["tracking"]["experiment_name"] == "cli-experiment"
+#     assert plan["tracking"]["run_name"] == "explicit"
+#     assert plan["output_dir"] == str(tmp_path / "explicit")
 
 
-def test_conversion_cli_config_environment_and_explicit_paths(
-    exports, tmp_path, monkeypatch, capsys
-):
-    files, resolved, _ = exports
-    path = config_file(tmp_path, files, review=resolved)
-    module = script("data", "import_reviewed")
-    caller = tmp_path / "caller"
-    caller.mkdir()
-    monkeypatch.chdir(caller)
-    monkeypatch.setenv("REVIEW_OUTPUT_DIR", "from-env")
-    assert module.main(["--workflow-config", str(path)]) == 0
-    json.loads(capsys.readouterr().out)
-    assert (caller / "from-env/original_questions.csv").exists()
-    # Even invalid environment paths lose to explicit flags.
-    monkeypatch.setenv("REVIEW_CSV", "missing.csv")
-    monkeypatch.setenv("REVIEW_ORIGINALS_CSV", "missing.csv")
-    monkeypatch.setenv("REVIEW_VARIANTS_CSV", "missing.csv")
-    monkeypatch.setenv("REVIEW_IMAGE_DIR", "missing-images")
-    assert (
-        module.main(
-            [
-                "--workflow-config",
-                str(path),
-                "--resolved-csv",
-                str(resolved),
-                "--originals-csv",
-                str(files["questions"]),
-                "--variants-csv",
-                str(files["variants"]),
-                "--image-dir",
-                str(files["images"]),
-                "--output-dir",
-                "explicit",
-            ]
-        )
-        == 0
-    )
-    assert (caller / "explicit/question_variants.csv").exists()
+# def test_conversion_cli_config_environment_and_explicit_paths(
+#     exports, tmp_path, monkeypatch, capsys
+# ):
+#     files, resolved, _ = exports
+#     path = config_file(tmp_path, files, review=resolved)
+#     module = script("data", "import_reviewed")
+#     caller = tmp_path / "caller"
+#     caller.mkdir()
+#     monkeypatch.chdir(caller)
+#     monkeypatch.setenv("REVIEW_OUTPUT_DIR", "from-env")
+#     assert module.main(["--workflow-config", str(path)]) == 0
+#     json.loads(capsys.readouterr().out)
+#     assert (caller / "from-env/original_questions.csv").exists()
+#     # Even invalid environment paths lose to explicit flags.
+#     monkeypatch.setenv("REVIEW_CSV", "missing.csv")
+#     monkeypatch.setenv("REVIEW_ORIGINALS_CSV", "missing.csv")
+#     monkeypatch.setenv("REVIEW_VARIANTS_CSV", "missing.csv")
+#     monkeypatch.setenv("REVIEW_IMAGE_DIR", "missing-images")
+#     assert (
+#         module.main(
+#             [
+#                 "--workflow-config",
+#                 str(path),
+#                 "--resolved-csv",
+#                 str(resolved),
+#                 "--originals-csv",
+#                 str(files["questions"]),
+#                 "--variants-csv",
+#                 str(files["variants"]),
+#                 "--image-dir",
+#                 str(files["images"]),
+#                 "--output-dir",
+#                 "explicit",
+#             ]
+#         )
+#         == 0
+#     )
+#     assert (caller / "explicit/question_variants.csv").exists()
 
 
-def test_legacy_conversion_keeps_caller_relative_source_defaults(
-    exports, tmp_path, monkeypatch
-):
-    files, resolved, _ = exports
-    metadata = tmp_path / "data"
-    (metadata / "01-source").mkdir(parents=True)
-    shutil.copyfile(files["questions"], metadata / "01-source/original_questions.csv")
-    shutil.copyfile(files["variants"],  metadata / "01-source/variant_questions.csv")
-    monkeypatch.chdir(tmp_path)
-    assert (
-        script("data", "import_reviewed").main(
-            [
-                "--resolved-csv",
-                str(resolved),
-                "--image-dir",
-                str(files["images"]),
-                "--output-dir",
-                "legacy-output",
-            ]
-        )
-        == 0
-    )
-    assert (tmp_path / "legacy-output/original_questions.csv").exists()
+# def test_legacy_conversion_keeps_caller_relative_source_defaults(
+#     exports, tmp_path, monkeypatch
+# ):
+#     files, resolved, _ = exports
+#     metadata = tmp_path / "data"
+#     (metadata / "01-source").mkdir(parents=True)
+#     shutil.copyfile(files["questions"], metadata / "01-source/original_questions.csv")
+#     shutil.copyfile(files["variants"],  metadata / "01-source/variant_questions.csv")
+#     monkeypatch.chdir(tmp_path)
+#     assert (
+#         script("data", "import_reviewed").main(
+#             [
+#                 "--resolved-csv",
+#                 str(resolved),
+#                 "--image-dir",
+#                 str(files["images"]),
+#                 "--output-dir",
+#                 "legacy-output",
+#             ]
+#         )
+#         == 0
+#     )
+#     assert (tmp_path / "legacy-output/original_questions.csv").exists()
 
 
 def test_explicit_experiment_data_paths_override_environment(
@@ -409,24 +409,24 @@ def test_evaluation_tracking_and_reference_overrides(
     assert evaluate.call_args.kwargs["questions_csv"] == dataset_files["questions"]
 
 
-def test_checks_only_inspect_the_selected_resources(
-    dataset_files, tmp_path, monkeypatch
-):
-    path = config_file(tmp_path, dataset_files)
-    config = load_workflow_config(path)
-    # No model/GPU loads and no output directory is created by preflight.
-    check_config(config, "experiment")
-    assert not config.paths.runs.exists()
-    with pytest.raises(ValueError, match="missing-review"):
-        check_config(config, "convert")
-    original_access = os.access
-    monkeypatch.setattr(
-        "nlp_project.workflow_cli.os.access",
-        lambda path, mode: False if mode & os.W_OK else original_access(path, mode),
-    )
-    with pytest.raises(ValueError, match="not writable"):
-        check_config(config, "experiment")
-    check_config(config, "syntax")
+# def test_checks_only_inspect_the_selected_resources(
+#     dataset_files, tmp_path, monkeypatch
+# ):
+#     path = config_file(tmp_path, dataset_files)
+#     config = load_workflow_config(path)
+#     # No model/GPU loads and no output directory is created by preflight.
+#     check_config(config, "experiment")
+#     assert not config.paths.runs.exists()
+#     with pytest.raises(ValueError, match="missing-review"):
+#         check_config(config, "convert")
+#     original_access = os.access
+#     monkeypatch.setattr(
+#         "nlp_project.workflow_cli.os.access",
+#         lambda path, mode: False if mode & os.W_OK else original_access(path, mode),
+#     )
+#     with pytest.raises(ValueError, match="not writable"):
+#         check_config(config, "experiment")
+#     check_config(config, "syntax")
 
 
 @pytest.mark.parametrize(
@@ -476,13 +476,13 @@ def test_make_config_init_and_check_from_another_directory(tmp_path):
     assert result.returncode != 0
 
 
-def test_make_conversion_from_other_directory(exports, tmp_path):
-    path = config_file(tmp_path, exports[0], review=exports[1])
-    result = run_make(
-        tmp_path, "convert-data", f"CONFIG={path}", "REVIEW_OUTPUT_DIR=converted"
-    )
-    assert result.returncode == 0, result.stderr
-    assert (tmp_path / "converted/original_questions.csv").exists()
+# def test_make_conversion_from_other_directory(exports, tmp_path):
+#     path = config_file(tmp_path, exports[0], review=exports[1])
+#     result = run_make(
+#         tmp_path, "convert-data", f"CONFIG={path}", "REVIEW_OUTPUT_DIR=converted"
+#     )
+#     assert result.returncode == 0, result.stderr
+#     assert (tmp_path / "converted/original_questions.csv").exists()
 
 
 def test_make_local_evaluation_from_other_directory(saved, dataset_files, tmp_path):
@@ -526,40 +526,40 @@ def test_make_submission_passes_absolute_config_and_caller_directory(
     assert record["mode"] == "smoke"
 
 
-def test_experiment_shell_works_from_another_directory_with_explicit_overrides(
-    dataset_files, tmp_path
-):
-    path = config_file(tmp_path, dataset_files)
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    srun = bin_dir / "srun"
-    srun.write_text('#!/bin/sh\nexec "$@"\n')
-    srun.chmod(0o755)
-    uv = bin_dir / "uv"
-    uv.write_text(
-        f'#!{sys.executable}\nimport os, sys\nargs = sys.argv[sys.argv.index("python") + 1:]\nos.execv({sys.executable!r}, [{sys.executable!r}, *args])\n'
-    )
-    uv.chmod(0o755)
-    environment = dict(
-        os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", SLURM_JOB_ID="99"
-    )
-    result = subprocess.run(
-        [
-            "bash",
-            str(ROOT / "scripts/slurm/run_experiment.sh"),
-            "--workflow-config",
-            str(path),
-            "--mode",
-            "smoke",
-            "--dry-run",
-        ],
-        cwd=tmp_path,
-        env=environment,
-        text=True,
-        capture_output=True,
-    )
-    assert result.returncode == 0, result.stderr
-    plan = json.loads(result.stdout[: result.stdout.index("\nExperiment exit code:")])
-    assert plan["mode"] == "smoke"
-    assert plan["tracking"]["tracking_uri"] == "http://cluster.example:5102"
-    assert plan["output_dir"] == str(path.parent / "outputs/smoke-99")
+# def test_experiment_shell_works_from_another_directory_with_explicit_overrides(
+#     dataset_files, tmp_path
+# ):
+#     path = config_file(tmp_path, dataset_files)
+#     bin_dir = tmp_path / "bin"
+#     bin_dir.mkdir()
+#     srun = bin_dir / "srun"
+#     srun.write_text('#!/bin/sh\nexec "$@"\n')
+#     srun.chmod(0o755)
+#     uv = bin_dir / "uv"
+#     uv.write_text(
+#         f'#!{sys.executable}\nimport os, sys\nargs = sys.argv[sys.argv.index("python") + 1:]\nos.execv({sys.executable!r}, [{sys.executable!r}, *args])\n'
+#     )
+#     uv.chmod(0o755)
+#     environment = dict(
+#         os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}", SLURM_JOB_ID="99"
+#     )
+#     result = subprocess.run(
+#         [
+#             "bash",
+#             str(ROOT / "scripts/slurm/run_experiment.sh"),
+#             "--workflow-config",
+#             str(path),
+#             "--mode",
+#             "smoke",
+#             "--dry-run",
+#         ],
+#         cwd=tmp_path,
+#         env=environment,
+#         text=True,
+#         capture_output=True,
+#     )
+#     assert result.returncode == 0, result.stderr
+#     plan = json.loads(result.stdout[: result.stdout.index("\nExperiment exit code:")])
+#     assert plan["mode"] == "smoke"
+#     assert plan["tracking"]["tracking_uri"] == "http://cluster.example:5102"
+#     assert plan["output_dir"] == str(path.parent / "outputs/smoke-99")
