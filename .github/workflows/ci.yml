@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.10.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Lint Python code
+        run: make lint
+
+      - name: Check formatting
+        run: uv run --locked ruff format --check .
+
+      # The runner creates its own credentials, containers and volumes.
+      # Includes standard tests and legacy Docker integration; port and persistence checks
+      # are available separately via make test-infrastructure.
+      - name: Run tests including legacy Docker integration
+        run: make test-integration
+
+      - name: Test shared MLflow workflow with fake models
+        run: make test-mlflow-integration
+
+      - name: Build documentation
+        run: uv run --locked zensical build

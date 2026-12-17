@@ -1,0 +1,51 @@
+# Copy to configs/workflow.toml and adapt to your installation. configs/workflow.toml is Git-ignored.
+# All sections/keys are optional. These paths keep storage at the checkout root.
+# Relative paths are relative to this file; ~ expands to your home directory.
+# Environment variables and ${...} substitutions are not expanded.
+# Loading this file does not create directories or require Scratch access.
+
+[paths]
+scratch = "/scratch/NLP-MapVerse/mlflow-data"
+# Omit review_csv to derive it from scratch as transfer/resolved_questions.csv.
+review_csv = "../data/02-review/resolved_questions.csv"
+originals_csv = "../data/03-prepared/original_questions.csv"
+variants_csv = "../data/03-prepared/variant_questions.csv"
+# Omit images/runs to derive them from scratch as data/imgs and runs.
+images = "/scratch/NLP-MapVerse/mapverse/data/imgs"
+runs = "/scratch/NLP-MapVerse/mlflow-data/runs"
+prepared_data = "../data/03-prepared"
+evaluation_cache = "../.cache/evaluation"
+
+[mlflow]
+experiment = "map-vqa"
+# Omit artifacts to derive it from scratch as mlflow/artifacts.
+# artifacts = "/scratch/NLP-MapVerse/mlflow/artifacts"
+# Keep the database on storage suitable for SQLite, separately from artifacts.
+database = "../.mlflow/mlflow.db"
+log_file = "../.mlflow/server.log" # Append server output here and show it in the terminal.
+host = "127.0.0.1"
+port = 5000
+# Both URLs default to http://<host>:<port> when omitted.
+# On a laptop using an SSH tunnel, set tracking_uri to the tunnel's local port:
+# tracking_uri = "http://127.0.0.1:5050"
+# For jobs on another node, set a cluster-reachable endpoint instead of localhost:
+# job_tracking_uri = "http://mlflow-server:5000"
+
+[experiment]
+mode = "pilot" # smoke, pilot, or main
+models_config = "models.toml"
+
+[evaluation]
+enabled = true
+
+[evaluation.statistics]
+enabled = true # Hypothesis tests within evaluation; unavailable data get explicit reasons.
+seed = 42 # Bootstrap seed; permutation uses seed + 1. Both use 10,000 resamples.
+
+[ssh]
+server = "palladium.fhgr.ch"
+# Omit user to use the SSH client's default username/configuration.
+# user = "your-username"
+local_port = 5050
+# Target as reached FROM the SSH server; the remote port is mlflow.port.
+remote_host = "127.0.0.1"
