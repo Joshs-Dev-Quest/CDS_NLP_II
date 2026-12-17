@@ -31,7 +31,6 @@ inference = [
     "einops==0.8.1",
     "pillow>=11.1",
     "uv-build>=0.13.8",
-    "flash-attn>=2.8.3.post2",
 ]
 dev = [
     {include-group = "docs"},
