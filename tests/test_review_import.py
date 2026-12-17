@@ -1,9 +1,6 @@
 """Review export conversion never loads models or decodes images."""
 
 import json
-from pathlib import Path
-import subprocess
-import sys
 
 import pytest
 

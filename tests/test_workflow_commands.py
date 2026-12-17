@@ -16,8 +16,6 @@ from test_original_accuracy import saved as saved
 from test_review_import import exports as exports
 from nlp_project.__main__ import main as experiment_main
 from nlp_project.workflow_commands import main
-from nlp_project.workflow_cli import check_config
-from nlp_project.workflow_config import load_workflow_config
 
 
 ROOT = Path(__file__).resolve().parents[1]

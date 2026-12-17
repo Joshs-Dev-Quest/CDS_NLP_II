@@ -3,7 +3,7 @@
 from collections import Counter
 
 from nlp_project.data.loader import LoadedDataset
-from nlp_project.data.schema import MapType, NoiseOperation, PerturbationType
+from nlp_project.data.schema import NoiseOperation, PerturbationType
 
 
 def validate_main_dataset(dataset: LoadedDataset) -> None:

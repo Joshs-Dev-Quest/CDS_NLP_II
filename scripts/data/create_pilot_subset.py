@@ -26,7 +26,9 @@ args = parser.parse_args()
 exclude = set()
 if args.incomplete_file and args.incomplete_file.exists():
     exclude = {
-        l.strip() for l in args.incomplete_file.read_text().splitlines() if l.strip()
+        line.strip()
+        for line in args.incomplete_file.read_text().splitlines()
+        if line.strip()
     }
     print(f"Excluding {len(exclude)}: {sorted(exclude)}")
 

@@ -1,7 +1,5 @@
 """Tests for inverse equivariance: classification, normalization, unsupported types."""
 
-import pytest
-
 from nlp_project.evaluation.formats import (
     DIRECTION_WORDS,
     classify_inverse_pair,

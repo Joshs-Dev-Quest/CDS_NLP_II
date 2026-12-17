@@ -1,6 +1,5 @@
 """Configuration checks run without inference dependencies, network, or GPU."""
 
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
