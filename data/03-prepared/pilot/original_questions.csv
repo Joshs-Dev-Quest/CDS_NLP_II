@@ -1,0 +1,19 @@
+question_id,map_id,image_path,map_type,question,reference_answer,answer_type,reasoning_classes,requires_legend,invertable
+1123,116.jpg,116.jpg,Marker,"If you start at Times Square and move directly east, which attraction do you encounter first?",Rockefeller Center,Reasoning,Spatial;Comparative,false,0
+1196,124.jpg,124.jpg,Choropleth,Which country in the Middle East has the highest number of cases?,Iran,Single Entity,Spatial;Comparative,true,0
+1317,137.png,137.png,Network,"Based on the map, what is the easternmost school?",Afton Elementary school,Single Entity,Spatial;Comparative,false,0
+1351,141.png,141.png,Network,What neighborhood is directly south of DUMBO?,Brooklyn Heights,Single Entity,Spatial,false,North/South
+1543,160.jpg,160.jpg,Network,What port is directly east of Karlshamn on the route?,Klaipeda,Single Entity,Spatial,false,West/East
+2611,269.png,269.png,Choropleth,Does the southeastern U.S. show a high Indigenous population?,No,Boolean,Spatial;Comparative,true,0
+2659,274.png,274.png,Marker,What district is directly south of TRIPOLI?,AL JIFARAH,Single Entity,Spatial,true,North/South
+2668,274.png,274.png,Marker,What district lies west of BENGHAZI?,AJDABIYA,Single Entity,Spatial,true,West/East
+3961,406.jpg,406.jpg,Network,Name the station south of Foundry Branch GU on the gold line.,Washington Harbor,Single Entity,Spatial,true,North/South
+6023,408.jpg,408.jpg,Choropleth,Which state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,Single Entity,Spatial,true,0
+6283,423.png,423.png,Choropleth,Which North African country falls under the “51–100” IMR category?,Sudan,Single Entity,Spatial;Comparative,true,0
+4356,446.jpg,446.jpg,Choropleth,Which landmass is directly north of Europe?,Greenland,Single Entity,Spatial,false,North/South
+6678,461.jpg,461.jpg,Marker,Which place is immediately west of Elaye?,Mith Mumbari,Single Entity,Spatial,false,West/East
+4838,492.png,492.png,Network,Which direction is Hollinshead Park from Juniper Elementary?,North,Single Entity,Spatial,true,North/South
+8064,641.jpg,641.jpg,Network,What landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,Single Entity,Spatial,false,West/East
+730,76.png,76.png,Choropleth,Does South America have more countries with a high number of airports (above 200) than Europe?,No,Boolean,Spatial;Comparative,true,0
+9354,776.jpg,776.jpg,Marker,"In the northeast region, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,Single Entity,Spatial;Comparative,true,0
+10243,948.jpg,948.jpg,Marker,Is the Hollywood sign depicted on the map west of Los Angeles?,No,Boolean,Spatial,true,0

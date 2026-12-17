@@ -16,7 +16,7 @@
 # One GPU is used by the adapter (cuda:0 within the Slurm allocation).
 
 # First execution may install dependencies and download the pinned model weights.
-smoke_image="${1:-${HOME}/../../scratch/NLP-MapVerse/data/imgs/233.png}"
+smoke_image="${1:-/scratch/NLP-MapVerse/mlflow-data/data/imgs/233.png}"
 smoke_question="${2:-Which location is north of the station?}"
 
 srun uv run --locked --group inference python scripts/smoke_internvl.py \

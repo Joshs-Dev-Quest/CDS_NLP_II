@@ -166,7 +166,7 @@ def test_run_id_cli_uses_configured_local_cache_and_exclusive_source(
     config.write_text(
         '[paths]\nscratch = "unavailable-scratch"\nevaluation_cache = "local-cache"\n[mlflow]\ntracking_uri = "http://localhost:5050"\n'
     )
-    module = script("evaluate_metrics")
+    module = script("evaluation", "evaluate_metrics")
     evaluate = Mock(return_value={"tracking": {"status": "complete"}})
     monkeypatch.setattr(module, "evaluate_run", evaluate)
     monkeypatch.delenv("EXPERIMENT_TRACKING_URI", raising=False)
@@ -214,7 +214,7 @@ def test_run_id_statistics_overrides_and_inapplicable_report(remote_run, tmp_pat
 def test_statistics_cli_flags_override_central_settings(tmp_path, monkeypatch):
     config = tmp_path / "config.toml"
     config.write_text("[evaluation.statistics]\nenabled = false\nseed = 73\n")
-    module = script("evaluate_metrics")
+    module = script("evaluation", "evaluate_metrics")
     evaluate = Mock(return_value={"tracking": {"status": "complete"}})
     monkeypatch.setattr(module, "evaluate_run", evaluate)
     args = ["--workflow-config", str(config), "--run-id", "parent"]

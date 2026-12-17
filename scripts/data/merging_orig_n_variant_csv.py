@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pandas as pd
 
-DEFAULT_QUESTIONS = "data/original_questions.csv"
-DEFAULT_VARIANTS = "data/variant_questions.csv"
-DEFAULT_OUTPUT = "data/review_combined.csv"
+DEFAULT_QUESTIONS = "data/01-source/original_questions.csv"
+DEFAULT_VARIANTS = "data/01-source/variant_questions.csv"
+DEFAULT_OUTPUT = "data/02-review/review_combined.csv"
 DEFAULT_BASE_URL = (
     "https://raw.githubusercontent.com/CoRAL-ASU/MapVerse/main/data/imgs/"
 )

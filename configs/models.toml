@@ -5,7 +5,7 @@ do_sample = false
 num_beams = 1
 num_return_sequences = 1
 max_new_tokens = 1024
-output_limit_provisional = true
+output_limit_provisional = false
 
 [runtime]
 # Target server settings; reading this file never initializes CUDA.

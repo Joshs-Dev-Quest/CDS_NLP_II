@@ -44,8 +44,8 @@ def clean_environment(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
-def script(name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+def script(folder, name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{folder}" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -152,7 +152,7 @@ def test_conversion_environment_overrides_config(
     path = config_file(tmp_path, dataset_files)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv(variable, "relative-override")
-    module = script("import_reviewed")
+    module = script("data", "import_reviewed")
     convert = Mock(return_value={"status": "complete"})
     monkeypatch.setattr(module, "import_reviews", convert)
     assert module.main(["--workflow-config", str(path)]) == 0
@@ -236,7 +236,7 @@ def test_conversion_cli_config_environment_and_explicit_paths(
 ):
     files, resolved, _ = exports
     path = config_file(tmp_path, files, review=resolved)
-    module = script("import_reviewed")
+    module = script("data", "import_reviewed")
     caller = tmp_path / "caller"
     caller.mkdir()
     monkeypatch.chdir(caller)
@@ -276,12 +276,12 @@ def test_legacy_conversion_keeps_caller_relative_source_defaults(
 ):
     files, resolved, _ = exports
     metadata = tmp_path / "data"
-    metadata.mkdir()
-    shutil.copyfile(files["questions"], metadata / "original_questions.csv")
-    shutil.copyfile(files["variants"], metadata / "variant_questions.csv")
+    (metadata / "01-source").mkdir(parents=True)
+    shutil.copyfile(files["questions"], metadata / "01-source/original_questions.csv")
+    shutil.copyfile(files["variants"],  metadata / "01-source/variant_questions.csv")
     monkeypatch.chdir(tmp_path)
     assert (
-        script("import_reviewed").main(
+        script("data", "import_reviewed").main(
             [
                 "--resolved-csv",
                 str(resolved),
@@ -321,9 +321,9 @@ def test_explicit_experiment_data_paths_override_environment(
     assert json.loads(capsys.readouterr().out)["input_count"] == 4
 
 
-@pytest.mark.parametrize("name", ["evaluate_metrics", "evaluate_original_accuracy"])
+@pytest.mark.parametrize("folder_name", [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]])
 def test_evaluation_needs_only_saved_outputs_and_references(
-    saved, dataset_files, tmp_path, monkeypatch, capsys, name
+    saved, dataset_files, tmp_path, monkeypatch, capsys, folder_name
 ):
     path = config_file(tmp_path, dataset_files, images=tmp_path / "inaccessible-images")
     monkeypatch.chdir(tmp_path)
@@ -347,7 +347,7 @@ def test_evaluation_needs_only_saved_outputs_and_references(
     )
     capsys.readouterr()
     assert (
-        script(name).main(
+        script(folder_name[0], folder_name[1]).main(
             [
                 "--workflow-config",
                 str(path),
@@ -357,7 +357,7 @@ def test_evaluation_needs_only_saved_outputs_and_references(
                 str(dataset_files["questions"]),
                 *(
                     ["--variants-csv", str(dataset_files["variants"])]
-                    if name == "evaluate_metrics"
+                    if folder_name[1] == "evaluate_metrics"
                     else []
                 ),
             ]
@@ -372,14 +372,14 @@ def test_evaluation_needs_only_saved_outputs_and_references(
         main(["config-check", "--workflow-config", str(path), "--use", "experiment"])
 
 
-@pytest.mark.parametrize("name", ["evaluate_metrics", "evaluate_original_accuracy"])
+@pytest.mark.parametrize("folder_name", [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]])
 def test_evaluation_tracking_and_reference_overrides(
-    dataset_files, tmp_path, monkeypatch, name
+    dataset_files, tmp_path, monkeypatch, folder_name
 ):
     path = config_file(tmp_path, dataset_files)
-    module = script(name)
+    module = script(folder_name[0], folder_name[1])
     evaluate = Mock(return_value={"tracking": {"status": "complete"}})
-    monkeypatch.setattr(module, name, evaluate)
+    monkeypatch.setattr(module, folder_name[1], evaluate)
     monkeypatch.setenv("REVIEW_OUTPUT_DIR", str(tmp_path / "env-data"))
     monkeypatch.setenv("MLFLOW_TRACKING_URI", "http://localhost:6000")
     args = [
@@ -546,7 +546,7 @@ def test_experiment_shell_works_from_another_directory_with_explicit_overrides(
     result = subprocess.run(
         [
             "bash",
-            str(ROOT / "scripts/run_experiment.sh"),
+            str(ROOT / "scripts/slurm/run_experiment.sh"),
             "--workflow-config",
             str(path),
             "--mode",

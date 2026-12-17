@@ -7,7 +7,7 @@ task_description: >
 task_dir: .
 
 data_files:
-  - ../../data/review_combined.csv
+  - ../../data/02-review/review_combined.csv
 
 # Annotation export format. Note: "output_annotation_format" is deprecated.
 export_annotation_format: jsonl

@@ -398,7 +398,7 @@ def test_cpu_and_missing_dependencies(config, backend):
 
 
 def test_smoke_requires_opt_in(backend, tmp_path):
-    main = runpy.run_path(str(ROOT / "scripts/smoke_internvl.py"))["main"]
+    main = runpy.run_path(str(ROOT / "scripts/slurm/smoke_internvl.py"))["main"]
     with pytest.raises(SystemExit) as error:
         main(["--image", str(tmp_path / "missing.png"), "--question", "What?"])
     assert error.value.code == 2
@@ -407,7 +407,7 @@ def test_smoke_requires_opt_in(backend, tmp_path):
 
 @pytest.mark.parametrize("scenario", ["success", "empty", "load_failure"])
 def test_smoke_uses_adapter_and_always_closes(monkeypatch, tmp_path, capsys, scenario):
-    main = runpy.run_path(str(ROOT / "scripts/smoke_internvl.py"))["main"]
+    main = runpy.run_path(str(ROOT / "scripts/slurm/smoke_internvl.py"))["main"]
     adapter = Mock()
     adapter.generate.return_value = ModelOutput(
         raw_answer="North" if scenario == "success" else ""

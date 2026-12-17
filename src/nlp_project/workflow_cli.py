@@ -58,11 +58,11 @@ def prepared_paths(args, workflow, *, legacy=False):
     config = workflow or defaults()
     prepared = path_setting(None, ("REVIEW_OUTPUT_DIR",), config.paths.prepared_data)
     if legacy and workflow is None and not os.environ.get("REVIEW_OUTPUT_DIR"):
-        prepared = Path("data/processed").resolve()
+        prepared = Path("data/03-prepared").resolve()
     return (
         path_setting(args.questions_csv, (), prepared / "original_questions.csv"),
         path_setting(
-            getattr(args, "variants_csv", None), (), prepared / "question_variants.csv"
+            getattr(args, "variants_csv", None), (), prepared / "variant_questions.csv"
         ),
     )
 

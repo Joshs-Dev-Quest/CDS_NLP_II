@@ -13,7 +13,7 @@
 
 # make sbatch-experiment exports the root because Slurm executes a spooled copy.
 # Direct sbatch users should submit from the repository root as before.
-project_root="${WORKFLOW_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/.." && pwd)}}"
+project_root="${WORKFLOW_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}}"
 srun uv run --project "$project_root" --locked --group inference --group tracking \
     python -m nlp_project.workflow_commands experiment "$@"
 status=$?

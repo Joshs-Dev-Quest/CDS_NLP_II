@@ -1,0 +1,24 @@
+original_question_id,original_question,original_reference_answer,map_id,map_type,image_path,rejected_variant_count,rejected_variant_ids,perturbation_types,error_taxonomy,notes,guideline_update_notes
+1352,Which neighborhood is directly west of Brooklyn Heights?,Financial District,141.png,Network,141.png,1,1352_paraphrase_1,paraphrase,other,"Der ""Financial District"" liegt eher nördlich als westlich von ""Brooklyn Heights"".
+Es ist die erste Location in westlicher Richtung, jedoch kann die Frage schnell falsch werden, bei Umformulierungen
+
+Originalfrage ""Which neighborhood is directly north-west of Brooklyn Heights?""",Änderung Originalfrage
+2768,Is the city label 'Beijing' located north or south of the red arrow's path?,South,286.jpg,Network,286.jpg,5,2768_paraphrase_3;2768_character_noise_deletion;2768_character_noise_duplication;2768_character_noise_transposition;2768_inverse_relation_1,character_noise;inverse_relation;paraphrase,,,
+988,Which attraction lies directly north of the Coaches Museum?,Jerónimos Monastery,103.png,Marker,103.png,7,988_paraphrase_1;988_paraphrase_2;988_paraphrase_3;988_character_noise_deletion;988_character_noise_duplication;988_character_noise_transposition;988_inverse_relation_1,character_noise;inverse_relation;paraphrase,ambiguous_text;not_usable;other,"Originalfrage Falsch
+Jeronimo Monestry befindet sich westlich und nicht nördlich des Kutschen Museums.
+Label auf der Karte so wie in echt auf Googel Maps | Originalfrage Falsch
+Jeronimo Monestry befindet sich westlich und nicht nördlich von dem Coaches Museum. | Originalfrage Falsch
+Jeronimo Monestry befindet sich westlich und nicht nördlich von dem Coaches Mueseum. | Originalfrage Falsch
+Das Coaches Museum befindet sich östlich und nicht südlich von der Jeronimo Monestry.",Änderung Originalfrage
+997,Which attraction is situated west of the Santa Justa Elevator and east of the Ancient Art Museum?,São Bento Palace,103.png,Marker,103.png,8,997_paraphrase_1;997_paraphrase_2;997_paraphrase_3;997_character_noise_deletion;997_character_noise_duplication;997_character_noise_transposition;997_inverse_relation_1;997_inverse_relation_2,character_noise;inverse_relation;paraphrase,ambiguous_text;not_usable;other,"Antwort könnte auch ""Chiado"" sein wäre auch richtig.
+Zudem liegt das Ancient Art Museum eher nördlich von Sao Bento Palace | Antwort könnte auch ""Chiado"" sein wäre auch richtig.
+Zudem liegt das Ancient Art Museum eher nördlich von Sao Bento Palace
+
+Was liegt zwischen östlich von ""Tapada das Necessidades"" und westlich von ""Chiado""? -> Antwort Sao Bento | Antwort könnte auch ""Chiado"" sein wäre auch richtig.
+Zudem liegt das Ancient Art Museum eher nördlich von Sao Bento Palace
+Was liegt zwischen östlich von ""Tapada das Necessidades"" und westlich von ""Chiado""? -> Antwort Sao Bento | Richtige Antwort hier wäre ""Chiado""
+Antwort könnte auch ""Chiado"" sein wäre auch richtig.
+Zudem liegt das Ancient Art Museum eher nördlich von Sao Bento Palace
+Was liegt zwischen östlich von ""Tapada das Necessidades"" und westlich von ""Chiado""? -> Antwort Sao Bento | Richtige Antwort ""Tapada das Necessidades"".
+Das Ancient Art Museum eher nördlich von Sao Bento Palace
+Was liegt zwischen östlich von ""Tapada das Necessidades"" und westlich von ""Chiado""? -> Antwort Sao Bento",

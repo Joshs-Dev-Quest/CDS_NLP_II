@@ -129,7 +129,7 @@ def main(argv=None):
                     "sbatch",
                     f"--chdir={Path.cwd()}",
                     "--export=ALL",
-                    str(PROJECT_ROOT / "scripts/run_experiment.sh"),
+                    str(PROJECT_ROOT / "scripts/slurm/run_experiment.sh"),
                     "--workflow-config",
                     str(workflow.source),
                     *extra,

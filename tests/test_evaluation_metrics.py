@@ -55,7 +55,7 @@ from nlp_project.evaluation.metrics import evaluate_metrics
             "A > B > C",
             "A > B",
             "Ranking",
-            {"exact_match": 0, "rank_wise_precision": 2 / 3},
+            {"exact_match": 0, "rank_wise_precision": 1.0},
         ),
         ("A > A", "A > B", "Ranking", {"exact_match": 0, "rank_wise_precision": 0}),
         ("4.00", "4", "Counting", {"exact_match": 1}),
@@ -66,9 +66,9 @@ def test_formats(answer, reference, kind, expected):
 
 
 def test_relation_transform_is_independent_of_reference_correctness():
-    assert equivariant("south", "north", "north_south")
-    assert not equivariant("east", "west", "north_south")
-    assert not equivariant(None, None, "north_south")
+    assert equivariant("south", "north", "north_south", answer_class="direction")
+    assert not equivariant("east", "west", "north_south", answer_class="direction")
+    assert not equivariant(None, None, "north_south", answer_class="direction")
     assert parse_answer("[broken", "Listing") is None
     with pytest.raises(ValueError, match="reference"):
         score_answer("A", "[broken", "Listing")

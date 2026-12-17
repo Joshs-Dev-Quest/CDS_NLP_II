@@ -30,10 +30,13 @@ inference = [
     "timm==1.0.15",
     "einops==0.8.1",
     "pillow>=11.1",
+    "uv-build>=0.13.8",
+    "flash-attn>=2.8.3.post2",
 ]
 dev = [
     {include-group = "docs"},
     {include-group = "review"},
+    {include-group = "inference"},
     "pytest>=9.1.1",
     "ruff>=0.16.10",
 ]

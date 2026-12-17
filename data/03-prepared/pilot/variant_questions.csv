@@ -1,0 +1,118 @@
+variant_id,original_question_id,question,reference_answer,perturbation_type,noise_operation,inverse_relation,review_status,reviewer_1,reviewer_2,primary_inversion,source_word_index,character_index,original_word
+1123_paraphrase_1,1123,Which attraction do you reach first when heading directly east from Times Square?,Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_paraphrase_2,1123,"Starting from Times Square, what is the first attraction along a path straight east?",Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_paraphrase_3,1123,"If you travel straight east from Times Square, name the attraction you encounter before any other.",Rockefeller Center,paraphrase,,,ready_for_two_reviews,,,,,,
+1123_character_noise_deletion,1123,"If you start at Times Square and move directly east, wich attraction do you encounter first?",Rockefeller Center,character_noise,deletion,,draft_requires_two_reviews,,,,11,2,which
+1123_character_noise_duplication,1123,"If you start at Times Square and move directly east, whhich attraction do you encounter first?",Rockefeller Center,character_noise,duplication,,draft_requires_two_reviews,,,,11,2,which
+1123_character_noise_transposition,1123,"If you start at Times Square and move directly east, wihch attraction do you encounter first?",Rockefeller Center,character_noise,transposition,,draft_requires_two_reviews,,,,11,2,which
+1196_paraphrase_1,1196,Which Middle Eastern country has the greatest number of cases on the map?,Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_paraphrase_2,1196,"Among the countries in the Middle East, where is the case count highest?",Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_paraphrase_3,1196,Name the country with the largest case count in the Middle East.,Iran,paraphrase,,,ready_for_two_reviews,,,,,,
+1196_character_noise_deletion,1196,Wich country in the Middle East has the highest number of cases?,Iran,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+1196_character_noise_duplication,1196,Whhich country in the Middle East has the highest number of cases?,Iran,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+1196_character_noise_transposition,1196,Wihch country in the Middle East has the highest number of cases?,Iran,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+1317_paraphrase_1,1317,Which school is farthest east according to the map?,Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_paraphrase_2,1317,"Of the schools shown, which one occupies the easternmost position?",Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_paraphrase_3,1317,Name the school that the map places furthest to the east.,Afton Elementary school,paraphrase,,,ready_for_two_reviews,,,,,,
+1317_character_noise_deletion,1317,"Bsed on the map, what is the easternmost school?",Afton Elementary school,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Based
+1317_character_noise_duplication,1317,"Baased on the map, what is the easternmost school?",Afton Elementary school,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Based
+1317_character_noise_transposition,1317,"Bsaed on the map, what is the easternmost school?",Afton Elementary school,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Based
+1351_paraphrase_1,1351,Which neighborhood lies immediately south of DUMBO?,Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_paraphrase_2,1351,"Directly south of DUMBO, what neighborhood is shown?",Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_paraphrase_3,1351,Name the neighborhood found straight south of DUMBO.,Brooklyn Heights,paraphrase,,,ready_for_two_reviews,,,,,,
+1351_character_noise_deletion,1351,Wat neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+1351_character_noise_duplication,1351,Whhat neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+1351_character_noise_transposition,1351,Waht neighborhood is directly south of DUMBO?,Brooklyn Heights,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+1351_inverse_relation_1,1351,"On this map, which location lies north of Brooklyn Heights?",DUMBO,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+1543_paraphrase_1,1543,Which port on the route is immediately east of Karlshamn?,Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_paraphrase_2,1543,"Following the route directly east from Karlshamn, what port is shown?",Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_paraphrase_3,1543,Name the port situated straight east of Karlshamn along the route.,Klaipeda,paraphrase,,,ready_for_two_reviews,,,,,,
+1543_character_noise_deletion,1543,Wat port is directly east of Karlshamn on the route?,Klaipeda,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+1543_character_noise_duplication,1543,Whhat port is directly east of Karlshamn on the route?,Klaipeda,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+1543_character_noise_transposition,1543,Waht port is directly east of Karlshamn on the route?,Klaipeda,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+1543_inverse_relation_1,1543,"On this map, which location lies west of Klaipeda?",Karlshamn,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+2611_paraphrase_1,2611,Is a high Indigenous population shown in the southeastern U.S.?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_paraphrase_2,2611,Does the map depict the southeastern U.S. as having a high Indigenous population?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_paraphrase_3,2611,"According to the map, is the Indigenous population high in the southeastern U.S.?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+2611_character_noise_deletion,2611,Des the southeastern U.S. show a high Indigenous population?,No,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+2611_character_noise_duplication,2611,Dooes the southeastern U.S. show a high Indigenous population?,No,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+2611_character_noise_transposition,2611,Deos the southeastern U.S. show a high Indigenous population?,No,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+2659_paraphrase_1,2659,Which district is immediately south of TRIPOLI?,AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_paraphrase_2,2659,"Directly south of TRIPOLI, what district is shown?",AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_paraphrase_3,2659,Name the district found straight south of TRIPOLI.,AL JIFARAH,paraphrase,,,ready_for_two_reviews,,,,,,
+2659_character_noise_deletion,2659,Wat district is directly south of TRIPOLI?,AL JIFARAH,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2659_character_noise_duplication,2659,Whhat district is directly south of TRIPOLI?,AL JIFARAH,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2659_character_noise_transposition,2659,Waht district is directly south of TRIPOLI?,AL JIFARAH,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2659_inverse_relation_1,2659,"On this map, which location lies north of AL JIFARAH?",TRIPOLI,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+2668_paraphrase_1,2668,Which district is situated west of BENGHAZI?,AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_paraphrase_2,2668,"To the west of BENGHAZI, what district is shown?",AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_paraphrase_3,2668,Name the district found on BENGHAZI's western side.,AJDABIYA,paraphrase,,,ready_for_two_reviews,,,,,,
+2668_character_noise_deletion,2668,Wat district lies west of BENGHAZI?,AJDABIYA,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+2668_character_noise_duplication,2668,Whhat district lies west of BENGHAZI?,AJDABIYA,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+2668_character_noise_transposition,2668,Waht district lies west of BENGHAZI?,AJDABIYA,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+2668_inverse_relation_1,2668,"On this map, which location lies east of AJDABIYA?",BENGHAZI,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+3961_paraphrase_1,3961,Which station on the gold line lies south of Foundry Branch GU?,Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_paraphrase_2,3961,"South of Foundry Branch GU, what station is shown along the gold line?",Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_paraphrase_3,3961,Give the name of the gold-line station located to the south of Foundry Branch GU.,Washington Harbor,paraphrase,,,ready_for_two_reviews,,,,,,
+3961_character_noise_deletion,3961,Nme the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Name
+3961_character_noise_duplication,3961,Naame the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Name
+3961_character_noise_transposition,3961,Nmae the station south of Foundry Branch GU on the gold line.,Washington Harbor,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Name
+3961_inverse_relation_1,3961,"On this map, which location lies north of Washington Harbor?",Foundry Branch GU,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6023_paraphrase_1,6023,What state north of the 45° N parallel is shown at about 55 °F in yellow-green?,Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_paraphrase_2,6023,"North of the 45° N parallel, which state has a yellow-green color indicating roughly 55 °F?",Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_paraphrase_3,6023,Name the state above 45° N latitude that is colored yellow-green for approximately 55 °F.,Washington,paraphrase,,,ready_for_two_reviews,,,,,,
+6023_character_noise_deletion,6023,Wich state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6023_character_noise_duplication,6023,Whhich state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6023_character_noise_transposition,6023,Wihch state north of the 45° N parallel shows about 55 °F (yellow-green)?,Washington,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6283_paraphrase_1,6283,Which country in North Africa is in the IMR category 51–100?,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_paraphrase_2,6283,What North African country is assigned to the 51–100 IMR group?,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_paraphrase_3,6283,Name the North African country whose IMR falls within the category 51–100.,Sudan,paraphrase,,,ready_for_two_reviews,,,,,,
+6283_character_noise_deletion,6283,Wich North African country falls under the “51–100” IMR category?,Sudan,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6283_character_noise_duplication,6283,Whhich North African country falls under the “51–100” IMR category?,Sudan,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6283_character_noise_transposition,6283,Wihch North African country falls under the “51–100” IMR category?,Sudan,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4356_paraphrase_1,4356,What landmass lies immediately north of Europe?,Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_paraphrase_2,4356,"Looking directly north from Europe, which landmass is shown?",Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_paraphrase_3,4356,Name the landmass positioned straight north of Europe.,Greenland,paraphrase,,,ready_for_two_reviews,,,,,,
+4356_character_noise_deletion,4356,Wich landmass is directly north of Europe?,Greenland,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4356_character_noise_duplication,4356,Whhich landmass is directly north of Europe?,Greenland,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4356_character_noise_transposition,4356,Wihch landmass is directly north of Europe?,Greenland,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4356_inverse_relation_1,4356,"On this map, which location lies south of Greenland?",Europe,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+6678_paraphrase_1,6678,What place lies immediately west of Elaye?,Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_paraphrase_2,6678,"Looking just to the west of Elaye, which place is shown?",Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_paraphrase_3,6678,Name the place positioned directly west of Elaye.,Mith Mumbari,paraphrase,,,ready_for_two_reviews,,,,,,
+6678_character_noise_deletion,6678,Wich place is immediately west of Elaye?,Mith Mumbari,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+6678_character_noise_duplication,6678,Whhich place is immediately west of Elaye?,Mith Mumbari,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+6678_character_noise_transposition,6678,Wihch place is immediately west of Elaye?,Mith Mumbari,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+6678_inverse_relation_1,6678,"On this map, which location lies east of Mith Mumbari?",Elaye,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+4838_paraphrase_1,4838,In what direction from Juniper Elementary does Hollinshead Park lie?,North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_paraphrase_2,4838,"Relative to Juniper Elementary, which direction is Hollinshead Park in?",North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_paraphrase_3,4838,"If you start at Juniper Elementary, in which direction is Hollinshead Park located?",North,paraphrase,,,ready_for_two_reviews,,,,,,
+4838_character_noise_deletion,4838,Wich direction is Hollinshead Park from Juniper Elementary?,North,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Which
+4838_character_noise_duplication,4838,Whhich direction is Hollinshead Park from Juniper Elementary?,North,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Which
+4838_character_noise_transposition,4838,Wihch direction is Hollinshead Park from Juniper Elementary?,North,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Which
+4838_inverse_relation_1,4838,Which direction is Juniper Elementary from Hollinshead Park?,South,inverse_relation,,north_south,draft_requires_two_reviews,,,true,,,
+8064_paraphrase_1,8064,Which landmark lies west of Wan Chai Star Ferry Pier?,Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_paraphrase_2,8064,"To the west of Wan Chai Star Ferry Pier, what landmark is shown?",Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_paraphrase_3,8064,Name the landmark situated on the western side of Wan Chai Star Ferry Pier.,Convention Centre,paraphrase,,,ready_for_two_reviews,,,,,,
+8064_character_noise_deletion,8064,Wat landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,What
+8064_character_noise_duplication,8064,Whhat landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,What
+8064_character_noise_transposition,8064,Waht landmark is located west of Wan Chai Star Ferry Pier?,Convention Centre,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,What
+8064_inverse_relation_1,8064,"On this map, which location lies east of Convention Centre?",Wan Chai Star Ferry Pier,inverse_relation,,east_west,draft_requires_two_reviews,,,true,,,
+730_paraphrase_1,730,Are there more countries with over 200 airports in South America than in Europe?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_paraphrase_2,730,Does South America exceed Europe in the number of countries whose airport counts are above 200?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_paraphrase_3,730,"Comparing South America and Europe, does South America have more countries in the above-200-airports group?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+730_character_noise_deletion,730,Des South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,deletion,,draft_requires_two_reviews,,,,1,2,Does
+730_character_noise_duplication,730,Dooes South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,duplication,,draft_requires_two_reviews,,,,1,2,Does
+730_character_noise_transposition,730,Deos South America have more countries with a high number of airports (above 200) than Europe?,No,character_noise,transposition,,draft_requires_two_reviews,,,,1,2,Does
+9354_paraphrase_1,9354,"In the northeast region, are warehouses built in 1995–1997 or those built in 2001–2003 more common?",2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_paraphrase_2,9354,Which construction-period group is more frequent among northeastern warehouses: 1995–1997 or 2001–2003?,2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_paraphrase_3,9354,"Comparing warehouses built in 1995–1997 with those built in 2001–2003, which group is more common in the northeast region?",2001–2003,paraphrase,,,ready_for_two_reviews,,,,,,
+9354_character_noise_deletion,9354,"In the northeast rgion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,deletion,,draft_requires_two_reviews,,,,4,2,region
+9354_character_noise_duplication,9354,"In the northeast reegion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,duplication,,draft_requires_two_reviews,,,,4,2,region
+9354_character_noise_transposition,9354,"In the northeast rgeion, which warehouse type is more common: built 1995–1997 or 2001–2003?",2001–2003,character_noise,transposition,,draft_requires_two_reviews,,,,4,2,region
+10243_paraphrase_1,10243,Does the map show the Hollywood sign to the west of Los Angeles?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_paraphrase_2,10243,Is the Hollywood sign depicted on Los Angeles' western side?,No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_paraphrase_3,10243,"Looking at the map, does the Hollywood sign lie west of Los Angeles?",No,paraphrase,,,ready_for_two_reviews,,,,,,
+10243_character_noise_deletion,10243,Is the Hollywood sign dpicted on the map west of Los Angeles?,No,character_noise,deletion,,draft_requires_two_reviews,,,,5,2,depicted
+10243_character_noise_duplication,10243,Is the Hollywood sign deepicted on the map west of Los Angeles?,No,character_noise,duplication,,draft_requires_two_reviews,,,,5,2,depicted
+10243_character_noise_transposition,10243,Is the Hollywood sign dpeicted on the map west of Los Angeles?,No,character_noise,transposition,,draft_requires_two_reviews,,,,5,2,depicted
