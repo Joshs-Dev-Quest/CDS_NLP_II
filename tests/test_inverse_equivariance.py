@@ -25,9 +25,7 @@ def test_classify_unsupported_when_relation_unknown():
 
 
 def test_classify_unsupported_for_listing():
-    assert (
-        classify_inverse_pair(("a", "b"), "Listing", "north_south") == "unsupported"
-    )
+    assert classify_inverse_pair(("a", "b"), "Listing", "north_south") == "unsupported"
 
 
 def test_classify_unsupported_for_counting():

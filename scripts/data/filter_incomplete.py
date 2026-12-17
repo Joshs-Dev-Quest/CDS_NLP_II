@@ -139,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     qids = [row["question_id"] for row in originals]
     if len(qids) != len(set(qids)):
         raise SystemExit(f"{orig_path}: duplicate question_id")
-    if len({row['variant_id'] for row in variants}) != len(variants):
+    if len({row["variant_id"] for row in variants}) != len(variants):
         raise SystemExit(f"{var_path}: duplicate variant_id")
 
     variants_by_q: dict[str, list[dict[str, str]]] = defaultdict(list)

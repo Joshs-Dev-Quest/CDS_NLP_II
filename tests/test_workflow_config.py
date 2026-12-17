@@ -33,8 +33,12 @@ def test_defaults_are_relative_to_config_and_do_not_create_directories(tmp_path)
         config.paths.review_csv
         == config.paths.scratch / "data/02-review/resolved_questions.csv"
     )
-    assert config.paths.originals_csv == tmp_path / "data/01-source/original_questions.csv"
-    assert config.paths.variants_csv == tmp_path / "data/01-source/variant_questions.csv"
+    assert (
+        config.paths.originals_csv == tmp_path / "data/01-source/original_questions.csv"
+    )
+    assert (
+        config.paths.variants_csv == tmp_path / "data/01-source/variant_questions.csv"
+    )
     assert config.paths.prepared_data == tmp_path / "data/03-prepared"
     assert config.paths.evaluation_cache == tmp_path / ".cache/evaluation"
     assert config.mlflow.artifacts == config.paths.scratch / "mlflow/artifacts"

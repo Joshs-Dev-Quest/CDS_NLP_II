@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a small stratified pilot from approved data, excluding incomplete questions."""
+
 import argparse
 import random
 from collections import Counter, defaultdict
@@ -8,19 +9,25 @@ from pathlib import Path
 import pandas as pd
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--source-dir", type=Path,
-                    default=Path("data/02-reviewed"))
-parser.add_argument("--output-dir", type=Path, required=True,
-                    help="e.g. data/03-prepared/pilot")
-parser.add_argument("--incomplete-file", type=Path, default=None,
-                    help="One question ID per line (from find_incomplete.py)")
+parser.add_argument("--source-dir", type=Path, default=Path("data/02-reviewed"))
+parser.add_argument(
+    "--output-dir", type=Path, required=True, help="e.g. data/03-prepared/pilot"
+)
+parser.add_argument(
+    "--incomplete-file",
+    type=Path,
+    default=None,
+    help="One question ID per line (from find_incomplete.py)",
+)
 parser.add_argument("--max-originals", type=int, default=18)
 parser.add_argument("--seed", type=int, default=42)
 args = parser.parse_args()
 
 exclude = set()
 if args.incomplete_file and args.incomplete_file.exists():
-    exclude = {l.strip() for l in args.incomplete_file.read_text().splitlines() if l.strip()}
+    exclude = {
+        l.strip() for l in args.incomplete_file.read_text().splitlines() if l.strip()
+    }
     print(f"Excluding {len(exclude)}: {sorted(exclude)}")
 
 questions = pd.read_csv(args.source_dir / "original_questions.csv", dtype=str)

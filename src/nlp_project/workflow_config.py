@@ -26,6 +26,7 @@ class PathsConfig:
     evaluation_cache: Path
     source_originals_csv: Path
 
+
 @dataclass(frozen=True, kw_only=True)
 class MLflowConfig:
     experiment: str
@@ -222,7 +223,9 @@ def _load(data, source):
     resolved_paths = PathsConfig(
         scratch=scratch,
         review_csv=_path(
-            paths.get("review_csv", str(scratch / "data/02-review/resolved_questions.csv")),
+            paths.get(
+                "review_csv", str(scratch / "data/02-review/resolved_questions.csv")
+            ),
             "paths.review_csv",
             base,
         ),

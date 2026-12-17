@@ -255,7 +255,6 @@ def evaluate_metrics(
                 if complete:
                     invariance_complete[label].append(int(stable))
 
-
                 answers_for_entropy = [original["normalized_answer"]] + [
                     (
                         evaluated[f"variant:{v.variant_id}"]["normalized_answer"]
@@ -270,7 +269,12 @@ def evaluate_metrics(
                     comprehensive_paraphrase.append(
                         comprehensive(
                             bool(original["exact_match"]),
-                            [bool(evaluated[f"variant:{v.variant_id}"]["exact_match"]) for v in selected],
+                            [
+                                bool(
+                                    evaluated[f"variant:{v.variant_id}"]["exact_match"]
+                                )
+                                for v in selected
+                            ],
                         )
                     )
                 else:
@@ -278,7 +282,12 @@ def evaluate_metrics(
                     comprehensive_noise.append(
                         comprehensive(
                             bool(original["exact_match"]),
-                            [bool(evaluated[f"variant:{v.variant_id}"]["exact_match"]) for v in selected],
+                            [
+                                bool(
+                                    evaluated[f"variant:{v.variant_id}"]["exact_match"]
+                                )
+                                for v in selected
+                            ],
                         )
                     )
                 group_details.append(
@@ -359,12 +368,12 @@ def evaluate_metrics(
             unstable_original_accuracy=mean(unstable_correct),
             ff4_risk_difference=(
                 mean(stable_correct) - mean(unstable_correct)
-                if stable_correct and unstable_correct else None
+                if stable_correct and unstable_correct
+                else None
             ),
             stable_original_count=len(stable_correct),
             unstable_original_count=len(unstable_correct),
             missing_original_for_ff4_count=len(missing_original_for_ff4),
-
             inverse_equivariance_rate=mean(inv_scored),
             inverse_both_correct_rate=mean(inv_correct),
             inverse_pair_count=len(inv_scored),
@@ -373,7 +382,6 @@ def evaluate_metrics(
             inverse_unsupported_pair_count=inv_unsupported,
             inverse_equivariance_rate_direction=mean(inv_equiv_direction),
             inverse_equivariance_rate_entity=mean(inv_equiv_entity),
-
             review_count=sum(r["needs_review"] for r in evaluated.values()),
             no_data_count=sum(no_data_by_condition.values()),
             no_data_rate=(
@@ -409,32 +417,39 @@ def evaluate_metrics(
             ),
             comprehensive_accuracy_paraphrase=(
                 sum(comprehensive_paraphrase) / len(comprehensive_paraphrase)
-                if comprehensive_paraphrase else None
+                if comprehensive_paraphrase
+                else None
             ),
             comprehensive_accuracy_noise=(
                 sum(comprehensive_noise) / len(comprehensive_noise)
-                if comprehensive_noise else None
+                if comprehensive_noise
+                else None
             ),
             comprehensive_accuracy=(
                 (sum(comprehensive_paraphrase) + sum(comprehensive_noise))
                 / (len(comprehensive_paraphrase) + len(comprehensive_noise))
-                if (comprehensive_paraphrase or comprehensive_noise) else None
+                if (comprehensive_paraphrase or comprehensive_noise)
+                else None
             ),
             answer_entropy_paraphrase=(
                 mean([h for h in entropy_paraphrase if h is not None])
-                if any(h is not None for h in entropy_paraphrase) else None
+                if any(h is not None for h in entropy_paraphrase)
+                else None
             ),
             answer_entropy_noise=(
                 mean([h for h in entropy_noise if h is not None])
-                if any(h is not None for h in entropy_noise) else None
+                if any(h is not None for h in entropy_noise)
+                else None
             ),
             stability_score_paraphrase=(
                 1.0 - mean([h for h in entropy_paraphrase if h is not None])
-                if any(h is not None for h in entropy_paraphrase) else None
+                if any(h is not None for h in entropy_paraphrase)
+                else None
             ),
             stability_score_noise=(
                 1.0 - mean([h for h in entropy_noise if h is not None])
-                if any(h is not None for h in entropy_noise) else None
+                if any(h is not None for h in entropy_noise)
+                else None
             ),
         )
 
@@ -536,7 +551,6 @@ def evaluate_metrics(
     )
 
 
-
 def answer_entropy(answers):
     """Shannon entropy of the answer distribution, normalized to [0, 1].
 
@@ -563,7 +577,4 @@ def comprehensive(original_correct, variant_corrects):
     True iff the original answer is correct AND every variant answer is
     correct. Variants with no usable answer count as incorrect.
     """
-    return bool(
-        original_correct
-        and all(variant_corrects)
-    )
+    return bool(original_correct and all(variant_corrects))

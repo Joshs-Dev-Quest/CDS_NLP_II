@@ -45,7 +45,9 @@ def clean_environment(monkeypatch):
 
 
 def script(folder, name):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{folder}" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(
+        name, ROOT / "scripts" / f"{folder}" / f"{name}.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -321,7 +323,10 @@ def test_explicit_experiment_data_paths_override_environment(
     assert json.loads(capsys.readouterr().out)["input_count"] == 4
 
 
-@pytest.mark.parametrize("folder_name", [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]])
+@pytest.mark.parametrize(
+    "folder_name",
+    [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]],
+)
 def test_evaluation_needs_only_saved_outputs_and_references(
     saved, dataset_files, tmp_path, monkeypatch, capsys, folder_name
 ):
@@ -372,7 +377,10 @@ def test_evaluation_needs_only_saved_outputs_and_references(
         main(["config-check", "--workflow-config", str(path), "--use", "experiment"])
 
 
-@pytest.mark.parametrize("folder_name", [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]])
+@pytest.mark.parametrize(
+    "folder_name",
+    [["evaluation", "evaluate_metrics"], ["evaluation", "evaluate_original_accuracy"]],
+)
 def test_evaluation_tracking_and_reference_overrides(
     dataset_files, tmp_path, monkeypatch, folder_name
 ):

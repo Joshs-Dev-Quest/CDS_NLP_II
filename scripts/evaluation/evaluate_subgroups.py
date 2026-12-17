@@ -31,9 +31,7 @@ def load_question_attributes(path):
             qid = row["question_id"]
             raw_classes = row.get("reasoning_classes") or ""
             classes = tuple(
-                c.strip()
-                for c in re.split(r"[|,;]", raw_classes)
-                if c.strip()
+                c.strip() for c in re.split(r"[|,;]", raw_classes) if c.strip()
             )
             attrs[qid] = {
                 "map_type": (row.get("map_type") or "").strip(),
@@ -100,12 +98,13 @@ def aggregate(question_attrs, groups):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--metrics-dir", required=True,
-                        help="directory containing groups.jsonl")
-    parser.add_argument("--questions", required=True,
-                        help="original_questions.csv (with subgroups)")
-    parser.add_argument("--output", required=True,
-                        help="where to write subgroups.json")
+    parser.add_argument(
+        "--metrics-dir", required=True, help="directory containing groups.jsonl"
+    )
+    parser.add_argument(
+        "--questions", required=True, help="original_questions.csv (with subgroups)"
+    )
+    parser.add_argument("--output", required=True, help="where to write subgroups.json")
     args = parser.parse_args()
 
     attrs = load_question_attributes(args.questions)

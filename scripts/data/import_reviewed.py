@@ -37,8 +37,6 @@ VARIANT_FIELDS = (
 EXPECTED_NOISE_OPERATIONS = ("deletion", "duplication", "transposition")
 
 
-
-
 def read_csv(path):
     path = Path(path)
     with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -98,7 +96,9 @@ def main(argv=None):
         resolved_path = Path(args.resolved_csv or config.paths.review_csv)
         combined_path = resolved_path.with_name("review_combined.csv")
         output_dir = (
-            Path(args.output_dir) if args.output_dir else Path(config.paths.prepared_data)
+            Path(args.output_dir)
+            if args.output_dir
+            else Path(config.paths.prepared_data)
         )
 
         resolved = read_csv(resolved_path)
@@ -106,7 +106,6 @@ def main(argv=None):
         combined_by_id = index_unique(combined, "variant_id", combined_path)
         source_path = Path(config.paths.source_originals_csv)
         source_by_id = index_unique(read_csv(source_path), "question_id", source_path)
-
 
         # The resolved export supplies adjudication results; the combined
         # review export supplies noise_operation and inverse_relation.
@@ -269,7 +268,9 @@ def main(argv=None):
             vrows = written_by_q[qid]
             counts = Counter(r["perturbation_type"] for r in vrows)
             noise_counts = Counter(
-                r["noise_operation"] for r in vrows if r["perturbation_type"] == "character_noise"
+                r["noise_operation"]
+                for r in vrows
+                if r["perturbation_type"] == "character_noise"
             )
             problems = []
             if counts["paraphrase"] != 3:
@@ -287,7 +288,6 @@ def main(argv=None):
                 "written output still has incomplete groups: "
                 + json.dumps(incomplete_written, sort_keys=True)
             )
-
 
         map_type_counts = Counter(row["map_type"] for row in original_rows)
         report = {

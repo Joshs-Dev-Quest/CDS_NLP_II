@@ -82,17 +82,27 @@ def score_answer(raw, reference, kind, *, success=True):
                 pred_tied = parsed[k - 1] if k - 1 < len(parsed) else ()
                 if not ref_tied:
                     continue
-                precision_at_k.append(len(set(pred_tied) & set(ref_tied)) / len(ref_tied))
+                precision_at_k.append(
+                    len(set(pred_tied) & set(ref_tied)) / len(ref_tied)
+                )
             scores["rank_wise_precision"] = (
                 sum(precision_at_k) / len(precision_at_k) if precision_at_k else 0.0
             )
     return parsed, scores
 
 
-DIRECTION_WORDS = frozenset({
-    "north", "south", "east", "west",
-    "above", "below", "left", "right",
-})
+DIRECTION_WORDS = frozenset(
+    {
+        "north",
+        "south",
+        "east",
+        "west",
+        "above",
+        "below",
+        "left",
+        "right",
+    }
+)
 
 RELATIONS = {
     "north_south": {"north": "south", "south": "north"},
